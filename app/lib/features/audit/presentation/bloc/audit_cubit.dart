@@ -51,8 +51,7 @@ final class AuditLoaded extends AuditState {
       other.loadingMore == loadingMore;
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(entries), entity, hasMore, loadingMore);
+  int get hashCode => Object.hash(Object.hashAll(entries), entity, hasMore, loadingMore);
 }
 
 /// The first page (or a filter change) failed.

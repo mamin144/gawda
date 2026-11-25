@@ -34,8 +34,7 @@ class AuditLogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          AuditCubit(context.read<AuditRepository>(), pageSize: pageSize)..load(),
+      create: (context) => AuditCubit(context.read<AuditRepository>(), pageSize: pageSize)..load(),
       child: const _AuditLogView(),
     );
   }

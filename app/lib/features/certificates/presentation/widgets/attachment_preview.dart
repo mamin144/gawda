@@ -11,8 +11,7 @@ import '../certificate_labels.dart';
 typedef UrlOpener = Future<bool> Function(Uri url);
 
 /// Default opener: the system browser or document viewer.
-Future<bool> openInSystemViewer(Uri url) =>
-    launchUrl(url, mode: LaunchMode.externalApplication);
+Future<bool> openInSystemViewer(Uri url) => launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// One attachment: an inline preview for images and an action that opens the
 /// stored file. The URL is signed on demand, never cached: signed URLs live

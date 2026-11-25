@@ -25,9 +25,7 @@ class AuditRepositoryImpl implements AuditRepository {
       limit: limit,
       offset: offset,
     );
-    return rows
-        .map((row) => AuditLogRow.fromJson(row).toDomain())
-        .toList(growable: false);
+    return rows.map((row) => AuditLogRow.fromJson(row).toDomain()).toList(growable: false);
   });
 
   Future<Result<T>> _guard<T>(Future<T> Function() body) async {

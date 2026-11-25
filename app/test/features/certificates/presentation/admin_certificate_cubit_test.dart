@@ -92,7 +92,8 @@ void main() {
       'emits an error when the attachments cannot be read',
       build: build,
       setUp: () {
-        when(() => certs.listAttachments('c1')).thenAnswer((_) async => const Left(ServerFailure()));
+        when(() => certs.listAttachments('c1'))
+            .thenAnswer((_) async => const Left(ServerFailure()));
       },
       act: (cubit) => cubit.open('c1'),
       expect: () => [

@@ -148,8 +148,7 @@ void main() {
 
     blocTest<AdminCertificatesCubit, AdminCertificatesState>(
       'emits Error when the sites list fails',
-      setUp: () =>
-          when(() => sites.list()).thenAnswer((_) async => const Left(ForbiddenFailure())),
+      setUp: () => when(() => sites.list()).thenAnswer((_) async => const Left(ForbiddenFailure())),
       build: () => AdminCertificatesCubit(certs, sites, pageSize: 2),
       act: (cubit) => cubit.load(),
       expect: () => [

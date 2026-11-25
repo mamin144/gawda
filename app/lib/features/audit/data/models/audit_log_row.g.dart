@@ -9,8 +9,9 @@ part of 'audit_log_row.dart';
 _AuditActorRow _$AuditActorRowFromJson(Map<String, dynamic> json) =>
     _AuditActorRow(fullName: json['full_name'] as String?);
 
-Map<String, dynamic> _$AuditActorRowToJson(_AuditActorRow instance) =>
-    <String, dynamic>{'full_name': instance.fullName};
+Map<String, dynamic> _$AuditActorRowToJson(_AuditActorRow instance) => <String, dynamic>{
+  'full_name': instance.fullName,
+};
 
 _AuditLogRow _$AuditLogRowFromJson(Map<String, dynamic> json) => _AuditLogRow(
   id: (json['id'] as num).toInt(),
@@ -27,16 +28,15 @@ _AuditLogRow _$AuditLogRowFromJson(Map<String, dynamic> json) => _AuditLogRow(
       : AuditActorRow.fromJson(json['actor'] as Map<String, dynamic>),
 );
 
-Map<String, dynamic> _$AuditLogRowToJson(_AuditLogRow instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'actor_id': instance.actorId,
-      'action': instance.action,
-      'entity': instance.entity,
-      'entity_id': instance.entityId,
-      'before': instance.before,
-      'after': instance.after,
-      'reason': instance.reason,
-      'created_at': instance.createdAt.toIso8601String(),
-      'actor': instance.actor,
-    };
+Map<String, dynamic> _$AuditLogRowToJson(_AuditLogRow instance) => <String, dynamic>{
+  'id': instance.id,
+  'actor_id': instance.actorId,
+  'action': instance.action,
+  'entity': instance.entity,
+  'entity_id': instance.entityId,
+  'before': instance.before,
+  'after': instance.after,
+  'reason': instance.reason,
+  'created_at': instance.createdAt.toIso8601String(),
+  'actor': instance.actor,
+};

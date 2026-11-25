@@ -59,8 +59,7 @@ class _AdminCertificateView extends StatelessWidget {
       listenWhen: (previous, current) =>
           current is AdminCertificateLoaded &&
           current.actionError != null &&
-          (previous is! AdminCertificateLoaded ||
-              previous.actionError != current.actionError),
+          (previous is! AdminCertificateLoaded || previous.actionError != current.actionError),
       listener: (context, state) {
         final error = (state as AdminCertificateLoaded).actionError;
         if (error != null) {
@@ -316,8 +315,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
           autofocus: true,
           maxLines: 3,
           decoration: InputDecoration(labelText: widget.label),
-          validator: (value) =>
-              (value ?? '').trim().isEmpty ? l10n.fieldRequired : null,
+          validator: (value) => (value ?? '').trim().isEmpty ? l10n.fieldRequired : null,
         ),
       ),
       actions: [

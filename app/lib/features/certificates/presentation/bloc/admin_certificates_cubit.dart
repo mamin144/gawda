@@ -111,6 +111,7 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
 
   final CertificatesRepository _certs;
   final SitesRepository _sites;
+
   /// Server-side ordering of the list.
   final CertificateSort sort;
 

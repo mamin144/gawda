@@ -57,8 +57,16 @@ void main() {
 
     test('numbers and booleans become plain strings, lists stay JSON', () {
       final changes = changedFields(
-        {'count': 1, 'active': false, 'tags': ['a']},
-        {'count': 2, 'active': true, 'tags': ['a', 'b']},
+        {
+          'count': 1,
+          'active': false,
+          'tags': ['a'],
+        },
+        {
+          'count': 2,
+          'active': true,
+          'tags': ['a', 'b'],
+        },
       );
       expect(changes.map((change) => change.field), ['active', 'count', 'tags']);
       expect(changes.first.before, 'false');
