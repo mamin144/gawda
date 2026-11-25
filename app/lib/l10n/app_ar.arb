@@ -38,6 +38,8 @@
   "errorAlreadyDeleted": "تم حذف هذا العنصر من قبل",
   "errorInvalidTransition": "لا يمكن تنفيذ هذا الإجراء في الحالة الحالية للشهادة",
   "errorNotFound": "العنصر غير موجود",
+  "errorReturnNoteRequired": "يجب كتابة ملاحظة الإرجاع",
+  "errorReopenReasonRequired": "يجب كتابة سبب إعادة الفتح",
   "fieldTooLong": "يجب ألا يزيد عن {max} حرفًا",
   "@fieldTooLong": {
     "placeholders": {

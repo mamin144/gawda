@@ -278,6 +278,18 @@ abstract class AppLocalizations {
   /// **'العنصر غير موجود'**
   String get errorNotFound;
 
+  /// No description provided for @errorReturnNoteRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب كتابة ملاحظة الإرجاع'**
+  String get errorReturnNoteRequired;
+
+  /// No description provided for @errorReopenReasonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب كتابة سبب إعادة الفتح'**
+  String get errorReopenReasonRequired;
+
   /// No description provided for @fieldTooLong.
   ///
   /// In ar, this message translates to:

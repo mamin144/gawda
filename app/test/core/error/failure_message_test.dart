@@ -40,4 +40,15 @@ void main() {
     };
     expect(messages, hasLength(3));
   });
+
+  test('maps the P5 review codes to their specific Arabic messages', () {
+    expect(
+      failureMessage(const BusinessRuleFailure('return_note_required'), l10n),
+      'يجب كتابة ملاحظة الإرجاع',
+    );
+    expect(
+      failureMessage(const BusinessRuleFailure('reopen_reason_required'), l10n),
+      'يجب كتابة سبب إعادة الفتح',
+    );
+  });
 }

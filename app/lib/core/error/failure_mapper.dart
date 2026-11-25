@@ -23,6 +23,8 @@ const businessRuleCodes = {
   'already_deleted',
   'invalid_transition',
   'not_found',
+  'return_note_required',
+  'reopen_reason_required',
 };
 
 /// Maps any thrown object to the closed [AppFailure] hierarchy.

@@ -105,6 +105,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorNotFound => 'العنصر غير موجود';
 
   @override
+  String get errorReturnNoteRequired => 'يجب كتابة ملاحظة الإرجاع';
+
+  @override
+  String get errorReopenReasonRequired => 'يجب كتابة سبب إعادة الفتح';
+
+  @override
   String fieldTooLong(int max) {
     return 'يجب ألا يزيد عن $max حرفًا';
   }

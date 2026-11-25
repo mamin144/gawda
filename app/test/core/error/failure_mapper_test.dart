@@ -56,6 +56,8 @@ void main() {
       'already_deleted',
       'invalid_transition',
       'not_found',
+      'return_note_required',
+      'reopen_reason_required',
     ]) {
       test('maps P0001 $code to BusinessRuleFailure($code)', () {
         final error = PostgrestException(message: code, code: 'P0001');
