@@ -239,5 +239,15 @@
   "auditFieldNotes": "ملاحظات",
   "auditFieldSubmittedAt": "تاريخ التقديم",
   "auditFieldLockedAt": "تاريخ القفل",
-  "auditFieldKind": "النوع"
+  "auditFieldKind": "النوع",
+  "cumulativeTitle": "الجودة المالية التراكمية",
+  "navCumulative": "الجودة التراكمية",
+  "totalTests": "إجمالي الاختبارات",
+  "totalCollected": "إجمالي المحصل",
+  "totalRemaining": "المتبقي",
+  "pendingTests": "قيد المراجعة",
+  "overpaidMarker": "محصل بالزيادة",
+  "openingSettled": "مسدد سابق",
+  "openingUnsettled": "متبقي من الموازنة السابقة",
+  "siteCount": "عدد المواقع"
 }

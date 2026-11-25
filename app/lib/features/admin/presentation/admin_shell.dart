@@ -17,6 +17,7 @@ typedef _AdminDestination = ({String path, IconData icon, IconData selectedIcon}
 
 const List<_AdminDestination> _destinations = [
   (path: '/admin', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard),
+  (path: '/admin/cumulative', icon: Icons.summarize_outlined, selectedIcon: Icons.summarize),
   (path: '/admin/sites', icon: Icons.location_city_outlined, selectedIcon: Icons.location_city),
   (path: '/admin/users', icon: Icons.people_outline, selectedIcon: Icons.people),
   (path: '/admin/review', icon: Icons.rate_review_outlined, selectedIcon: Icons.rate_review),
@@ -49,6 +50,7 @@ class AdminShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final labels = [
       l10n.navOverview,
+      l10n.navCumulative,
       l10n.navSites,
       l10n.navUsers,
       l10n.navReview,

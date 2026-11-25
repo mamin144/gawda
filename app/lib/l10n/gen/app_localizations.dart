@@ -1303,6 +1303,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النوع'**
   String get auditFieldKind;
+
+  /// No description provided for @cumulativeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجودة المالية التراكمية'**
+  String get cumulativeTitle;
+
+  /// No description provided for @navCumulative.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجودة التراكمية'**
+  String get navCumulative;
+
+  /// No description provided for @totalTests.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الاختبارات'**
+  String get totalTests;
+
+  /// No description provided for @totalCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المحصل'**
+  String get totalCollected;
+
+  /// No description provided for @totalRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get totalRemaining;
+
+  /// No description provided for @pendingTests.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get pendingTests;
+
+  /// No description provided for @overpaidMarker.
+  ///
+  /// In ar, this message translates to:
+  /// **'محصل بالزيادة'**
+  String get overpaidMarker;
+
+  /// No description provided for @openingSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدد سابق'**
+  String get openingSettled;
+
+  /// No description provided for @openingUnsettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي من الموازنة السابقة'**
+  String get openingUnsettled;
+
+  /// No description provided for @siteCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المواقع'**
+  String get siteCount;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

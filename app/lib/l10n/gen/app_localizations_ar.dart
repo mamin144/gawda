@@ -636,4 +636,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditFieldKind => 'النوع';
+
+  @override
+  String get cumulativeTitle => 'الجودة المالية التراكمية';
+
+  @override
+  String get navCumulative => 'الجودة التراكمية';
+
+  @override
+  String get totalTests => 'إجمالي الاختبارات';
+
+  @override
+  String get totalCollected => 'إجمالي المحصل';
+
+  @override
+  String get totalRemaining => 'المتبقي';
+
+  @override
+  String get pendingTests => 'قيد المراجعة';
+
+  @override
+  String get overpaidMarker => 'محصل بالزيادة';
+
+  @override
+  String get openingSettled => 'مسدد سابق';
+
+  @override
+  String get openingUnsettled => 'متبقي من الموازنة السابقة';
+
+  @override
+  String get siteCount => 'عدد المواقع';
 }

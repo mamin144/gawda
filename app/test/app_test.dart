@@ -10,6 +10,7 @@ import 'package:gawda_app/features/home/presentation/pages/admin_home_page.dart'
 import 'package:gawda_app/features/admin/presentation/admin_shell.dart';
 import 'package:gawda_app/features/audit/domain/repositories/audit_repository.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
+import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/features/users/domain/repositories/users_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,12 +26,15 @@ class MockUsersRepository extends Mock implements UsersRepository {}
 
 class MockAuditRepository extends Mock implements AuditRepository {}
 
+class MockCumulativeRepository extends Mock implements CumulativeRepository {}
+
 void main() {
   late MockAuthRepository repo;
   final sitesRepo = MockSitesRepository();
   final usersRepo = MockUsersRepository();
   final certsRepo = MockCertificatesRepository();
   final auditRepo = MockAuditRepository();
+  final cumulativeRepo = MockCumulativeRepository();
 
   App buildApp() => App(
     repo: repo,
@@ -38,6 +42,7 @@ void main() {
     usersRepo: usersRepo,
     certsRepo: certsRepo,
     auditRepo: auditRepo,
+    cumulativeRepo: cumulativeRepo,
   );
 
   const admin = AppUser(id: 'a', fullName: 'مدير (seed)', role: UserRole.admin, isActive: true);

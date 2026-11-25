@@ -9,6 +9,7 @@ import 'features/audit/domain/repositories/audit_repository.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/session_cubit.dart';
 import 'features/certificates/domain/repositories/certificates_repository.dart';
+import 'features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'features/sites/domain/repositories/sites_repository.dart';
 import 'features/users/domain/repositories/users_repository.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -23,6 +24,7 @@ class App extends StatefulWidget {
     required this.usersRepo,
     required this.certsRepo,
     required this.auditRepo,
+    required this.cumulativeRepo,
   });
 
   final AuthRepository repo;
@@ -30,6 +32,7 @@ class App extends StatefulWidget {
   final UsersRepository usersRepo;
   final CertificatesRepository certsRepo;
   final AuditRepository auditRepo;
+  final CumulativeRepository cumulativeRepo;
 
   @override
   State<App> createState() => _AppState();
@@ -62,6 +65,7 @@ class _AppState extends State<App> {
         RepositoryProvider<UsersRepository>.value(value: widget.usersRepo),
         RepositoryProvider<CertificatesRepository>.value(value: widget.certsRepo),
         RepositoryProvider<AuditRepository>.value(value: widget.auditRepo),
+        RepositoryProvider<CumulativeRepository>.value(value: widget.cumulativeRepo),
       ],
       child: BlocProvider<SessionCubit>.value(
         value: _cubit,
