@@ -3,6 +3,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/features/certificates/data/repositories/certificates_repository_impl.dart';
 import 'package:gawda_app/features/certificates/data/services/certificates_service.dart';
+import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
+import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -46,6 +48,10 @@ const _attRow = <String, dynamic>{
 void main() {
   late MockCertificatesService service;
   late CertificatesRepositoryImpl repo;
+
+  setUpAll(() {
+    registerFallbackValue(CertificateSort.newestByDate);
+  });
 
   setUp(() {
     service = MockCertificatesService();
@@ -110,5 +116,146 @@ void main() {
         .thenThrow(const PostgrestException(message: 'forbidden', code: 'P0001'));
 
     expect(await repo.removeAttachment('a1'), const Left<AppFailure, Unit>(ForbiddenFailure()));
+  });
+
+  test('listAll passes every filter through and maps the rows', () async {
+    when(
+      () => service.fetchAll(
+        siteIds: any(named: 'siteIds'),
+        year: any(named: 'year'),
+        month: any(named: 'month'),
+        half: any(named: 'half'),
+        status: any(named: 'status'),
+        sort: any(named: 'sort'),
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+      ),
+    ).thenAnswer((_) async => [_certRow]);
+
+    final result = await repo.listAll(
+      siteIds: const ['s1', 's2'],
+      year: 2026,
+      month: 3,
+      half: 1,
+      status: CertificateStatus.inReview,
+      sort: CertificateSort.oldestBySubmission,
+      limit: 50,
+      offset: 100,
+    );
+
+    expect(result.getRight().toNullable()!.single.id, 'c1');
+    verify(
+      () => service.fetchAll(
+        siteIds: const ['s1', 's2'],
+        year: 2026,
+        month: 3,
+        half: 1,
+        status: CertificateStatus.inReview,
+        sort: CertificateSort.oldestBySubmission,
+        limit: 50,
+        offset: 100,
+      ),
+    ).called(1);
+  });
+
+  test('listAll without filters sends nulls and the default sort', () async {
+    when(
+      () => service.fetchAll(
+        siteIds: any(named: 'siteIds'),
+        year: any(named: 'year'),
+        month: any(named: 'month'),
+        half: any(named: 'half'),
+        status: any(named: 'status'),
+        sort: any(named: 'sort'),
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+      ),
+    ).thenAnswer((_) async => const []);
+
+    await repo.listAll();
+
+    verify(
+      () => service.fetchAll(
+        siteIds: null,
+        year: null,
+        month: null,
+        half: null,
+        status: null,
+        sort: CertificateSort.newestByDate,
+        limit: 100,
+        offset: 0,
+      ),
+    ).called(1);
+  });
+
+  test('approveForSigning calls the RPC and maps the returned row', () async {
+    when(() => service.approveCertificateForSigning(any())).thenAnswer((_) async => _certRow);
+
+    final result = await repo.approveForSigning('c1');
+
+    expect(result.getRight().toNullable()!.id, 'c1');
+    verify(() => service.approveCertificateForSigning('c1')).called(1);
+  });
+
+  test('returnWithNote passes the note through', () async {
+    when(() => service.returnCertificate(any(), any())).thenAnswer((_) async => _certRow);
+
+    final result = await repo.returnWithNote('c1', 'المبلغ غير مطابق');
+
+    expect(result.getRight().toNullable()!.id, 'c1');
+    verify(() => service.returnCertificate('c1', 'المبلغ غير مطابق')).called(1);
+  });
+
+  test('reopen passes the reason through', () async {
+    when(() => service.reopenCertificate(any(), any())).thenAnswer((_) async => _certRow);
+
+    final result = await repo.reopen('c1', 'خطأ إداري');
+
+    expect(result.getRight().toNullable()!.id, 'c1');
+    verify(() => service.reopenCertificate('c1', 'خطأ إداري')).called(1);
+  });
+
+  test('returnWithNote maps return_note_required to BusinessRuleFailure', () async {
+    when(
+      () => service.returnCertificate(any(), any()),
+    ).thenThrow(const PostgrestException(message: 'return_note_required', code: 'P0001'));
+
+    expect(
+      (await repo.returnWithNote('c1', '')).getLeft().toNullable(),
+      const BusinessRuleFailure('return_note_required'),
+    );
+  });
+
+  test('reopen maps reopen_reason_required to BusinessRuleFailure', () async {
+    when(
+      () => service.reopenCertificate(any(), any()),
+    ).thenThrow(const PostgrestException(message: 'reopen_reason_required', code: 'P0001'));
+
+    expect(
+      (await repo.reopen('c1', '')).getLeft().toNullable(),
+      const BusinessRuleFailure('reopen_reason_required'),
+    );
+  });
+
+  test('approveForSigning maps forbidden to ForbiddenFailure', () async {
+    when(
+      () => service.approveCertificateForSigning(any()),
+    ).thenThrow(const PostgrestException(message: 'forbidden', code: 'P0001'));
+
+    expect(
+      (await repo.approveForSigning('c1')).getLeft().toNullable(),
+      const ForbiddenFailure(),
+    );
+  });
+
+  test('approveForSigning maps invalid_transition to BusinessRuleFailure', () async {
+    when(
+      () => service.approveCertificateForSigning(any()),
+    ).thenThrow(const PostgrestException(message: 'invalid_transition', code: 'P0001'));
+
+    expect(
+      (await repo.approveForSigning('c1')).getLeft().toNullable(),
+      const BusinessRuleFailure('invalid_transition'),
+    );
   });
 }

@@ -1,9 +1,11 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/result.dart';
+import '../certificate_periods.dart';
 import '../entities/attachment.dart';
 import '../entities/attachment_kind.dart';
 import '../entities/certificate.dart';
+import '../entities/certificate_status.dart';
 
 /// Site-user and admin access to certificates. RLS, DB guards and the
 /// `finalize-certificate` Edge Function enforce authorization and business
@@ -11,6 +13,19 @@ import '../entities/certificate.dart';
 abstract interface class CertificatesRepository {
   /// Certificates visible to the caller for [siteId] (RLS-filtered).
   Future<Result<List<Certificate>>> listForSite(String siteId);
+
+  /// Certificates across every site the caller may read, filtered and paged
+  /// server-side. A null [siteIds] means no site filter.
+  Future<Result<List<Certificate>>> listAll({
+    List<String>? siteIds,
+    int? year,
+    int? month,
+    int? half,
+    CertificateStatus? status,
+    CertificateSort sort = CertificateSort.newestByDate,
+    int limit = 100,
+    int offset = 0,
+  });
 
   Future<Result<Certificate>> getById(String id);
 
@@ -39,6 +54,16 @@ abstract interface class CertificatesRepository {
 
   /// Submits a draft/returned certificate for review.
   Future<Result<Certificate>> submit(String id);
+
+  /// Admin: moves an in-review certificate to awaiting signature.
+  Future<Result<Certificate>> approveForSigning(String id);
+
+  /// Admin: returns an in-review certificate with a required [note].
+  Future<Result<Certificate>> returnWithNote(String id, String note);
+
+  /// Admin: reopens an approved certificate with a required [reason]. The
+  /// reason is recorded in the audit log only.
+  Future<Result<Certificate>> reopen(String id, String reason);
 
   Future<Result<List<Attachment>>> listAttachments(String certificateId);
 

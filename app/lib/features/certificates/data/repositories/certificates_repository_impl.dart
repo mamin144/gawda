@@ -9,7 +9,9 @@ import '../../../../core/error/failure_mapper.dart';
 import '../../../../core/error/result.dart';
 import '../../domain/entities/attachment.dart';
 import '../../domain/entities/attachment_kind.dart';
+import '../../domain/certificate_periods.dart';
 import '../../domain/entities/certificate.dart';
+import '../../domain/entities/certificate_status.dart';
 import '../../domain/certificate_files.dart';
 import '../../domain/repositories/certificates_repository.dart';
 import '../models/attachment_row.dart';
@@ -24,6 +26,30 @@ class CertificatesRepositoryImpl implements CertificatesRepository {
   @override
   Future<Result<List<Certificate>>> listForSite(String siteId) => _guard(() async {
     final rows = await _service.fetchForSite(siteId);
+    return rows.map(_toCertificate).toList(growable: false);
+  });
+
+  @override
+  Future<Result<List<Certificate>>> listAll({
+    List<String>? siteIds,
+    int? year,
+    int? month,
+    int? half,
+    CertificateStatus? status,
+    CertificateSort sort = CertificateSort.newestByDate,
+    int limit = 100,
+    int offset = 0,
+  }) => _guard(() async {
+    final rows = await _service.fetchAll(
+      siteIds: siteIds,
+      year: year,
+      month: month,
+      half: half,
+      status: status,
+      sort: sort,
+      limit: limit,
+      offset: offset,
+    );
     return rows.map(_toCertificate).toList(growable: false);
   });
 
@@ -80,6 +106,18 @@ class CertificatesRepositoryImpl implements CertificatesRepository {
   Future<Result<Certificate>> submit(String id) => _guard(
     () async => _toCertificate(await _service.submitCertificate(id)),
   );
+
+  @override
+  Future<Result<Certificate>> approveForSigning(String id) =>
+      _guard(() async => _toCertificate(await _service.approveCertificateForSigning(id)));
+
+  @override
+  Future<Result<Certificate>> returnWithNote(String id, String note) =>
+      _guard(() async => _toCertificate(await _service.returnCertificate(id, note)));
+
+  @override
+  Future<Result<Certificate>> reopen(String id, String reason) =>
+      _guard(() async => _toCertificate(await _service.reopenCertificate(id, reason)));
 
   @override
   Future<Result<List<Attachment>>> listAttachments(String certificateId) => _guard(() async {
