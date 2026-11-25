@@ -74,7 +74,10 @@ class SupabaseCumulativeService implements CumulativeService {
 
   @override
   Future<List<Map<String, dynamic>>> fetchBuckets() async {
-    final rows = await _client.from('collection_buckets').select(_bucketColumns).order('sort_order');
+    final rows = await _client
+        .from('collection_buckets')
+        .select(_bucketColumns)
+        .order('sort_order');
     return rows;
   }
 
@@ -86,11 +89,8 @@ class SupabaseCumulativeService implements CumulativeService {
       .maybeSingle();
 
   @override
-  Future<Map<String, dynamic>> saveOpeningBalance(Map<String, dynamic> values) => _client
-      .from('site_opening_balances')
-      .upsert(values)
-      .select(_balanceColumns)
-      .single();
+  Future<Map<String, dynamic>> saveOpeningBalance(Map<String, dynamic> values) =>
+      _client.from('site_opening_balances').upsert(values).select(_balanceColumns).single();
 
   @override
   Future<List<Map<String, dynamic>>> fetchCollections(String siteId) async {

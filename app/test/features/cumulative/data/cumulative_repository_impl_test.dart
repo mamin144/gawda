@@ -228,7 +228,12 @@ void main() {
             'counts_as_collected': true,
             'sort_order': 1,
           },
-          {'code': 'surplus', 'label_ar': 'فائض عام', 'counts_as_collected': false, 'sort_order': 6},
+          {
+            'code': 'surplus',
+            'label_ar': 'فائض عام',
+            'counts_as_collected': false,
+            'sort_order': 6,
+          },
         ],
       );
 
