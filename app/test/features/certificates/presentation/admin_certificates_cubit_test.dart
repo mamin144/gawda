@@ -300,6 +300,32 @@ void main() {
     );
 
     blocTest<AdminCertificatesCubit, AdminCertificatesState>(
+      'clearFilters drops every filter in a single query',
+      build: () => AdminCertificatesCubit(certs, sites, pageSize: 2),
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.setSite('s2');
+        await cubit.setPeriod(const PeriodRef(year: 2026, month: 10, half: 2));
+        await cubit.setStatus(CertificateStatus.approved);
+        cubit.setQuery('b-2');
+        await cubit.clearFilters();
+      },
+      skip: 5,
+      expect: () => [
+        AdminCertificatesLoaded(sites: allSites, records: [c1, c2], hasMore: true),
+      ],
+      verify: (_) {
+        expect(calls, hasLength(5));
+        final last = calls.last;
+        expect(last[const Symbol('siteIds')], isNull);
+        expect(last[const Symbol('year')], isNull);
+        expect(last[const Symbol('month')], isNull);
+        expect(last[const Symbol('half')], isNull);
+        expect(last[const Symbol('status')], isNull);
+      },
+    );
+
+    blocTest<AdminCertificatesCubit, AdminCertificatesState>(
       'rapid typing queries once, with the last value',
       build: () => AdminCertificatesCubit(certs, sites, pageSize: 2),
       act: (cubit) async {

@@ -943,6 +943,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمت إعادة فتح الشهادة'**
   String get certificateReopened;
+
+  /// No description provided for @adminRecordsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلات الشهادات'**
+  String get adminRecordsTitle;
+
+  /// No description provided for @recordsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برمز الموقع أو اسمه'**
+  String get recordsSearchHint;
+
+  /// No description provided for @recordsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شهادات مسجّلة'**
+  String get recordsEmpty;
+
+  /// No description provided for @recordsEmptySearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج مطابقة للتصفية'**
+  String get recordsEmptySearch;
+
+  /// No description provided for @filterSite.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get filterSite;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get filterPeriod;
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get filterStatus;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filtersClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح عوامل التصفية'**
+  String get filtersClear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

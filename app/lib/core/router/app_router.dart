@@ -11,6 +11,7 @@ import '../../features/auth/presentation/bloc/login_cubit.dart';
 import '../../features/auth/presentation/bloc/session_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/certificates/presentation/pages/admin_certificate_page.dart';
+import '../../features/certificates/presentation/pages/admin_records_page.dart';
 import '../../features/certificates/presentation/pages/review_queue_page.dart';
 import '../../features/certificates/presentation/pages/site_shell.dart';
 import '../../features/home/presentation/pages/admin_home_page.dart';
@@ -76,8 +77,8 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
             ),
           ],
         ),
-        // Replaced by the records list in task 6 and the audit viewer in task 7 of P5.
-        GoRoute(path: '/admin/records', builder: (context, state) => const SizedBox.shrink()),
+        GoRoute(path: '/admin/records', builder: (context, state) => const AdminRecordsPage()),
+        // Replaced by the audit viewer in task 7 of P5.
         GoRoute(path: '/admin/audit', builder: (context, state) => const SizedBox.shrink()),
       ],
     ),

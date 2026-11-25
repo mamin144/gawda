@@ -456,4 +456,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certificateReopened => 'تمت إعادة فتح الشهادة';
+
+  @override
+  String get adminRecordsTitle => 'سجلات الشهادات';
+
+  @override
+  String get recordsSearchHint => 'ابحث برمز الموقع أو اسمه';
+
+  @override
+  String get recordsEmpty => 'لا توجد شهادات مسجّلة';
+
+  @override
+  String get recordsEmptySearch => 'لا توجد نتائج مطابقة للتصفية';
+
+  @override
+  String get filterSite => 'الموقع';
+
+  @override
+  String get filterPeriod => 'الفترة';
+
+  @override
+  String get filterStatus => 'الحالة';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filtersClear => 'مسح عوامل التصفية';
 }

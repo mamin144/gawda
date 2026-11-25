@@ -202,6 +202,17 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
     });
   }
 
+  /// Drops every filter (search, site, period, status) and re-queries once, so
+  /// clearing the bar costs a single request instead of one per filter.
+  Future<void> clearFilters() async {
+    _query = '';
+    _siteId = null;
+    _period = null;
+    _status = null;
+    _debounce?.cancel();
+    await _reload();
+  }
+
   /// Re-queries the first page with the current filters and emits the result.
   Future<void> _reload() async {
     final siteIds = _resolveSiteIds();

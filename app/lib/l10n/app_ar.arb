@@ -179,5 +179,14 @@
   "attachmentPreviewFailed": "تعذر عرض الصورة",
   "certificateApproved": "تمت الموافقة المبدئية على الشهادة",
   "certificateReturned": "تم إرجاع الشهادة إلى الموقع",
-  "certificateReopened": "تمت إعادة فتح الشهادة"
+  "certificateReopened": "تمت إعادة فتح الشهادة",
+  "adminRecordsTitle": "سجلات الشهادات",
+  "recordsSearchHint": "ابحث برمز الموقع أو اسمه",
+  "recordsEmpty": "لا توجد شهادات مسجّلة",
+  "recordsEmptySearch": "لا توجد نتائج مطابقة للتصفية",
+  "filterSite": "الموقع",
+  "filterPeriod": "الفترة",
+  "filterStatus": "الحالة",
+  "filterAll": "الكل",
+  "filtersClear": "مسح عوامل التصفية"
 }
