@@ -115,9 +115,10 @@ select is_empty(
         'private.approve_for_signing(uuid)', 'private.reopen_certificate(uuid,text)',
         'private.delete_certificate(uuid,text)', 'private.attachment_path_matches(text,uuid)',
         'private.path_site_id(text)', 'private.admin_list_users()',
-        'private.admin_set_user_sites(uuid,uuid[])', 'private.remove_attachment(uuid,text)')
+        'private.admin_set_user_sites(uuid,uuid[])', 'private.remove_attachment(uuid,text)',
+        'private.delete_site_collection(uuid,text)')
       )$$,
-  'private functions are not executable by anon; only the RLS helpers, transition functions, remove_attachment, path checks and admin RPC bodies by authenticated'
+  'private functions are not executable by anon; only the RLS helpers, transition functions, remove_attachment, path checks, admin RPC bodies and the finance soft-delete body by authenticated'
 );
 select ok(
   not has_function_privilege('anon', 'private.guard_certificate_update()', 'execute')
