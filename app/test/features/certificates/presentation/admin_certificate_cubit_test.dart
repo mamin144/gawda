@@ -117,17 +117,18 @@ void main() {
   });
 
   group('actions', () {
-    test('approveForSigning calls the repository and reloads', () async {
+    test('approveForSigning shows the returned row and refreshes attachments', () async {
       when(() => certs.approveForSigning('c1')).thenAnswer((_) async => Right(approved));
       final cubit = build();
       await cubit.open('c1');
-      when(() => certs.getById('c1')).thenAnswer((_) async => Right(approved));
 
       final ok = await cubit.approveForSigning();
 
       expect(ok, isTrue);
       verify(() => certs.approveForSigning('c1')).called(1);
-      verify(() => certs.getById('c1')).called(2);
+      // The RPC's own row is shown, so the certificate is never re-read.
+      verify(() => certs.getById('c1')).called(1);
+      verify(() => certs.listAttachments('c1')).called(2);
       expect(
         cubit.state,
         AdminCertificateLoaded(certificate: approved, attachments: [scan], site: alpha),
@@ -181,6 +182,27 @@ void main() {
         ),
       );
       verify(() => certs.getById('c1')).called(1);
+      await cubit.close();
+    });
+
+    test('a successful action survives a failed attachment refresh', () async {
+      when(() => certs.approveForSigning('c1')).thenAnswer((_) async => Right(approved));
+      final cubit = build();
+      await cubit.open('c1');
+      when(() => certs.listAttachments('c1')).thenAnswer((_) async => const Left(NetworkFailure()));
+
+      final ok = await cubit.approveForSigning();
+
+      expect(ok, isTrue);
+      expect(
+        cubit.state,
+        AdminCertificateLoaded(
+          certificate: approved,
+          attachments: [scan],
+          site: alpha,
+          actionError: const NetworkFailure(),
+        ),
+      );
       await cubit.close();
     });
 

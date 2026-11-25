@@ -178,40 +178,39 @@ class AdminCertificateCubit extends Cubit<AdminCertificateState> {
     if (isClosed) {
       return false;
     }
-    if (result case Left(value: final failure)) {
-      emit(loaded.copyWith(actionError: failure));
-      return false;
+    switch (result) {
+      case Left(value: final failure):
+        emit(loaded.copyWith(actionError: failure));
+        return false;
+      case Right(value: final updated):
+        // The transition RPC returns the new row, so show it straight away:
+        // re-reading it could fail and hide a transition that succeeded.
+        emit(
+          AdminCertificateLoaded(
+            certificate: updated,
+            attachments: loaded.attachments,
+            site: loaded.site,
+          ),
+        );
+        await _refreshAttachments(id);
+        return true;
     }
-    await _reload(loaded);
-    return true;
   }
 
-  /// Re-reads the certificate and its attachments after a successful action,
-  /// keeping the site already resolved.
-  Future<void> _reload(AdminCertificateLoaded previous) async {
-    final id = _id!;
-    final certificate = await _certs.getById(id);
-    if (isClosed) {
-      return;
-    }
-    if (certificate case Left(value: final failure)) {
-      emit(AdminCertificateError(failure));
-      return;
-    }
+  /// Re-reads the attachments after a successful transition. A failure here is
+  /// reported as an action error, never as a page error: the transition itself
+  /// went through and the certificate on screen is the row the RPC returned.
+  Future<void> _refreshAttachments(String id) async {
     final attachments = await _certs.listAttachments(id);
-    if (isClosed) {
+    if (isClosed || state is! AdminCertificateLoaded) {
       return;
     }
-    if (attachments case Left(value: final failure)) {
-      emit(AdminCertificateError(failure));
-      return;
+    final loaded = state as AdminCertificateLoaded;
+    switch (attachments) {
+      case Left(value: final failure):
+        emit(loaded.copyWith(actionError: failure));
+      case Right(value: final list):
+        emit(loaded.copyWith(attachments: list));
     }
-    emit(
-      AdminCertificateLoaded(
-        certificate: certificate.getOrElse((_) => throw StateError('checked above')),
-        attachments: attachments.getOrElse((_) => const <Attachment>[]),
-        site: previous.site,
-      ),
-    );
   }
 }
