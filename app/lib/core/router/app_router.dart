@@ -10,6 +10,7 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
 import '../../features/auth/presentation/bloc/session_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/certificates/presentation/pages/admin_certificate_page.dart';
 import '../../features/certificates/presentation/pages/review_queue_page.dart';
 import '../../features/certificates/presentation/pages/site_shell.dart';
 import '../../features/home/presentation/pages/admin_home_page.dart';
@@ -68,8 +69,11 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
           path: '/admin/review',
           builder: (context, state) => const ReviewQueuePage(),
           routes: [
-            // Replaced by the certificate detail page in task 5 of P5.
-            GoRoute(path: ':id', builder: (context, state) => const SizedBox.shrink()),
+            GoRoute(
+              path: ':id',
+              builder: (context, state) =>
+                  AdminCertificatePage(certificateId: state.pathParameters['id']!),
+            ),
           ],
         ),
         // Replaced by the records list in task 6 and the audit viewer in task 7 of P5.

@@ -166,5 +166,18 @@
   "certificateDeleteConfirmBody": "سيتم حذف هذه المسودة ومرفقاتها.",
   "certificateDraftSaved": "تم حفظ المسودة",
   "certificateAmountInvalid": "أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين",
-  "deleteButton": "حذف"
+  "deleteButton": "حذف",
+  "actionApproveForSigning": "موافقة مبدئية",
+  "actionReturn": "إرجاع بملاحظة",
+  "actionReopen": "إعادة فتح",
+  "returnDialogTitle": "إرجاع الشهادة بملاحظة",
+  "returnNoteLabel": "ملاحظة الإرجاع",
+  "reopenDialogTitle": "إعادة فتح الشهادة",
+  "reopenReasonLabel": "سبب إعادة الفتح",
+  "attachmentsTitle": "المرفقات",
+  "attachmentOpen": "فتح الملف",
+  "attachmentPreviewFailed": "تعذر عرض الصورة",
+  "certificateApproved": "تمت الموافقة المبدئية على الشهادة",
+  "certificateReturned": "تم إرجاع الشهادة إلى الموقع",
+  "certificateReopened": "تمت إعادة فتح الشهادة"
 }

@@ -417,4 +417,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteButton => 'حذف';
+
+  @override
+  String get actionApproveForSigning => 'موافقة مبدئية';
+
+  @override
+  String get actionReturn => 'إرجاع بملاحظة';
+
+  @override
+  String get actionReopen => 'إعادة فتح';
+
+  @override
+  String get returnDialogTitle => 'إرجاع الشهادة بملاحظة';
+
+  @override
+  String get returnNoteLabel => 'ملاحظة الإرجاع';
+
+  @override
+  String get reopenDialogTitle => 'إعادة فتح الشهادة';
+
+  @override
+  String get reopenReasonLabel => 'سبب إعادة الفتح';
+
+  @override
+  String get attachmentsTitle => 'المرفقات';
+
+  @override
+  String get attachmentOpen => 'فتح الملف';
+
+  @override
+  String get attachmentPreviewFailed => 'تعذر عرض الصورة';
+
+  @override
+  String get certificateApproved => 'تمت الموافقة المبدئية على الشهادة';
+
+  @override
+  String get certificateReturned => 'تم إرجاع الشهادة إلى الموقع';
+
+  @override
+  String get certificateReopened => 'تمت إعادة فتح الشهادة';
 }

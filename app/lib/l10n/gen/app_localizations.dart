@@ -865,6 +865,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف'**
   String get deleteButton;
+
+  /// No description provided for @actionApproveForSigning.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة مبدئية'**
+  String get actionApproveForSigning;
+
+  /// No description provided for @actionReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرجاع بملاحظة'**
+  String get actionReturn;
+
+  /// No description provided for @actionReopen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح'**
+  String get actionReopen;
+
+  /// No description provided for @returnDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرجاع الشهادة بملاحظة'**
+  String get returnDialogTitle;
+
+  /// No description provided for @returnNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الإرجاع'**
+  String get returnNoteLabel;
+
+  /// No description provided for @reopenDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح الشهادة'**
+  String get reopenDialogTitle;
+
+  /// No description provided for @reopenReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب إعادة الفتح'**
+  String get reopenReasonLabel;
+
+  /// No description provided for @attachmentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفقات'**
+  String get attachmentsTitle;
+
+  /// No description provided for @attachmentOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الملف'**
+  String get attachmentOpen;
+
+  /// No description provided for @attachmentPreviewFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر عرض الصورة'**
+  String get attachmentPreviewFailed;
+
+  /// No description provided for @certificateApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة المبدئية على الشهادة'**
+  String get certificateApproved;
+
+  /// No description provided for @certificateReturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرجاع الشهادة إلى الموقع'**
+  String get certificateReturned;
+
+  /// No description provided for @certificateReopened.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة فتح الشهادة'**
+  String get certificateReopened;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
