@@ -1,0 +1,217 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
+
+import '../../../../core/error/app_failure.dart';
+import '../../../sites/domain/entities/site.dart';
+import '../../../sites/domain/repositories/sites_repository.dart';
+import '../../domain/entities/attachment.dart';
+import '../../domain/entities/certificate.dart';
+import '../../domain/repositories/certificates_repository.dart';
+
+/// One certificate under admin review, with its attachments and its site.
+sealed class AdminCertificateState {
+  const AdminCertificateState();
+}
+
+final class AdminCertificateLoading extends AdminCertificateState {
+  const AdminCertificateLoading();
+
+  @override
+  bool operator ==(Object other) => other is AdminCertificateLoading;
+
+  @override
+  int get hashCode => (AdminCertificateLoading).hashCode;
+}
+
+final class AdminCertificateLoaded extends AdminCertificateState {
+  const AdminCertificateLoaded({
+    required this.certificate,
+    this.attachments = const [],
+    this.site,
+    this.actionError,
+    this.actionInFlight = false,
+  });
+
+  final Certificate certificate;
+  final List<Attachment> attachments;
+
+  /// The certificate's site, or null when the caller cannot see it in the
+  /// site list (RLS); the page then shows the id-less header.
+  final Site? site;
+
+  /// The last action's failure, kept so the page can show it once.
+  final AppFailure? actionError;
+
+  /// An action (approve, return, reopen) is in flight.
+  final bool actionInFlight;
+
+  AdminCertificateLoaded copyWith({
+    Certificate? certificate,
+    List<Attachment>? attachments,
+    Site? site,
+    AppFailure? actionError,
+    bool clearActionError = false,
+    bool? actionInFlight,
+  }) => AdminCertificateLoaded(
+    certificate: certificate ?? this.certificate,
+    attachments: attachments ?? this.attachments,
+    site: site ?? this.site,
+    actionError: clearActionError ? null : (actionError ?? this.actionError),
+    actionInFlight: actionInFlight ?? this.actionInFlight,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AdminCertificateLoaded &&
+      other.certificate == certificate &&
+      listEquals(other.attachments, attachments) &&
+      other.site == site &&
+      other.actionError == actionError &&
+      other.actionInFlight == actionInFlight;
+
+  @override
+  int get hashCode => Object.hash(
+    certificate,
+    Object.hashAll(attachments),
+    site,
+    actionError,
+    actionInFlight,
+  );
+}
+
+final class AdminCertificateError extends AdminCertificateState {
+  const AdminCertificateError(this.failure);
+
+  final AppFailure failure;
+
+  @override
+  bool operator ==(Object other) => other is AdminCertificateError && other.failure == failure;
+
+  @override
+  int get hashCode => Object.hash(AdminCertificateError, failure);
+}
+
+/// Admin review of a single certificate: load it, approve it for signing,
+/// return it with a note, reopen it with a reason, and sign attachment URLs.
+///
+/// Every transition is enforced by the database guards; a `Left` is shown to
+/// the admin and leaves the certificate on screen untouched.
+class AdminCertificateCubit extends Cubit<AdminCertificateState> {
+  AdminCertificateCubit(this._certs, this._sites) : super(const AdminCertificateLoading());
+
+  final CertificatesRepository _certs;
+  final SitesRepository _sites;
+
+  String? _id;
+
+  /// Loads [id] with its attachments and its site.
+  Future<void> open(String id) async {
+    _id = id;
+    emit(const AdminCertificateLoading());
+    final certificate = await _certs.getById(id);
+    if (isClosed) {
+      return;
+    }
+    if (certificate case Left(value: final failure)) {
+      emit(AdminCertificateError(failure));
+      return;
+    }
+    final attachments = await _certs.listAttachments(id);
+    if (isClosed) {
+      return;
+    }
+    if (attachments case Left(value: final failure)) {
+      emit(AdminCertificateError(failure));
+      return;
+    }
+    final record = certificate.getOrElse((_) => throw StateError('checked above'));
+    final sites = await _sites.list();
+    if (isClosed) {
+      return;
+    }
+    final visible = sites.getOrElse((_) => const <Site>[]);
+    emit(
+      AdminCertificateLoaded(
+        certificate: record,
+        attachments: attachments.getOrElse((_) => const <Attachment>[]),
+        site: visible.where((site) => site.id == record.siteId).firstOrNull,
+      ),
+    );
+  }
+
+  /// Moves an in-review certificate to awaiting signature.
+  Future<bool> approveForSigning() => _act((id) => _certs.approveForSigning(id));
+
+  /// Returns an in-review certificate to the site user with a required note.
+  Future<bool> returnWithNote(String note) => _act((id) => _certs.returnWithNote(id, note));
+
+  /// Reopens an approved certificate with a required reason.
+  Future<bool> reopen(String reason) => _act((id) => _certs.reopen(id, reason));
+
+  /// A fresh signed URL for [attachment]. Never cached: the URL expires after
+  /// five minutes, so a cached one would hand the admin a dead link.
+  Future<String?> signedUrlFor(Attachment attachment) async {
+    final result = await _certs.signedUrl(attachment.storagePath);
+    if (isClosed) {
+      return null;
+    }
+    switch (result) {
+      case Left(value: final failure):
+        if (state case final AdminCertificateLoaded loaded) {
+          emit(loaded.copyWith(actionError: failure));
+        }
+        return null;
+      case Right(value: final url):
+        return url;
+    }
+  }
+
+  Future<bool> _act(Future<Either<AppFailure, Certificate>> Function(String id) run) async {
+    final id = _id;
+    if (id == null || state is! AdminCertificateLoaded) {
+      return false;
+    }
+    final loaded = state as AdminCertificateLoaded;
+    emit(loaded.copyWith(actionInFlight: true, clearActionError: true));
+    final result = await run(id);
+    if (isClosed) {
+      return false;
+    }
+    if (result case Left(value: final failure)) {
+      emit(loaded.copyWith(actionError: failure));
+      return false;
+    }
+    await _reload(loaded);
+    return true;
+  }
+
+  /// Re-reads the certificate and its attachments after a successful action,
+  /// keeping the site already resolved.
+  Future<void> _reload(AdminCertificateLoaded previous) async {
+    final id = _id!;
+    final certificate = await _certs.getById(id);
+    if (isClosed) {
+      return;
+    }
+    if (certificate case Left(value: final failure)) {
+      emit(AdminCertificateError(failure));
+      return;
+    }
+    final attachments = await _certs.listAttachments(id);
+    if (isClosed) {
+      return;
+    }
+    if (attachments case Left(value: final failure)) {
+      emit(AdminCertificateError(failure));
+      return;
+    }
+    emit(
+      AdminCertificateLoaded(
+        certificate: certificate.getOrElse((_) => throw StateError('checked above')),
+        attachments: attachments.getOrElse((_) => const <Attachment>[]),
+        site: previous.site,
+      ),
+    );
+  }
+}
