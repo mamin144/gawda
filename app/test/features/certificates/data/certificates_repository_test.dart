@@ -197,6 +197,18 @@ void main() {
     verify(() => service.approveCertificateForSigning('c1')).called(1);
   });
 
+  test('approveForSigning maps an RPC row whose amount is a JSON number', () async {
+    // The transition RPCs `returns public.certificates`, so PostgREST cannot be
+    // asked to cast `amount` to text: it arrives as a JSON number.
+    when(() => service.approveCertificateForSigning(any())).thenAnswer(
+      (_) async => <String, dynamic>{..._certRow, 'amount': 1500.0},
+    );
+
+    final result = await repo.approveForSigning('c1');
+
+    expect(result.getRight().toNullable()!.amount, '1500.00');
+  });
+
   test('returnWithNote passes the note through', () async {
     when(() => service.returnCertificate(any(), any())).thenAnswer((_) async => _certRow);
 

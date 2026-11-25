@@ -15,7 +15,7 @@ abstract class CertificateRow with _$CertificateRow {
     @JsonKey(name: 'period_year') required int periodYear,
     @JsonKey(name: 'period_month') required int periodMonth,
     @JsonKey(name: 'period_half') required int periodHalf,
-    required String amount,
+    @JsonKey(fromJson: certificateAmountFromJson) required String amount,
     String? notes,
     required String status,
     @JsonKey(name: 'return_note') String? returnNote,
@@ -50,3 +50,21 @@ extension CertificateRowMapping on CertificateRow {
     updatedAt: updatedAt,
   );
 }
+
+/// Reads `certificates.amount` from a PostgREST payload as an exact decimal
+/// string.
+///
+/// The column is `numeric(18,2)` and PostgREST serializes `numeric` as a JSON
+/// number, so an uncast payload (the transition RPCs return
+/// `public.certificates` as a row) arrives here as a Dart `num` and used to
+/// blow up on `json['amount'] as String`. Reads of the table ask for
+/// `amount:amount::text` (see `SupabaseCertificatesService.certColumns`) so the
+/// exact scale survives the wire; this converter is what keeps the remaining
+/// number-shaped payloads working. Money is never kept in a `double`
+/// (AGENTS.md): the number is turned into text here and stays text, and every
+/// total is computed in PostgreSQL.
+String certificateAmountFromJson(Object? value) => switch (value) {
+  final String text => text,
+  final num number => number.toStringAsFixed(2),
+  _ => throw FormatException('certificates.amount: unexpected ${value.runtimeType}', value),
+};

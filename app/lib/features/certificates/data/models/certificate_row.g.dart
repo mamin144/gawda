@@ -13,7 +13,7 @@ _CertificateRow _$CertificateRowFromJson(Map<String, dynamic> json) => _Certific
   periodYear: (json['period_year'] as num).toInt(),
   periodMonth: (json['period_month'] as num).toInt(),
   periodHalf: (json['period_half'] as num).toInt(),
-  amount: json['amount'] as String,
+  amount: certificateAmountFromJson(json['amount']),
   notes: json['notes'] as String?,
   status: json['status'] as String,
   returnNote: json['return_note'] as String?,

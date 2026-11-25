@@ -65,9 +65,9 @@ class SupabaseCertificatesService implements CertificatesService {
 
   final SupabaseClient _client;
 
-  static const _certColumns =
+  static const certColumns =
       'id, site_id, certificate_date, period_year, period_month, period_half, '
-      'amount, notes, status, return_note, created_by, submitted_at, locked_at, '
+      'amount:amount::text, notes, status, return_note, created_by, submitted_at, locked_at, '
       'deleted_at, created_at, updated_at';
   static const _attColumns =
       'id, certificate_id, kind, storage_path, file_name, mime, size_bytes, '
@@ -77,7 +77,7 @@ class SupabaseCertificatesService implements CertificatesService {
   Future<List<Map<String, dynamic>>> fetchForSite(String siteId) async {
     final rows = await _client
         .from('certificates')
-        .select(_certColumns)
+        .select(certColumns)
         .eq('site_id', siteId)
         .isFilter('deleted_at', null)
         .order('created_at', ascending: false);
@@ -95,19 +95,17 @@ class SupabaseCertificatesService implements CertificatesService {
     int limit = 100,
     int offset = 0,
   }) async {
-    var query = _client.from('certificates').select(_certColumns).isFilter('deleted_at', null);
+    var query = _client.from('certificates').select(certColumns).isFilter('deleted_at', null);
     if (siteIds != null) query = query.inFilter('site_id', siteIds);
     if (year != null) query = query.eq('period_year', year);
     if (month != null) query = query.eq('period_month', month);
     if (half != null) query = query.eq('period_half', half);
     if (status != null) query = query.eq('status', status.toDb());
     final sorted = switch (sort) {
-      CertificateSort.newestByDate => query
-          .order('certificate_date', ascending: false)
-          .order('created_at', ascending: false),
-      CertificateSort.oldestBySubmission => query
-          .order('submitted_at', ascending: true)
-          .order('created_at', ascending: true),
+      CertificateSort.newestByDate =>
+        query.order('certificate_date', ascending: false).order('created_at', ascending: false),
+      CertificateSort.oldestBySubmission =>
+        query.order('submitted_at', ascending: true).order('created_at', ascending: true),
     };
     final rows = await sorted.range(offset, offset + limit - 1);
     return rows.cast<Map<String, dynamic>>();
@@ -115,13 +113,13 @@ class SupabaseCertificatesService implements CertificatesService {
 
   @override
   Future<Map<String, dynamic>> fetchById(String id) async {
-    final row = await _client.from('certificates').select(_certColumns).eq('id', id).single();
+    final row = await _client.from('certificates').select(certColumns).eq('id', id).single();
     return row;
   }
 
   @override
   Future<Map<String, dynamic>> insertCertificate(Map<String, dynamic> values) async {
-    final row = await _client.from('certificates').insert(values).select(_certColumns).single();
+    final row = await _client.from('certificates').insert(values).select(certColumns).single();
     return row;
   }
 
@@ -131,7 +129,7 @@ class SupabaseCertificatesService implements CertificatesService {
         .from('certificates')
         .update(values)
         .eq('id', id)
-        .select(_certColumns)
+        .select(certColumns)
         .single();
     return row;
   }

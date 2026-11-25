@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CertificateRow {
 
- String get id;@JsonKey(name: 'site_id') String get siteId;@JsonKey(name: 'certificate_date') DateTime get certificateDate;@JsonKey(name: 'period_year') int get periodYear;@JsonKey(name: 'period_month') int get periodMonth;@JsonKey(name: 'period_half') int get periodHalf; String get amount; String? get notes; String get status;@JsonKey(name: 'return_note') String? get returnNote;@JsonKey(name: 'created_by') String get createdBy;@JsonKey(name: 'submitted_at') DateTime? get submittedAt;@JsonKey(name: 'locked_at') DateTime? get lockedAt;@JsonKey(name: 'deleted_at') DateTime? get deletedAt;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
+ String get id;@JsonKey(name: 'site_id') String get siteId;@JsonKey(name: 'certificate_date') DateTime get certificateDate;@JsonKey(name: 'period_year') int get periodYear;@JsonKey(name: 'period_month') int get periodMonth;@JsonKey(name: 'period_half') int get periodHalf;@JsonKey(fromJson: certificateAmountFromJson) String get amount; String? get notes; String get status;@JsonKey(name: 'return_note') String? get returnNote;@JsonKey(name: 'created_by') String get createdBy;@JsonKey(name: 'submitted_at') DateTime? get submittedAt;@JsonKey(name: 'locked_at') DateTime? get lockedAt;@JsonKey(name: 'deleted_at') DateTime? get deletedAt;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
 /// Create a copy of CertificateRow
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $CertificateRowCopyWith<$Res>  {
   factory $CertificateRowCopyWith(CertificateRow value, $Res Function(CertificateRow) _then) = _$CertificateRowCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'site_id') String siteId,@JsonKey(name: 'certificate_date') DateTime certificateDate,@JsonKey(name: 'period_year') int periodYear,@JsonKey(name: 'period_month') int periodMonth,@JsonKey(name: 'period_half') int periodHalf, String amount, String? notes, String status,@JsonKey(name: 'return_note') String? returnNote,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'submitted_at') DateTime? submittedAt,@JsonKey(name: 'locked_at') DateTime? lockedAt,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'site_id') String siteId,@JsonKey(name: 'certificate_date') DateTime certificateDate,@JsonKey(name: 'period_year') int periodYear,@JsonKey(name: 'period_month') int periodMonth,@JsonKey(name: 'period_half') int periodHalf,@JsonKey(fromJson: certificateAmountFromJson) String amount, String? notes, String status,@JsonKey(name: 'return_note') String? returnNote,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'submitted_at') DateTime? submittedAt,@JsonKey(name: 'locked_at') DateTime? lockedAt,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -174,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf,  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf, @JsonKey(fromJson: certificateAmountFromJson)  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CertificateRow() when $default != null:
 return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_that.periodMonth,_that.periodHalf,_that.amount,_that.notes,_that.status,_that.returnNote,_that.createdBy,_that.submittedAt,_that.lockedAt,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
@@ -195,7 +195,7 @@ return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf,  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf, @JsonKey(fromJson: certificateAmountFromJson)  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _CertificateRow():
 return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_that.periodMonth,_that.periodHalf,_that.amount,_that.notes,_that.status,_that.returnNote,_that.createdBy,_that.submittedAt,_that.lockedAt,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
@@ -215,7 +215,7 @@ return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf,  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'site_id')  String siteId, @JsonKey(name: 'certificate_date')  DateTime certificateDate, @JsonKey(name: 'period_year')  int periodYear, @JsonKey(name: 'period_month')  int periodMonth, @JsonKey(name: 'period_half')  int periodHalf, @JsonKey(fromJson: certificateAmountFromJson)  String amount,  String? notes,  String status, @JsonKey(name: 'return_note')  String? returnNote, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'submitted_at')  DateTime? submittedAt, @JsonKey(name: 'locked_at')  DateTime? lockedAt, @JsonKey(name: 'deleted_at')  DateTime? deletedAt, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CertificateRow() when $default != null:
 return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_that.periodMonth,_that.periodHalf,_that.amount,_that.notes,_that.status,_that.returnNote,_that.createdBy,_that.submittedAt,_that.lockedAt,_that.deletedAt,_that.createdAt,_that.updatedAt);case _:
@@ -230,7 +230,7 @@ return $default(_that.id,_that.siteId,_that.certificateDate,_that.periodYear,_th
 @JsonSerializable()
 
 class _CertificateRow implements CertificateRow {
-  const _CertificateRow({required this.id, @JsonKey(name: 'site_id') required this.siteId, @JsonKey(name: 'certificate_date') required this.certificateDate, @JsonKey(name: 'period_year') required this.periodYear, @JsonKey(name: 'period_month') required this.periodMonth, @JsonKey(name: 'period_half') required this.periodHalf, required this.amount, this.notes, required this.status, @JsonKey(name: 'return_note') this.returnNote, @JsonKey(name: 'created_by') required this.createdBy, @JsonKey(name: 'submitted_at') this.submittedAt, @JsonKey(name: 'locked_at') this.lockedAt, @JsonKey(name: 'deleted_at') this.deletedAt, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
+  const _CertificateRow({required this.id, @JsonKey(name: 'site_id') required this.siteId, @JsonKey(name: 'certificate_date') required this.certificateDate, @JsonKey(name: 'period_year') required this.periodYear, @JsonKey(name: 'period_month') required this.periodMonth, @JsonKey(name: 'period_half') required this.periodHalf, @JsonKey(fromJson: certificateAmountFromJson) required this.amount, this.notes, required this.status, @JsonKey(name: 'return_note') this.returnNote, @JsonKey(name: 'created_by') required this.createdBy, @JsonKey(name: 'submitted_at') this.submittedAt, @JsonKey(name: 'locked_at') this.lockedAt, @JsonKey(name: 'deleted_at') this.deletedAt, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
   factory _CertificateRow.fromJson(Map<String, dynamic> json) => _$CertificateRowFromJson(json);
 
 @override final  String id;
@@ -239,7 +239,7 @@ class _CertificateRow implements CertificateRow {
 @override@JsonKey(name: 'period_year') final  int periodYear;
 @override@JsonKey(name: 'period_month') final  int periodMonth;
 @override@JsonKey(name: 'period_half') final  int periodHalf;
-@override final  String amount;
+@override@JsonKey(fromJson: certificateAmountFromJson) final  String amount;
 @override final  String? notes;
 @override final  String status;
 @override@JsonKey(name: 'return_note') final  String? returnNote;
@@ -285,7 +285,7 @@ abstract mixin class _$CertificateRowCopyWith<$Res> implements $CertificateRowCo
   factory _$CertificateRowCopyWith(_CertificateRow value, $Res Function(_CertificateRow) _then) = __$CertificateRowCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'site_id') String siteId,@JsonKey(name: 'certificate_date') DateTime certificateDate,@JsonKey(name: 'period_year') int periodYear,@JsonKey(name: 'period_month') int periodMonth,@JsonKey(name: 'period_half') int periodHalf, String amount, String? notes, String status,@JsonKey(name: 'return_note') String? returnNote,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'submitted_at') DateTime? submittedAt,@JsonKey(name: 'locked_at') DateTime? lockedAt,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id,@JsonKey(name: 'site_id') String siteId,@JsonKey(name: 'certificate_date') DateTime certificateDate,@JsonKey(name: 'period_year') int periodYear,@JsonKey(name: 'period_month') int periodMonth,@JsonKey(name: 'period_half') int periodHalf,@JsonKey(fromJson: certificateAmountFromJson) String amount, String? notes, String status,@JsonKey(name: 'return_note') String? returnNote,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'submitted_at') DateTime? submittedAt,@JsonKey(name: 'locked_at') DateTime? lockedAt,@JsonKey(name: 'deleted_at') DateTime? deletedAt,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
