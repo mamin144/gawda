@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +10,7 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
 import '../../features/auth/presentation/bloc/session_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/certificates/presentation/pages/review_queue_page.dart';
 import '../../features/certificates/presentation/pages/site_shell.dart';
 import '../../features/home/presentation/pages/admin_home_page.dart';
 import '../../features/sites/presentation/pages/sites_page.dart';
@@ -63,6 +64,17 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
         GoRoute(path: '/admin', builder: (context, state) => const AdminHomePage()),
         GoRoute(path: '/admin/sites', builder: (context, state) => const SitesPage()),
         GoRoute(path: '/admin/users', builder: (context, state) => const UsersPage()),
+        GoRoute(
+          path: '/admin/review',
+          builder: (context, state) => const ReviewQueuePage(),
+          routes: [
+            // Replaced by the certificate detail page in task 5 of P5.
+            GoRoute(path: ':id', builder: (context, state) => const SizedBox.shrink()),
+          ],
+        ),
+        // Replaced by the records list in task 6 and the audit viewer in task 7 of P5.
+        GoRoute(path: '/admin/records', builder: (context, state) => const SizedBox.shrink()),
+        GoRoute(path: '/admin/audit', builder: (context, state) => const SizedBox.shrink()),
       ],
     ),
     GoRoute(path: '/site', builder: (context, state) => const SiteShell()),

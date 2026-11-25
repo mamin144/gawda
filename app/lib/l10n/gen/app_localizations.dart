@@ -230,6 +230,42 @@ abstract class AppLocalizations {
   /// **'المستخدمون'**
   String get navUsers;
 
+  /// No description provided for @navReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة'**
+  String get navReview;
+
+  /// No description provided for @navRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجلات'**
+  String get navRecords;
+
+  /// No description provided for @navAudit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل التغييرات'**
+  String get navAudit;
+
+  /// No description provided for @reviewQueueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة المراجعة'**
+  String get reviewQueueTitle;
+
+  /// No description provided for @reviewQueueEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مستخلصات بانتظار المراجعة'**
+  String get reviewQueueEmpty;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المزيد'**
+  String get loadMore;
+
   /// No description provided for @errorSessionExpired.
   ///
   /// In ar, this message translates to:

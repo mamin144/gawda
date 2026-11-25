@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_status_colors.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../domain/entities/attachment_kind.dart';
 import '../domain/entities/certificate_status.dart';
@@ -10,6 +13,31 @@ String certificateStatusLabel(CertificateStatus status, AppLocalizations l10n) =
   CertificateStatus.awaitingSignature => l10n.statusAwaitingSignature,
   CertificateStatus.approved => l10n.statusApproved,
 };
+
+/// Status colours from [AppStatusColors] (PROJECT_PLAN section 11): green for
+/// approved, yellow for anything still in the review path, red for returned,
+/// grey for a draft that has not been submitted yet.
+({Color container, Color on}) certificateStatusColors(ThemeData theme, CertificateStatus status) {
+  final colors = theme.extension<AppStatusColors>()!;
+  return switch (status) {
+    CertificateStatus.approved => (
+      container: colors.approvedContainer,
+      on: colors.approvedOnContainer,
+    ),
+    CertificateStatus.inReview || CertificateStatus.awaitingSignature => (
+      container: colors.needsReviewContainer,
+      on: colors.needsReviewOnContainer,
+    ),
+    CertificateStatus.returned => (
+      container: colors.lateOrReturnedContainer,
+      on: colors.lateOrReturnedOnContainer,
+    ),
+    CertificateStatus.draft => (
+      container: colors.archivedContainer,
+      on: colors.archivedOnContainer,
+    ),
+  };
+}
 
 /// Arabic label for an attachment kind.
 String attachmentKindLabel(AttachmentKind kind, AppLocalizations l10n) => switch (kind) {

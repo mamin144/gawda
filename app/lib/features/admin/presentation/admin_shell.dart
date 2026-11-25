@@ -19,6 +19,9 @@ const List<_AdminDestination> _destinations = [
   (path: '/admin', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard),
   (path: '/admin/sites', icon: Icons.location_city_outlined, selectedIcon: Icons.location_city),
   (path: '/admin/users', icon: Icons.people_outline, selectedIcon: Icons.people),
+  (path: '/admin/review', icon: Icons.rate_review_outlined, selectedIcon: Icons.rate_review),
+  (path: '/admin/records', icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long),
+  (path: '/admin/audit', icon: Icons.fact_check_outlined, selectedIcon: Icons.fact_check),
 ];
 
 /// Index of the destination owning [location]: the longest destination path
@@ -44,7 +47,14 @@ class AdminShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final labels = [l10n.navOverview, l10n.navSites, l10n.navUsers];
+    final labels = [
+      l10n.navOverview,
+      l10n.navSites,
+      l10n.navUsers,
+      l10n.navReview,
+      l10n.navRecords,
+      l10n.navAudit,
+    ];
     final spacing = Theme.of(context).extension<AppSpacing>()!;
     final selected = _indexFor(GoRouterState.of(context).matchedLocation);
     final appBar = AppBar(

@@ -46,6 +46,24 @@ void main() {
             path: '/admin/users',
             builder: (context, state) => const SizedBox(key: Key('users')),
           ),
+          GoRoute(
+            path: '/admin/review',
+            builder: (context, state) => const SizedBox(key: Key('review')),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => const SizedBox(key: Key('review-detail')),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/admin/records',
+            builder: (context, state) => const SizedBox(key: Key('records')),
+          ),
+          GoRoute(
+            path: '/admin/audit',
+            builder: (context, state) => const SizedBox(key: Key('audit')),
+          ),
         ],
       ),
     ],
@@ -76,11 +94,11 @@ void main() {
   String currentPath(GoRouter router) => router.routerDelegate.currentConfiguration.uri.path;
 
   group('wide layout (1280x800)', () {
-    testWidgets('shows an extended NavigationRail with 3 destinations, no drawer', (tester) async {
+    testWidgets('shows an extended NavigationRail with 6 destinations, no drawer', (tester) async {
       await pumpShell(tester, const Size(1280, 800));
 
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(3));
+      expect(rail.destinations, hasLength(6));
       expect(rail.extended, isTrue);
       expect(rail.selectedIndex, 0);
       expect(find.byKey(const Key('overview')), findsOneWidget);
@@ -106,6 +124,26 @@ void main() {
 
       expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 2);
     });
+
+    testWidgets('a review detail deep link keeps the review destination selected', (tester) async {
+      await pumpShell(tester, const Size(1280, 800), initial: '/admin/review/abc');
+
+      expect(find.byKey(const Key('review-detail')), findsOneWidget);
+      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 3);
+    });
+
+    testWidgets('tapping سجل التغييرات navigates to /admin/audit', (tester) async {
+      final router = await pumpShell(tester, const Size(1280, 800));
+
+      await tester.tap(
+        find.descendant(of: find.byType(NavigationRail), matching: find.text('سجل التغييرات')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(currentPath(router), '/admin/audit');
+      expect(find.byKey(const Key('audit')), findsOneWidget);
+      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 5);
+    });
   });
 
   testWidgets('medium width (900) shows a collapsed rail with labels', (tester) async {
@@ -117,14 +155,14 @@ void main() {
   });
 
   group('compact layout (400x800)', () {
-    testWidgets('no rail; the drawer button opens 3 entries', (tester) async {
+    testWidgets('no rail; the drawer button opens 6 entries', (tester) async {
       await pumpShell(tester, const Size(400, 800));
 
       expect(find.byType(NavigationRail), findsNothing);
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationDrawerDestination), findsNWidgets(3));
+      expect(find.byType(NavigationDrawerDestination), findsNWidgets(6));
     });
 
     testWidgets('tapping المواقع in the drawer navigates and closes it', (tester) async {

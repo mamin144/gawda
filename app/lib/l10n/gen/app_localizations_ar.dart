@@ -81,6 +81,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navUsers => 'المستخدمون';
 
   @override
+  String get navReview => 'المراجعة';
+
+  @override
+  String get navRecords => 'السجلات';
+
+  @override
+  String get navAudit => 'سجل التغييرات';
+
+  @override
+  String get reviewQueueTitle => 'قائمة المراجعة';
+
+  @override
+  String get reviewQueueEmpty => 'لا توجد مستخلصات بانتظار المراجعة';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
+
+  @override
   String get errorSessionExpired => 'انتهت الجلسة. سجّل الدخول مرة أخرى';
 
   @override
