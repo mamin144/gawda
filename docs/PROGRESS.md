@@ -150,3 +150,17 @@ NEW OPEN QUESTIONS: none product-side. Owner actions: ~~provide DEV login creden
 
 ## P6-P7: Pending
 - Status: Not started.
+
+### P5 final whole-branch review (25 November 2026)
+- Review: one fresh reviewer on the whole branch (`72f1713..5772bbe`), the package built by `review-package`. `requesting-code-review` is not installed in this project, so the reviewer brief was written by hand from the plan's Review Focus, the spec and the ledger's rulings.
+- Findings re-graded by effect, not by the reviewer's labels: 4 Important as filed, plus 2 the reviewer filed Minor and this phase raised to Important — raw English column names in an Arabic-only UI (AGENTS.md mandates Arabic through localization) and a term `docs/PROJECT_PLAN.md` never uses.
+- Fixed in one pass, each RED→GREEN with the whole suite green afterwards:
+  - `e7f3309` — a slow superseded page could overwrite a newer filter result (no request-sequence guard), and a failed extra page replaced the whole list with a full-page error. `_requestId` token guard plus a `loadMoreError` state field in `admin_certificates_cubit` and `audit_cubit`; the UI half is the shared `core/widgets/paging_footer.dart`, which replaces three duplicated footer blocks and offers a retry under the rows that are still on screen.
+  - `9e2a369` — a transition that succeeded but whose refresh failed showed a success snackbar and a full-page error at once. `_act` now trusts the row the transition RPC returns and degrades an attachment-refresh failure to `actionError`; `_reload` is gone.
+  - `5772bbe` — `launchUrl` returning `false` (no viewer for the type) or throwing was swallowed, so "فتح الملف" looked broken. The result is captured, the call is wrapped, and a new `attachmentOpenFailed` message is shown.
+  - `ac63244` — the audit diff printed the raw column name. `auditFieldLabel` maps the 24 columns the audited tables expose, with a raw-name fallback for a column added later.
+  - `1e87bc9` — `reviewQueueEmpty` said مستخلصات. Corrected to شهادات, and a new l10n test pins the whole arb against the off-plan term.
+  - `55cd947` — `features/home/presentation/pages/site_home_page.dart` removed (superseded by the P4 site dashboard, referenced by no route or test).
+- Verification after the pass: `flutter analyze` -> `No issues found!`; `flutter test` -> `00:29 +394: All tests passed!` (+12 over the 382 the post-plan fix left).
+- Deferred minors (owner's call, nothing done): offset paging can skip an entry when rows are inserted between two page requests (keyset paging would change the repository contract); a failed site list inside the admin certificates load degrades to an empty filter dropdown instead of saying the sites could not be read; the inline image preview has no re-sign path, so a signed URL that expires while the page is open shows the broken-image state until the attachment is reopened; the exactly-`limit` paging boundary is covered only indirectly.
+- Unverified: the remote pgTAP suite could not be re-run. An orphaned backend (pid 397436, `idle in transaction` since 13:25:19) holds the lock on `create schema if not exists tests`, and the DEV project has `idle_in_transaction_session_timeout = 0`, so it will not be reaped. `pg_terminate_backend` was refused by this session's permission layer and the Supabase MCP is read-only — the owner must terminate it. No P5 fix in this pass touches SQL, so the last `Files=13, Result: PASS` still describes the shipped migrations.
