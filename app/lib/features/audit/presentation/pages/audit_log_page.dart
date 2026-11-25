@@ -208,7 +208,7 @@ class _AuditRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(change.field, style: theme.textTheme.bodyMedium),
+                  Text(auditFieldLabel(change.field, l10n), style: theme.textTheme.bodyMedium),
                   Text(
                     '${l10n.auditBefore}: ${change.before ?? l10n.auditValueEmpty}',
                     style: theme.textTheme.bodySmall,

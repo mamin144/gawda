@@ -32,3 +32,33 @@ String auditActionLabel(String action, AppLocalizations l10n) => switch (action)
   'user_site_removed' => l10n.auditActionUserSiteRemoved,
   _ => action,
 };
+
+/// Arabic label for a changed column. Unknown columns fall back to the raw
+/// name so a new column still renders instead of showing nothing.
+String auditFieldLabel(String field, AppLocalizations l10n) => switch (field) {
+  'id' => l10n.auditFieldId,
+  'status' => l10n.auditFieldStatus,
+  'return_note' => l10n.auditFieldReturnNote,
+  'deleted_at' => l10n.auditFieldDeletedAt,
+  'delete_reason' => l10n.auditFieldDeleteReason,
+  'site_id' => l10n.auditFieldSiteId,
+  'site_ids' => l10n.auditFieldSiteIds,
+  'certificate_id' => l10n.auditFieldCertificateId,
+  'storage_path' => l10n.auditFieldStoragePath,
+  'sha256' => l10n.auditFieldSha256,
+  'role' => l10n.auditFieldRole,
+  'full_name' => l10n.auditFieldFullName,
+  'is_active' => l10n.auditFieldIsActive,
+  'code' => l10n.auditFieldCode,
+  'name' => l10n.auditFieldName,
+  'archived_at' => l10n.auditFieldArchivedAt,
+  'created_at' => l10n.auditFieldCreatedAt,
+  'updated_at' => l10n.auditFieldUpdatedAt,
+  'amount' => l10n.auditFieldAmount,
+  'certificate_date' => l10n.auditFieldCertificateDate,
+  'notes' => l10n.auditFieldNotes,
+  'submitted_at' => l10n.auditFieldSubmittedAt,
+  'locked_at' => l10n.auditFieldLockedAt,
+  'kind' => l10n.auditFieldKind,
+  _ => field,
+};

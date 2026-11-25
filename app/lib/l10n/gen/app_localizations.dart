@@ -1159,6 +1159,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إزالة مستخدم من موقع'**
   String get auditActionUserSiteRemoved;
+
+  /// No description provided for @auditFieldId.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرّف'**
+  String get auditFieldId;
+
+  /// No description provided for @auditFieldStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get auditFieldStatus;
+
+  /// No description provided for @auditFieldReturnNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الإعادة'**
+  String get auditFieldReturnNote;
+
+  /// No description provided for @auditFieldDeletedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الحذف'**
+  String get auditFieldDeletedAt;
+
+  /// No description provided for @auditFieldDeleteReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الحذف'**
+  String get auditFieldDeleteReason;
+
+  /// No description provided for @auditFieldSiteId.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get auditFieldSiteId;
+
+  /// No description provided for @auditFieldSiteIds.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقع'**
+  String get auditFieldSiteIds;
+
+  /// No description provided for @auditFieldCertificateId.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهادة'**
+  String get auditFieldCertificateId;
+
+  /// No description provided for @auditFieldStoragePath.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسار الملف'**
+  String get auditFieldStoragePath;
+
+  /// No description provided for @auditFieldSha256.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصمة الملف'**
+  String get auditFieldSha256;
+
+  /// No description provided for @auditFieldRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get auditFieldRole;
+
+  /// No description provided for @auditFieldFullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get auditFieldFullName;
+
+  /// No description provided for @auditFieldIsActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get auditFieldIsActive;
+
+  /// No description provided for @auditFieldCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود'**
+  String get auditFieldCode;
+
+  /// No description provided for @auditFieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get auditFieldName;
+
+  /// No description provided for @auditFieldArchivedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الأرشفة'**
+  String get auditFieldArchivedAt;
+
+  /// No description provided for @auditFieldCreatedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإنشاء'**
+  String get auditFieldCreatedAt;
+
+  /// No description provided for @auditFieldUpdatedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التعديل'**
+  String get auditFieldUpdatedAt;
+
+  /// No description provided for @auditFieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get auditFieldAmount;
+
+  /// No description provided for @auditFieldCertificateDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الشهادة'**
+  String get auditFieldCertificateDate;
+
+  /// No description provided for @auditFieldNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get auditFieldNotes;
+
+  /// No description provided for @auditFieldSubmittedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التقديم'**
+  String get auditFieldSubmittedAt;
+
+  /// No description provided for @auditFieldLockedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ القفل'**
+  String get auditFieldLockedAt;
+
+  /// No description provided for @auditFieldKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get auditFieldKind;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -564,4 +564,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditActionUserSiteRemoved => 'إزالة مستخدم من موقع';
+
+  @override
+  String get auditFieldId => 'المعرّف';
+
+  @override
+  String get auditFieldStatus => 'الحالة';
+
+  @override
+  String get auditFieldReturnNote => 'ملاحظة الإعادة';
+
+  @override
+  String get auditFieldDeletedAt => 'تاريخ الحذف';
+
+  @override
+  String get auditFieldDeleteReason => 'سبب الحذف';
+
+  @override
+  String get auditFieldSiteId => 'الموقع';
+
+  @override
+  String get auditFieldSiteIds => 'المواقع';
+
+  @override
+  String get auditFieldCertificateId => 'الشهادة';
+
+  @override
+  String get auditFieldStoragePath => 'مسار الملف';
+
+  @override
+  String get auditFieldSha256 => 'بصمة الملف';
+
+  @override
+  String get auditFieldRole => 'الدور';
+
+  @override
+  String get auditFieldFullName => 'الاسم الكامل';
+
+  @override
+  String get auditFieldIsActive => 'نشط';
+
+  @override
+  String get auditFieldCode => 'الكود';
+
+  @override
+  String get auditFieldName => 'الاسم';
+
+  @override
+  String get auditFieldArchivedAt => 'تاريخ الأرشفة';
+
+  @override
+  String get auditFieldCreatedAt => 'تاريخ الإنشاء';
+
+  @override
+  String get auditFieldUpdatedAt => 'تاريخ التعديل';
+
+  @override
+  String get auditFieldAmount => 'المبلغ';
+
+  @override
+  String get auditFieldCertificateDate => 'تاريخ الشهادة';
+
+  @override
+  String get auditFieldNotes => 'ملاحظات';
+
+  @override
+  String get auditFieldSubmittedAt => 'تاريخ التقديم';
+
+  @override
+  String get auditFieldLockedAt => 'تاريخ القفل';
+
+  @override
+  String get auditFieldKind => 'النوع';
 }

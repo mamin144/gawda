@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.auditChangedFields), findsOneWidget);
-    expect(find.text('status'), findsOneWidget);
+    expect(find.text(l10n.auditFieldStatus), findsOneWidget);
     expect(find.text('${l10n.auditBefore}: in_review'), findsOneWidget);
     expect(find.text('${l10n.auditAfter}: awaiting_signature'), findsOneWidget);
   });
