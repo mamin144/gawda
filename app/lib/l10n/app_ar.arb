@@ -34,7 +34,7 @@
   "navRecords": "السجلات",
   "navAudit": "سجل التغييرات",
   "reviewQueueTitle": "قائمة المراجعة",
-  "reviewQueueEmpty": "لا توجد مستخلصات بانتظار المراجعة",
+  "reviewQueueEmpty": "لا توجد شهادات بانتظار المراجعة",
   "loadMore": "تحميل المزيد",
   "errorSessionExpired": "انتهت الجلسة. سجّل الدخول مرة أخرى",
   "errorDuplicate": "هذه القيمة مستخدمة من قبل",

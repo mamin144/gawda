@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gawda_app/l10n/gen/app_localizations.dart';
@@ -28,5 +31,20 @@ void main() {
 
   test('only Arabic is supported in P2', () {
     expect(AppLocalizations.supportedLocales, const [Locale('ar')]);
+  });
+
+  /// docs/PROJECT_PLAN.md calls the document a شهادة throughout and never
+  /// uses مستخلص. One term for one thing, and the plan owns which term.
+  test('the Arabic copy keeps the plan term for a certificate', () {
+    final arb = jsonDecode(File('lib/l10n/app_ar.arb').readAsStringSync()) as Map<String, dynamic>;
+    final offPlan = <String>[
+      for (final entry in arb.entries)
+        if (!entry.key.startsWith('@') &&
+            entry.value is String &&
+            (entry.value as String).contains('مستخلص'))
+          entry.key,
+    ];
+
+    expect(offPlan, isEmpty);
   });
 }

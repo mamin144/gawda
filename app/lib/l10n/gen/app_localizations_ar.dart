@@ -93,7 +93,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewQueueTitle => 'قائمة المراجعة';
 
   @override
-  String get reviewQueueEmpty => 'لا توجد مستخلصات بانتظار المراجعة';
+  String get reviewQueueEmpty => 'لا توجد شهادات بانتظار المراجعة';
 
   @override
   String get loadMore => 'تحميل المزيد';

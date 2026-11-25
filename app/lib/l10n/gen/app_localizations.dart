@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewQueueEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد مستخلصات بانتظار المراجعة'**
+  /// **'لا توجد شهادات بانتظار المراجعة'**
   String get reviewQueueEmpty;
 
   /// No description provided for @loadMore.
