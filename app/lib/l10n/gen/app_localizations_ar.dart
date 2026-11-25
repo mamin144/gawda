@@ -483,4 +483,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filtersClear => 'مسح عوامل التصفية';
+
+  @override
+  String get auditTitle => 'سجل التغييرات';
+
+  @override
+  String get auditEmpty => 'لا توجد تغييرات مسجّلة';
+
+  @override
+  String get auditActorUnknown => 'مستخدم غير معروف';
+
+  @override
+  String get auditChangedFields => 'الحقول المتغيرة';
+
+  @override
+  String get auditReason => 'السبب';
+
+  @override
+  String get auditBefore => 'قبل';
+
+  @override
+  String get auditAfter => 'بعد';
+
+  @override
+  String get auditValueEmpty => '—';
+
+  @override
+  String get auditEntityCertificate => 'شهادة';
+
+  @override
+  String get auditEntityAttachment => 'مرفق';
+
+  @override
+  String get auditEntitySite => 'موقع';
+
+  @override
+  String get auditEntityProfile => 'مستخدم';
+
+  @override
+  String get auditActionSubmitCertificate => 'تقديم شهادة';
+
+  @override
+  String get auditActionReturnCertificate => 'إعادة شهادة للتعديل';
+
+  @override
+  String get auditActionApproveForSigning => 'اعتماد للتوقيع';
+
+  @override
+  String get auditActionReopenCertificate => 'إعادة فتح شهادة';
+
+  @override
+  String get auditActionDeleteCertificate => 'حذف شهادة';
+
+  @override
+  String get auditActionFinalizeWithSignedCopy => 'إرفاق النسخة الموقّعة';
+
+  @override
+  String get auditActionRemoveAttachment => 'حذف مرفق';
+
+  @override
+  String get auditActionRecordInitialFileDeleted => 'تسجيل حذف الملف الأولي';
+
+  @override
+  String get auditActionSiteCreated => 'إنشاء موقع';
+
+  @override
+  String get auditActionSiteUpdated => 'تعديل موقع';
+
+  @override
+  String get auditActionProfileUpdated => 'تعديل ملف مستخدم';
+
+  @override
+  String get auditActionAuditUserCreated => 'إنشاء مستخدم';
+
+  @override
+  String get auditActionUserSiteAdded => 'إضافة مستخدم إلى موقع';
+
+  @override
+  String get auditActionUserSiteRemoved => 'إزالة مستخدم من موقع';
 }

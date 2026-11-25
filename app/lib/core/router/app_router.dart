@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_shell.dart';
+import '../../features/audit/presentation/pages/audit_log_page.dart';
 import '../../features/auth/domain/entities/app_user.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/login_cubit.dart';
@@ -78,8 +79,7 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
           ],
         ),
         GoRoute(path: '/admin/records', builder: (context, state) => const AdminRecordsPage()),
-        // Replaced by the audit viewer in task 7 of P5.
-        GoRoute(path: '/admin/audit', builder: (context, state) => const SizedBox.shrink()),
+        GoRoute(path: '/admin/audit', builder: (context, state) => const AuditLogPage()),
       ],
     ),
     GoRoute(path: '/site', builder: (context, state) => const SiteShell()),

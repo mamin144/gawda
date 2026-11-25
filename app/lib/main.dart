@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'features/audit/data/repositories/audit_repository_impl.dart';
+import 'features/audit/data/services/audit_service.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/data/services/auth_service.dart';
 import 'features/auth/data/services/profile_service.dart';
@@ -42,6 +44,7 @@ Future<void> main() async {
       sitesRepo: SitesRepositoryImpl(SupabaseSitesService(client)),
       usersRepo: UsersRepositoryImpl(SupabaseUsersService(client)),
       certsRepo: CertificatesRepositoryImpl(SupabaseCertificatesService(client)),
+      auditRepo: AuditRepositoryImpl(SupabaseAuditService(client)),
     ),
   );
 }

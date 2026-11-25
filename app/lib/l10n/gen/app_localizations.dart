@@ -997,6 +997,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح عوامل التصفية'**
   String get filtersClear;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل التغييرات'**
+  String get auditTitle;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تغييرات مسجّلة'**
+  String get auditEmpty;
+
+  /// No description provided for @auditActorUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم غير معروف'**
+  String get auditActorUnknown;
+
+  /// No description provided for @auditChangedFields.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقول المتغيرة'**
+  String get auditChangedFields;
+
+  /// No description provided for @auditReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get auditReason;
+
+  /// No description provided for @auditBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل'**
+  String get auditBefore;
+
+  /// No description provided for @auditAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد'**
+  String get auditAfter;
+
+  /// No description provided for @auditValueEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get auditValueEmpty;
+
+  /// No description provided for @auditEntityCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادة'**
+  String get auditEntityCertificate;
+
+  /// No description provided for @auditEntityAttachment.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفق'**
+  String get auditEntityAttachment;
+
+  /// No description provided for @auditEntitySite.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع'**
+  String get auditEntitySite;
+
+  /// No description provided for @auditEntityProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم'**
+  String get auditEntityProfile;
+
+  /// No description provided for @auditActionSubmitCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم شهادة'**
+  String get auditActionSubmitCertificate;
+
+  /// No description provided for @auditActionReturnCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة شهادة للتعديل'**
+  String get auditActionReturnCertificate;
+
+  /// No description provided for @auditActionApproveForSigning.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد للتوقيع'**
+  String get auditActionApproveForSigning;
+
+  /// No description provided for @auditActionReopenCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح شهادة'**
+  String get auditActionReopenCertificate;
+
+  /// No description provided for @auditActionDeleteCertificate.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف شهادة'**
+  String get auditActionDeleteCertificate;
+
+  /// No description provided for @auditActionFinalizeWithSignedCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق النسخة الموقّعة'**
+  String get auditActionFinalizeWithSignedCopy;
+
+  /// No description provided for @auditActionRemoveAttachment.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف مرفق'**
+  String get auditActionRemoveAttachment;
+
+  /// No description provided for @auditActionRecordInitialFileDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل حذف الملف الأولي'**
+  String get auditActionRecordInitialFileDeleted;
+
+  /// No description provided for @auditActionSiteCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء موقع'**
+  String get auditActionSiteCreated;
+
+  /// No description provided for @auditActionSiteUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل موقع'**
+  String get auditActionSiteUpdated;
+
+  /// No description provided for @auditActionProfileUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل ملف مستخدم'**
+  String get auditActionProfileUpdated;
+
+  /// No description provided for @auditActionAuditUserCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء مستخدم'**
+  String get auditActionAuditUserCreated;
+
+  /// No description provided for @auditActionUserSiteAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مستخدم إلى موقع'**
+  String get auditActionUserSiteAdded;
+
+  /// No description provided for @auditActionUserSiteRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة مستخدم من موقع'**
+  String get auditActionUserSiteRemoved;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
