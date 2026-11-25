@@ -1,0 +1,4 @@
+# Nothing in this folder is ever committed: it holds the owner-supplied
+# Excel source file (AGENTS.md: the Excel source file stays out of Git).
+*
+!.gitignore
