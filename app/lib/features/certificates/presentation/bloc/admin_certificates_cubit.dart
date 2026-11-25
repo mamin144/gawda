@@ -44,6 +44,7 @@ final class AdminCertificatesLoaded extends AdminCertificatesState {
     this.query = '',
     this.hasMore = false,
     this.loadingMore = false,
+    this.loadMoreError,
   });
 
   final List<Site> sites;
@@ -59,6 +60,10 @@ final class AdminCertificatesLoaded extends AdminCertificatesState {
   /// A [AdminCertificatesCubit.loadMore] call is in flight.
   final bool loadingMore;
 
+  /// The last [AdminCertificatesCubit.loadMore] failure. The loaded page stays
+  /// on screen; the list footer shows this and offers a retry.
+  final AppFailure? loadMoreError;
+
   @override
   bool operator ==(Object other) =>
       other is AdminCertificatesLoaded &&
@@ -69,7 +74,8 @@ final class AdminCertificatesLoaded extends AdminCertificatesState {
       other.status == status &&
       other.query == query &&
       other.hasMore == hasMore &&
-      other.loadingMore == loadingMore;
+      other.loadingMore == loadingMore &&
+      other.loadMoreError == loadMoreError;
 
   @override
   int get hashCode => Object.hash(
@@ -81,6 +87,7 @@ final class AdminCertificatesLoaded extends AdminCertificatesState {
     query,
     hasMore,
     loadingMore,
+    loadMoreError,
   );
 }
 
@@ -129,6 +136,11 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
   bool _hasMore = false;
   Timer? _debounce;
 
+  /// Sequence number of the latest request. A response whose token is no
+  /// longer the latest belongs to a superseded filter and is discarded, so a
+  /// slow page can never overwrite a newer one.
+  int _requestId = 0;
+
   @override
   Future<void> close() {
     _debounce?.cancel();
@@ -137,8 +149,9 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
 
   Future<void> load() async {
     emit(const AdminCertificatesLoading());
+    final token = ++_requestId;
     final sitesResult = await _sites.list();
-    if (isClosed) {
+    if (isClosed || token != _requestId) {
       return;
     }
     if (sitesResult case Left(value: final failure)) {
@@ -158,14 +171,17 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
     if ((state as AdminCertificatesLoaded).loadingMore) {
       return;
     }
+    final token = ++_requestId;
     _emitLoaded(loadingMore: true);
     final result = await _fetch(offset: _records.length);
-    if (isClosed) {
+    if (isClosed || token != _requestId) {
       return;
     }
     switch (result) {
       case Left(value: final failure):
-        emit(AdminCertificatesError(failure));
+        // The page already on screen is still valid: keep it and let the
+        // footer offer a retry instead of replacing the list with an error.
+        _emitLoaded(loadMoreError: failure);
       case Right(value: final page):
         final known = _records.map((record) => record.id).toSet();
         _records = [
@@ -216,6 +232,7 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
 
   /// Re-queries the first page with the current filters and emits the result.
   Future<void> _reload() async {
+    final token = ++_requestId;
     final siteIds = _resolveSiteIds();
     if (siteIds != null && siteIds.isEmpty) {
       // The search matches no site the caller can see: nothing to ask for.
@@ -225,7 +242,7 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
       return;
     }
     final result = await _fetch(offset: 0, siteIds: siteIds);
-    if (isClosed) {
+    if (isClosed || token != _requestId) {
       return;
     }
     switch (result) {
@@ -269,7 +286,7 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
     return matches.map((site) => site.id).toList(growable: false);
   }
 
-  void _emitLoaded({bool loadingMore = false}) {
+  void _emitLoaded({bool loadingMore = false, AppFailure? loadMoreError}) {
     emit(
       AdminCertificatesLoaded(
         sites: _allSites,
@@ -280,6 +297,7 @@ class AdminCertificatesCubit extends Cubit<AdminCertificatesState> {
         query: _query,
         hasMore: _hasMore,
         loadingMore: loadingMore,
+        loadMoreError: loadMoreError,
       ),
     );
   }

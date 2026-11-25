@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../../core/widgets/paging_footer.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../certificates/presentation/pages/review_queue_page.dart' show kAdminListMaxWidth;
 import '../../domain/audit_diff.dart';
@@ -132,7 +133,6 @@ class _AuditList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = Theme.of(context).extension<AppSpacing>()!;
-    final l10n = AppLocalizations.of(context);
     final cubit = context.read<AuditCubit>();
     final itemCount = state.entries.length + (state.hasMore ? 1 : 0);
 
@@ -144,16 +144,10 @@ class _AuditList extends StatelessWidget {
         separatorBuilder: (context, index) => SizedBox(height: spacing.sm),
         itemBuilder: (context, index) {
           if (index == state.entries.length) {
-            return Center(
-              child: state.loadingMore
-                  ? const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(),
-                    )
-                  : TextButton(
-                      onPressed: cubit.loadMore,
-                      child: Text(l10n.loadMore),
-                    ),
+            return PagingFooter(
+              loadingMore: state.loadingMore,
+              loadMoreError: state.loadMoreError,
+              onLoadMore: cubit.loadMore,
             );
           }
           return _AuditRow(entry: state.entries[index]);

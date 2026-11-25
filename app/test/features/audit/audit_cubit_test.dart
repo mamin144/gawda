@@ -113,4 +113,56 @@ void main() {
     act: (cubit) => cubit.load(),
     expect: () => [isA<AuditLoading>(), isA<AuditError>()],
   );
+
+  blocTest<AuditCubit, AuditState>(
+    'a stale page does not replace a newer filter result',
+    build: () {
+      when(
+        () => repo.list(entity: null, limit: 2, offset: 0),
+      ).thenAnswer((_) async => Right([entry(1)]));
+      when(() => repo.list(entity: 'certificate', limit: 2, offset: 0)).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        return Right([entry(9)]);
+      });
+      when(
+        () => repo.list(entity: 'site', limit: 2, offset: 0),
+      ).thenAnswer((_) async => Right([entry(5)]));
+      return AuditCubit(repo, pageSize: 2);
+    },
+    act: (cubit) async {
+      await cubit.load();
+      final stale = cubit.setEntity('certificate');
+      final fresh = cubit.setEntity('site');
+      await Future.wait([stale, fresh]);
+    },
+    verify: (cubit) {
+      final state = cubit.state as AuditLoaded;
+      expect(state.entries.map((entry) => entry.id), [5]);
+      expect(state.entity, 'site');
+    },
+  );
+
+  blocTest<AuditCubit, AuditState>(
+    'a failed extra page keeps the entries and reports the failure',
+    build: () {
+      when(
+        () => repo.list(entity: null, limit: 2, offset: 0),
+      ).thenAnswer((_) async => Right([entry(1), entry(2)]));
+      when(
+        () => repo.list(entity: null, limit: 2, offset: 2),
+      ).thenAnswer((_) async => const Left(NetworkFailure()));
+      return AuditCubit(repo, pageSize: 2);
+    },
+    act: (cubit) async {
+      await cubit.load();
+      await cubit.loadMore();
+    },
+    verify: (cubit) {
+      final state = cubit.state as AuditLoaded;
+      expect(state.entries.map((entry) => entry.id), [1, 2]);
+      expect(state.hasMore, isTrue);
+      expect(state.loadingMore, isFalse);
+      expect(state.loadMoreError, const NetworkFailure());
+    },
+  );
 }

@@ -29,6 +29,7 @@ final class AuditLoaded extends AuditState {
     this.entity,
     this.hasMore = false,
     this.loadingMore = false,
+    this.loadMoreError,
   });
 
   final List<AuditEntry> entries;
@@ -42,16 +43,22 @@ final class AuditLoaded extends AuditState {
   /// A [AuditCubit.loadMore] call is in flight.
   final bool loadingMore;
 
+  /// The last [AuditCubit.loadMore] failure. The loaded entries stay on
+  /// screen; the list footer shows this and offers a retry.
+  final AppFailure? loadMoreError;
+
   @override
   bool operator ==(Object other) =>
       other is AuditLoaded &&
       listEquals(other.entries, entries) &&
       other.entity == entity &&
       other.hasMore == hasMore &&
-      other.loadingMore == loadingMore;
+      other.loadingMore == loadingMore &&
+      other.loadMoreError == loadMoreError;
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(entries), entity, hasMore, loadingMore);
+  int get hashCode =>
+      Object.hash(Object.hashAll(entries), entity, hasMore, loadingMore, loadMoreError);
 }
 
 /// The first page (or a filter change) failed.
@@ -77,6 +84,11 @@ class AuditCubit extends Cubit<AuditState> {
   String? _entity;
   bool _hasMore = false;
 
+  /// Sequence number of the latest request. A response whose token is no
+  /// longer the latest belongs to a superseded filter and is discarded, so a
+  /// slow page can never overwrite a newer one.
+  int _requestId = 0;
+
   /// Loads the first page, showing the full-page loading state.
   Future<void> load() async {
     emit(const AuditLoading());
@@ -92,14 +104,17 @@ class AuditCubit extends Cubit<AuditState> {
     if ((state as AuditLoaded).loadingMore) {
       return;
     }
+    final token = ++_requestId;
     _emitLoaded(loadingMore: true);
     final result = await _fetch(offset: _entries.length);
-    if (isClosed) {
+    if (isClosed || token != _requestId) {
       return;
     }
     switch (result) {
       case Left(value: final failure):
-        emit(AuditError(failure));
+        // The entries already on screen are still valid: keep them and let
+        // the footer offer a retry instead of replacing the list.
+        _emitLoaded(loadMoreError: failure);
       case Right(value: final page):
         final known = _entries.map((entry) => entry.id).toSet();
         _entries = [
@@ -119,8 +134,9 @@ class AuditCubit extends Cubit<AuditState> {
   }
 
   Future<void> _reload() async {
+    final token = ++_requestId;
     final result = await _fetch(offset: 0);
-    if (isClosed) {
+    if (isClosed || token != _requestId) {
       return;
     }
     switch (result) {
@@ -136,13 +152,14 @@ class AuditCubit extends Cubit<AuditState> {
   Future<Either<AppFailure, List<AuditEntry>>> _fetch({required int offset}) =>
       _repository.list(entity: _entity, limit: pageSize, offset: offset);
 
-  void _emitLoaded({bool loadingMore = false}) {
+  void _emitLoaded({bool loadingMore = false, AppFailure? loadMoreError}) {
     emit(
       AuditLoaded(
         entries: _entries,
         entity: _entity,
         hasMore: _hasMore,
         loadingMore: loadingMore,
+        loadMoreError: loadMoreError,
       ),
     );
   }

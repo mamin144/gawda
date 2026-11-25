@@ -340,4 +340,85 @@ void main() {
       },
     );
   });
+
+  group('request sequencing', () {
+    /// The second query (the first filter change) is slow and the third is
+    /// fast, so the slow response arrives last.
+    void stubSlowSecondQuery() {
+      var queries = 0;
+      when(
+        () => certs.listAll(
+          siteIds: any(named: 'siteIds'),
+          year: any(named: 'year'),
+          month: any(named: 'month'),
+          half: any(named: 'half'),
+          status: any(named: 'status'),
+          sort: any(named: 'sort'),
+          limit: any(named: 'limit'),
+          offset: any(named: 'offset'),
+        ),
+      ).thenAnswer((invocation) async {
+        calls.add(invocation.namedArguments);
+        queries += 1;
+        if (queries == 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          return Right([c1]);
+        }
+        return Right([c3]);
+      });
+    }
+
+    blocTest<AdminCertificatesCubit, AdminCertificatesState>(
+      'a stale page does not replace a newer filter result',
+      setUp: stubSlowSecondQuery,
+      build: () => AdminCertificatesCubit(certs, sites, pageSize: 2),
+      act: (cubit) async {
+        await cubit.load();
+        final stale = cubit.setSite('s1');
+        final fresh = cubit.setSite('s2');
+        await Future.wait([stale, fresh]);
+      },
+      verify: (cubit) {
+        expect((cubit.state as AdminCertificatesLoaded).records, [c3]);
+      },
+    );
+  });
+
+  group('loadMore failure', () {
+    blocTest<AdminCertificatesCubit, AdminCertificatesState>(
+      'keeps the loaded page and reports the failure on the footer',
+      build: () => AdminCertificatesCubit(certs, sites, pageSize: 2),
+      act: (cubit) async {
+        await cubit.load();
+        when(
+          () => certs.listAll(
+            siteIds: any(named: 'siteIds'),
+            year: any(named: 'year'),
+            month: any(named: 'month'),
+            half: any(named: 'half'),
+            status: any(named: 'status'),
+            sort: any(named: 'sort'),
+            limit: any(named: 'limit'),
+            offset: any(named: 'offset'),
+          ),
+        ).thenAnswer((_) async => const Left(NetworkFailure()));
+        await cubit.loadMore();
+      },
+      skip: 2,
+      expect: () => [
+        AdminCertificatesLoaded(
+          sites: allSites,
+          records: [c1, c2],
+          hasMore: true,
+          loadingMore: true,
+        ),
+        AdminCertificatesLoaded(
+          sites: allSites,
+          records: [c1, c2],
+          hasMore: true,
+          loadMoreError: const NetworkFailure(),
+        ),
+      ],
+    );
+  });
 }

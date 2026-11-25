@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../../core/widgets/paging_footer.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../sites/domain/repositories/sites_repository.dart';
 import '../../domain/certificate_periods.dart';
@@ -135,7 +136,6 @@ class _RecordsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = Theme.of(context).extension<AppSpacing>()!;
-    final l10n = AppLocalizations.of(context);
     final cubit = context.read<AdminCertificatesCubit>();
 
     final codes = {for (final site in state.sites) site.id: site.code};
@@ -149,16 +149,10 @@ class _RecordsList extends StatelessWidget {
         separatorBuilder: (context, index) => SizedBox(height: spacing.sm),
         itemBuilder: (context, index) {
           if (index == state.records.length) {
-            return Center(
-              child: state.loadingMore
-                  ? const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(),
-                    )
-                  : TextButton(
-                      onPressed: cubit.loadMore,
-                      child: Text(l10n.loadMore),
-                    ),
+            return PagingFooter(
+              loadingMore: state.loadingMore,
+              loadMoreError: state.loadMoreError,
+              onLoadMore: cubit.loadMore,
             );
           }
           final record = state.records[index];
