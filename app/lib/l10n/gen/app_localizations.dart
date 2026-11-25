@@ -926,6 +926,12 @@ abstract class AppLocalizations {
   /// **'تعذر عرض الصورة'**
   String get attachmentPreviewFailed;
 
+  /// No description provided for @attachmentOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الملف على هذا الجهاز'**
+  String get attachmentOpenFailed;
+
   /// No description provided for @certificateApproved.
   ///
   /// In ar, this message translates to:

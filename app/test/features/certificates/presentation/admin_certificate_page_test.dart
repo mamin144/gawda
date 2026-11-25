@@ -10,6 +10,8 @@ import 'package:gawda_app/features/certificates/domain/entities/certificate.dart
 import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/admin_certificate_page.dart';
+import 'package:gawda_app/features/certificates/presentation/widgets/attachment_preview.dart'
+    show UrlOpener;
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -71,6 +73,7 @@ void main() {
     WidgetTester tester, {
     required CertificateStatus status,
     List<Attachment> attachments = const [],
+    UrlOpener? urlOpener,
   }) async {
     final certificate = certificateWith(status);
     when(() => certs.getById('c1')).thenAnswer((_) async => Right(certificate));
@@ -89,10 +92,12 @@ void main() {
           Scaffold(
             body: AdminCertificatePage(
               certificateId: 'c1',
-              urlOpener: (url) async {
-                opened.add(url);
-                return true;
-              },
+              urlOpener:
+                  urlOpener ??
+                  (url) async {
+                    opened.add(url);
+                    return true;
+                  },
             ),
           ),
         ),
@@ -212,6 +217,34 @@ void main() {
 
     expect(opened, [Uri.parse('https://files.test/signed')]);
     verify(() => certs.signedUrl('sites/s1/scan.pdf')).called(1);
+  });
+
+  testWidgets('an attachment the device cannot open reports it', (tester) async {
+    await pumpPage(
+      tester,
+      status: CertificateStatus.inReview,
+      attachments: [attachmentWith(mime: 'application/pdf', name: 'scan.pdf')],
+      urlOpener: (url) async => false,
+    );
+
+    await tester.tap(find.text(l10n.attachmentOpen));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.attachmentOpenFailed), findsOneWidget);
+  });
+
+  testWidgets('an opener that throws reports it instead of failing silently', (tester) async {
+    await pumpPage(
+      tester,
+      status: CertificateStatus.inReview,
+      attachments: [attachmentWith(mime: 'application/pdf', name: 'scan.pdf')],
+      urlOpener: (url) async => throw Exception('no handler'),
+    );
+
+    await tester.tap(find.text(l10n.attachmentOpen));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.attachmentOpenFailed), findsOneWidget);
   });
 
   testWidgets('a failed action keeps the page and shows the mapped message in a SnackBar', (

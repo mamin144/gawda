@@ -54,7 +54,23 @@ class _AttachmentPreviewState extends State<AttachmentPreview> {
     if (url == null || !mounted) {
       return;
     }
-    await widget.urlOpener(Uri.parse(url));
+    // A device with no viewer for this type returns false, and a platform
+    // channel can throw. Either way the admin must be told, or the button
+    // looks broken.
+    var opened = false;
+    try {
+      opened = await widget.urlOpener(Uri.parse(url));
+    } on Object catch (_) {
+      opened = false;
+    }
+    if (opened || !mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).attachmentOpenFailed)),
+      );
   }
 
   @override

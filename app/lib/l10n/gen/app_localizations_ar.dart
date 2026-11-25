@@ -449,6 +449,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attachmentPreviewFailed => 'تعذر عرض الصورة';
 
   @override
+  String get attachmentOpenFailed => 'تعذر فتح الملف على هذا الجهاز';
+
+  @override
   String get certificateApproved => 'تمت الموافقة المبدئية على الشهادة';
 
   @override

@@ -177,6 +177,7 @@
   "attachmentsTitle": "المرفقات",
   "attachmentOpen": "فتح الملف",
   "attachmentPreviewFailed": "تعذر عرض الصورة",
+  "attachmentOpenFailed": "تعذر فتح الملف على هذا الجهاز",
   "certificateApproved": "تمت الموافقة المبدئية على الشهادة",
   "certificateReturned": "تم إرجاع الشهادة إلى الموقع",
   "certificateReopened": "تمت إعادة فتح الشهادة",
