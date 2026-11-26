@@ -16,6 +16,7 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) => switch (fail
   BusinessRuleFailure(code: 'already_deleted') => l10n.errorAlreadyDeleted,
   BusinessRuleFailure(code: 'invalid_transition') => l10n.errorInvalidTransition,
   BusinessRuleFailure(code: 'not_found') => l10n.errorNotFound,
+  BusinessRuleFailure(code: 'amount_zero') => l10n.errorAmountZero,
   BusinessRuleFailure(code: 'return_note_required') => l10n.errorReturnNoteRequired,
   BusinessRuleFailure(code: 'reopen_reason_required') => l10n.errorReopenReasonRequired,
   BusinessRuleFailure() => l10n.errorBusinessRule,

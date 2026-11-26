@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -60,7 +61,10 @@ class _CumulativeDashboardView extends StatelessWidget {
                         Expanded(
                           child: rows.isEmpty
                               ? EmptyView(message: l10n.emptyDefault)
-                              : SiteTotalsTable(rows: rows),
+                              : SiteTotalsTable(
+                                  rows: rows,
+                                  onSiteTap: (siteId) => context.go('/admin/cumulative/$siteId'),
+                                ),
                         ),
                       ],
                     ),

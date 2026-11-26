@@ -1363,6 +1363,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد المواقع'**
   String get siteCount;
+
+  /// No description provided for @siteFinanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات المالية للموقع'**
+  String get siteFinanceTitle;
+
+  /// No description provided for @openingBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الافتتاحي'**
+  String get openingBalanceTitle;
+
+  /// No description provided for @cutoffDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ القطع'**
+  String get cutoffDateLabel;
+
+  /// No description provided for @worksToCutoffLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعمال حتى تاريخ القطع'**
+  String get worksToCutoffLabel;
+
+  /// No description provided for @settledFirstLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدد — الموازنة الأولى'**
+  String get settledFirstLabel;
+
+  /// No description provided for @settledSecondLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدد — الموازنة الثانية'**
+  String get settledSecondLabel;
+
+  /// No description provided for @sourceNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر البيانات'**
+  String get sourceNoteLabel;
+
+  /// No description provided for @collectionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيلات'**
+  String get collectionsTitle;
+
+  /// No description provided for @collectionBucketLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بند التحصيل'**
+  String get collectionBucketLabel;
+
+  /// No description provided for @collectionAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ التحصيل'**
+  String get collectionAmountLabel;
+
+  /// No description provided for @collectionDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التحصيل'**
+  String get collectionDateLabel;
+
+  /// No description provided for @collectionReferenceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم السند'**
+  String get collectionReferenceLabel;
+
+  /// No description provided for @collectionAddButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة تحصيل'**
+  String get collectionAddButton;
+
+  /// No description provided for @collectionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحصيلات مسجلة'**
+  String get collectionsEmpty;
+
+  /// No description provided for @collectionDeleteReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الحذف'**
+  String get collectionDeleteReason;
+
+  /// No description provided for @collectionAmountInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا'**
+  String get collectionAmountInvalid;
+
+  /// No description provided for @errorAmountZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ لا يمكن أن يكون صفرًا'**
+  String get errorAmountZero;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -666,4 +666,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteCount => 'عدد المواقع';
+
+  @override
+  String get siteFinanceTitle => 'البيانات المالية للموقع';
+
+  @override
+  String get openingBalanceTitle => 'الرصيد الافتتاحي';
+
+  @override
+  String get cutoffDateLabel => 'تاريخ القطع';
+
+  @override
+  String get worksToCutoffLabel => 'أعمال حتى تاريخ القطع';
+
+  @override
+  String get settledFirstLabel => 'مسدد — الموازنة الأولى';
+
+  @override
+  String get settledSecondLabel => 'مسدد — الموازنة الثانية';
+
+  @override
+  String get sourceNoteLabel => 'مصدر البيانات';
+
+  @override
+  String get collectionsTitle => 'التحصيلات';
+
+  @override
+  String get collectionBucketLabel => 'بند التحصيل';
+
+  @override
+  String get collectionAmountLabel => 'مبلغ التحصيل';
+
+  @override
+  String get collectionDateLabel => 'تاريخ التحصيل';
+
+  @override
+  String get collectionReferenceLabel => 'رقم السند';
+
+  @override
+  String get collectionAddButton => 'إضافة تحصيل';
+
+  @override
+  String get collectionsEmpty => 'لا توجد تحصيلات مسجلة';
+
+  @override
+  String get collectionDeleteReason => 'سبب الحذف';
+
+  @override
+  String get collectionAmountInvalid =>
+      'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا';
+
+  @override
+  String get errorAmountZero => 'المبلغ لا يمكن أن يكون صفرًا';
 }
