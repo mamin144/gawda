@@ -106,11 +106,15 @@ Admin يراجع:
 | `certificates` | `site_id`، `certificate_date`، أعمدة الفترة المشتقة (سنة/شهر/نصف)، `amount numeric(18,2)`، `notes`، `status`، `return_note`، `created_by`، `submitted_at`، `locked_at`. **قيد فريد: (site_id، سنة، شهر، نصف)** |
 | `attachments` | `certificate_id`، `kind`، `storage_path`، `file_name`، `mime`، `size_bytes`، `sha256`، `uploaded_by`، `uploaded_at`، `deleted_at`، `deleted_by`، `delete_reason` |
 | `audit_logs` | إضافة فقط (Append-only): من، ماذا، متى، قبل، بعد، السبب |
+| `collection_buckets` | مرجع دلاء التحصيل (كود، تسمية عربية، `counts_as_collected`، ترتيب) — يقابل أعمدة `BY`–`CD` في الشيت |
+| `site_collections` | سطر لكل إيصال تحصيل: `site_id`، `bucket`، `amount numeric(18,2)`، `collected_on`، `reference`، `notes`، `created_by`، حذف ناعم (`deleted_at`/`deleted_by`) |
+| `site_opening_balances` | سطر واحد لكل موقع: `cutoff_date`، `works_to_cutoff`، `settled_first`، `settled_second` — أعمدة `C`/`D`/`E` في الشيت قبل تاريخ القطع |
 
 **ملاحظات تصميم**
 - `amount` هو الحقل الوحيد المؤكد للقيمة المالية حاليًا (قيمة واحدة لكل موقع لكل نصف شهر كما في Excel). أي حقول إضافية في الشهادة **لا تُضاف** قبل رؤية عينة شهادة حقيقية.
 - دقة `numeric(18,2)` مبدئية وقابلة للتغيير بترحيل (Migration) بعد قرار الدقة.
-- كيانات `Payments` و`Budgets` و`Adjustments` و`ImportBatches` و`CalculationRules` **مؤجلة** حتى تُحسم الأسئلة المفتوحة.
+- كيان `Payments` **نُفِّذ** في الطبقة التراكمية (26 نوفمبر 2026) باسم `site_collections` بسطر لكل إيصال وله دلو (`collection_buckets`)، وفق ما رجّحه تحليل الشيت في السؤال 6. كيانات `Budgets` و`Adjustments` و`ImportBatches` و`CalculationRules` **ما زالت مؤجلة** حتى تُحسم الأسئلة المفتوحة.
+- المجاميع التراكمية تُحسب في PostgreSQL وتُعاد **نصوصًا** (`text`) لا أرقامًا: دالة `quality_site_totals` (إجمالي الاختبارات / إجمالي المحصل / المتبقي لكل موقع) ودالة `quality_grand_total` (الإجمالي العام)، وكلتاهما محدودة بـ RLS فلا تمرر الواجهة أي فلتر موقع.
 
 ## 8. الأمان
 
