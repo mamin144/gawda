@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/core/widgets/error_view.dart';
 import 'package:gawda_app/core/widgets/loading_view.dart';
@@ -157,5 +158,43 @@ void main() {
 
     expect(find.byType(ErrorView), findsNothing);
     expect(find.text('1,310.00'), findsOneWidget);
+  });
+
+  testWidgets('tapping a site card navigates to that site id', (tester) async {
+    when(() => repo.grandTotal()).thenAnswer((_) async => const Right(grandTotal));
+    when(
+      () => repo.siteTotals(),
+    ).thenAnswer((_) async => Right([row(siteId: 'site-7')]));
+
+    final router = GoRouter(
+      initialLocation: '/admin/cumulative',
+      routes: [
+        GoRoute(
+          path: '/admin/cumulative',
+          builder: (context, state) => const Scaffold(body: CumulativeDashboardPage()),
+          routes: [
+            GoRoute(
+              path: ':siteId',
+              builder: (context, state) =>
+                  Scaffold(body: Text('site:${state.pathParameters['siteId']}')),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      RepositoryProvider<CumulativeRepository>.value(
+        value: repo,
+        child: wrapLocalizedRouter(router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('cumulative-row-site-7')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('site:site-7'), findsOneWidget);
   });
 }

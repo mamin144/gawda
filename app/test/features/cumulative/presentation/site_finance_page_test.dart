@@ -67,6 +67,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(_collections.first);
+    registerFallbackValue(_opening);
   });
 
   setUp(() {
@@ -133,6 +134,28 @@ void main() {
 
       expect(find.text(l10n.collectionAmountInvalid), findsOneWidget);
       verifyNever(() => repo.addCollection(any()));
+    });
+
+    testWidgets('settled parts above the works total are refused locally', (tester) async {
+      await pump(tester);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.worksToCutoffLabel),
+        '100',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.settledFirstLabel),
+        '60',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.settledSecondLabel),
+        '60',
+      );
+      await tester.tap(find.text(l10n.save));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorSettledExceedsWorks), findsOneWidget);
+      verifyNever(() => repo.saveOpeningBalance(any()));
     });
 
     testWidgets('the bucket dropdown lists the buckets from the database', (tester) async {

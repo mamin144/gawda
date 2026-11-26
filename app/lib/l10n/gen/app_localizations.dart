@@ -1465,6 +1465,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المبلغ لا يمكن أن يكون صفرًا'**
   String get errorAmountZero;
+
+  /// No description provided for @errorSettledExceedsWorks.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل'**
+  String get errorSettledExceedsWorks;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

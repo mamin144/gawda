@@ -19,6 +19,17 @@ void main() {
     expect(failureMessage(const UnexpectedFailure(cause: 'boom'), l10n), l10n.errorUnexpected);
   });
 
+  test('settled_exceeds_works has its own message, not the generic one', () {
+    expect(
+      failureMessage(const BusinessRuleFailure('settled_exceeds_works'), l10n),
+      l10n.errorSettledExceedsWorks,
+    );
+    expect(
+      failureMessage(const BusinessRuleFailure('settled_exceeds_works'), l10n),
+      isNot(l10n.errorBusinessRule),
+    );
+  });
+
   test('maps the P4 business rule codes to specific messages', () {
     expect(failureMessage(const BusinessRuleFailure('has_sites'), l10n), l10n.errorHasSites);
     expect(

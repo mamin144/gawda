@@ -10,3 +10,13 @@ Widget wrapLocalized(Widget child) => MaterialApp(
   theme: AppTheme.light(),
   home: child,
 );
+
+/// Test-only wrapper for router-driven tests: same locale and theme, driven by
+/// [config] instead of a single [home] widget.
+Widget wrapLocalizedRouter(RouterConfig<Object> config) => MaterialApp.router(
+  locale: const Locale('ar'),
+  supportedLocales: AppLocalizations.supportedLocales,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  theme: AppTheme.light(),
+  routerConfig: config,
+);

@@ -718,4 +718,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorAmountZero => 'المبلغ لا يمكن أن يكون صفرًا';
+
+  @override
+  String get errorSettledExceedsWorks =>
+      'مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل';
 }

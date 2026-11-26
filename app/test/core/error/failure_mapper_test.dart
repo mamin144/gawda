@@ -30,6 +30,19 @@ void main() {
       expect(failure.message, 'check violation');
     });
 
+    test('maps the settled-within-works check violation to a business rule', () {
+      const error = PostgrestException(
+        message:
+            'new row for relation "site_opening_balances" violates check '
+            'constraint "site_opening_balances_settled_within_works"',
+        code: '23514',
+      );
+      expect(
+        mapExceptionToFailure(error),
+        const BusinessRuleFailure('settled_exceeds_works'),
+      );
+    });
+
     test('maps unique violation 23505 to DuplicateFailure', () {
       const error = PostgrestException(message: 'duplicate key value', code: '23505');
       expect(mapExceptionToFailure(error), isA<DuplicateFailure>());

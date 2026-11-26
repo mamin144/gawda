@@ -63,7 +63,7 @@ class _CumulativeDashboardView extends StatelessWidget {
                               ? EmptyView(message: l10n.emptyDefault)
                               : SiteTotalsTable(
                                   rows: rows,
-                                  onSiteTap: (siteId) => context.go('/admin/cumulative/$siteId'),
+                                  onSiteTap: (row) => context.go('/admin/cumulative/${row.siteId}'),
                                 ),
                         ),
                       ],

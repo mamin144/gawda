@@ -266,5 +266,6 @@
   "collectionsEmpty": "لا توجد تحصيلات مسجلة",
   "collectionDeleteReason": "سبب الحذف",
   "collectionAmountInvalid": "أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا",
-  "errorAmountZero": "المبلغ لا يمكن أن يكون صفرًا"
+  "errorAmountZero": "المبلغ لا يمكن أن يكون صفرًا",
+  "errorSettledExceedsWorks": "مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل"
 }

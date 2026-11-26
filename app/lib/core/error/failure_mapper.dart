@@ -38,6 +38,11 @@ AppFailure mapExceptionToFailure(Object error) => switch (error) {
   PostgrestException(code: 'P0001', message: 'forbidden') => const ForbiddenFailure(),
   PostgrestException(code: 'P0001', :final message) when businessRuleCodes.contains(message) =>
     BusinessRuleFailure(message),
+  // A check constraint the user can actually fix: the settled parts of the
+  // opening balance may not exceed the works recorded up to the cutoff.
+  PostgrestException(code: '23514', :final message)
+      when message.contains('site_opening_balances_settled_within_works') =>
+    const BusinessRuleFailure('settled_exceeds_works'),
   PostgrestException(:final code, :final message) => ServerFailure(code: code, message: message),
   FunctionException(status: 401) => const NoSessionFailure(),
   FunctionException(status: 403) => const ForbiddenFailure(),

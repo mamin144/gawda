@@ -4,6 +4,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../certificates/domain/certificate_files.dart' show formatDbDate, normalizeAmount;
 import '../../domain/entities/site_opening_balance.dart';
+import '../../domain/money_minor_units.dart';
 
 /// The site's pre-app history: the workbook's `C`, `D` and `E` and the date
 /// they stop at.
@@ -34,6 +35,7 @@ class _OpeningBalanceFormState extends State<OpeningBalanceForm> {
   late final TextEditingController _settledSecond;
   late final TextEditingController _sourceNote;
   late DateTime _cutoff;
+  bool _settledExceedsWorks = false;
 
   @override
   void initState() {
@@ -79,14 +81,25 @@ class _OpeningBalanceFormState extends State<OpeningBalanceForm> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final works = normalizeAmount(_works.text)!;
+    final settledFirst = normalizeAmount(_settledFirst.text)!;
+    final settledSecond = normalizeAmount(_settledSecond.text)!;
+    // The same rule as the database's `settled_within_works` check, applied
+    // here so the owner sees a sentence about the figures instead of a
+    // constraint violation from the server.
+    final exceeds =
+        amountToMinorUnits(settledFirst) + amountToMinorUnits(settledSecond) >
+        amountToMinorUnits(works);
+    if (_settledExceedsWorks != exceeds) setState(() => _settledExceedsWorks = exceeds);
+    if (exceeds) return;
     final note = _sourceNote.text.trim();
     widget.onSave(
       SiteOpeningBalance(
         siteId: widget.siteId,
         cutoffDate: _cutoff,
-        worksToCutoff: normalizeAmount(_works.text)!,
-        settledFirst: normalizeAmount(_settledFirst.text)!,
-        settledSecond: normalizeAmount(_settledSecond.text)!,
+        worksToCutoff: works,
+        settledFirst: settledFirst,
+        settledSecond: settledSecond,
         sourceNote: note.isEmpty ? null : note,
       ),
     );
@@ -126,6 +139,15 @@ class _OpeningBalanceFormState extends State<OpeningBalanceForm> {
                 controller: _sourceNote,
                 decoration: InputDecoration(labelText: l10n.sourceNoteLabel),
               ),
+              if (_settledExceedsWorks) ...[
+                SizedBox(height: spacing.md),
+                Text(
+                  l10n.errorSettledExceedsWorks,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
               SizedBox(height: spacing.lg),
               Align(
                 alignment: AlignmentDirectional.centerStart,
