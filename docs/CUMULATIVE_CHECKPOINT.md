@@ -1,114 +1,81 @@
-# Cumulative layer checkpoint — 2026-11-25
+# Cumulative layer checkpoint - 2026-11-26
 
-Stopped mid-phase on request. Resume from here; nothing is lost.
-
-## Where the cumulative financial layer stands
+Stopped on request, after the whole-branch review's fix pass. Nothing is lost;
+resume from "What is left" below.
 
 Spec: `docs/superpowers/specs/2026-11-25-cumulative-financial-layer-design.md`
-Plan: `docs/superpowers/plans/2026-11-25-cumulative-financial-layer.md` (8 tasks).
-Ledger: `.superpowers/sdd/2026-11-25-cumulative-financial-layer/progress.md` (git-ignored,
-holds every `Ruling:` line and the per-task completion lines — read it first).
-Branch: `p5-admin-review-audit`. Executor skill: `executing-plans` (inline).
+Plan: `docs/superpowers/plans/2026-11-25-cumulative-financial-layer.md` (8 tasks)
+Ledger: `.superpowers/sdd/2026-11-25-cumulative-financial-layer/progress.md`
+(git-ignored; holds every `Ruling:` line, the per-task completion lines and the
+deferred minors -- read it first on resume)
+Branch: `p5-admin-review-audit`, head `75a6a79`. Executor skill: `executing-plans` (inline).
+
+## This is NOT P6
+
+P6 (dashboards and reports) is still paused: only its Task 1, the aggregate
+migration `20261125174359_p6_dashboard_aggregates.sql`, is committed. P6 Tasks
+2-7 have not been executed. The cumulative layer was built first because it is
+the owner's priority #1.
+
+## Tasks 1-8: all complete
 
 | Task | State |
 | --- | --- |
-| 1 — `collection_buckets`, `site_collections`, `site_opening_balances`, audit triggers, pgTAP 14 | complete (`df32cb3..098040d`) |
-| 2 — `site_cumulative_totals`, `quality_grand_total`, `site_collection_summary`, pgTAP 15 | complete (`098040d..2fdaef3`) |
-| 3 — whole pgTAP suite green | complete (`e5766ca`) |
-| 4 — app data layer (`features/cumulative/`) | **in flight, step 3 of 5** |
-| 5 — admin cumulative dashboard `/admin/cumulative` | not started |
-| 6 — opening balance + collections entry `/admin/cumulative/:siteId` | not started |
-| 7 — site-user cumulative card on `/site` | not started |
-| 8 — verification + docs | not started |
+| 1 - `collection_buckets`, `site_collections`, `site_opening_balances`, audit triggers, pgTAP 14 | complete |
+| 2 - `site_cumulative_totals`, `quality_grand_total`, `site_collection_summary`, pgTAP 15 | complete |
+| 3 - whole pgTAP suite green | complete |
+| 4 - app data layer (`app/lib/features/cumulative/`) | complete (`79c3e59`) |
+| 5 - admin cumulative dashboard `/admin/cumulative` | complete (`96e5997`) |
+| 6 - opening balance + collections entry `/admin/cumulative/:siteId` | complete (`ed5cf8e`) |
+| 7 - site-user cumulative card on `/site` | complete (`ab45559`) |
+| 8 - verification + docs + whole-branch review | complete (`ddfd292`), fixes in `de257c1`, `75a6a79` |
 
-Task 4 BASE for `task-done`: `e5766cab415a9dc53bbebbca67f9c568ae8dc23d`.
+## The final review's four findings: all fixed, each RED -> GREEN
 
-## What the database already does
+| # | Finding | Fix | Proof |
+| --- | --- | --- | --- |
+| F1 | the admin drill-down URL was built from a freezed entity's `toString()`, so `/admin/cumulative/<row>` never matched the `:siteId` route and the entry screens were unreachable | `onSiteTap: (row) => context.go('/admin/cumulative/${row.siteId}')` in `cumulative_dashboard_page.dart:66` | new router-level widget test `tapping a site card navigates to that site id` (plus a `wrapLocalizedRouter` test helper) |
+| F2 | every opening-balance save was refused with `42501`: PostgREST assigns the conflict column in its `do update set` list, so the upsert needs UPDATE on `site_id`, which the column grants left out | migration `20261126090000_opening_balance_upsert_grant.sql` | `supabase/tests/database/16_p6_review_fixes.test.sql` tests 1-3, which run the exact generated statement |
+| F3 | the audit trigger skipped **every** soft delete of a receipt, not just the RPC's, so a soft delete written any other way was never audited | migration `20261126090500_audit_soft_delete_flag.sql`: the RPC sets the transaction-local flag `app.soft_delete_audited`, the trigger stands aside only for that | file 16 tests 4-7 (service_role soft delete audited once; RPC path still exactly one `delete_site_collection` and no `update_site_collection`) |
+| F4 | the `settled_within_works` check constraint reached the owner as the generic server error | named-constraint arm for `23514` in `failure_mapper.dart`, `errorSettledExceedsWorks` in `app_ar.arb`, and `opening_balance_form.dart` refuses the combination locally in integer minor units (`domain/money_minor_units.dart`, no `double`) | three tests in `failure_mapper_test.dart`, `failure_message_test.dart`, `site_finance_page_test.dart` |
 
-The three numbers the owner's sheet produces are computed in PostgreSQL, per site
-and in total, and they are proven by 40 pgTAP assertions:
+Fixing F2 exposed a latent second defect in the same trigger: `42703 record "old"
+has no field "deleted_at"`, because the guard tested `old.deleted_at` in one flat
+expression and plpgsql evaluates the whole expression even when the table-name
+test in front of it is false -- so **any** update of `site_opening_balances`
+aborted inside the trigger. It had never fired because `authenticated` could not
+update that table at all. Fixed by nesting the test in migration
+`20261126091500_audit_opening_balance_update_fix.sql` (not by editing the already
+applied `...090500`, which would leave the database and the file disagreeing).
 
-- `public.site_cumulative_totals(p_site_id default null)` → one row per visible
-  non-archived site: `opening_settled`, `opening_unsettled`, `tests_since_cutoff`,
-  `tests_pending`, `collected_since_cutoff`, `tests_total`, `collected_total`,
-  `remaining`. All money as `text`, never `numeric` over the wire.
-- `public.quality_grand_total()` → `site_count`, `tests_total`, `collected_total`,
-  `remaining`, `tests_pending` over exactly the sites the caller may see.
-- `public.site_collection_summary(p_site_id)` → one row per bucket, so a
-  difference can be chased to the bucket that causes it.
+All three migrations are applied to the DEV project (`supabase db push --remote`).
 
-Suite state, all green individually: `00`–`15`, 16 files
-(`14_cumulative_tables` 20 tests, `15_cumulative_totals` 20 tests). The whole
-suite has not been re-run end to end since the `03_certificates` allowlist fix
-in `e5766ca`; re-running it is the first verification step of Task 8.
+## Verification run before stopping
 
-## Exact resume point (Task 4)
+| Command | Result |
+| --- | --- |
+| `cd app && flutter analyze` | `No issues found!` (51.2s) |
+| `cd app && flutter test` | `00:41 +445: All tests passed!` |
+| `dart format lib test` | 179 files, 1 changed |
+| `bash supabase/tests/run_remote.sh supabase/tests/database/16_p6_review_fixes.test.sql` | `ok (7 tests)`, `Files=1, Result: PASS` |
+| `bash supabase/tests/run_remote.sh` (all 17 files) | **interrupted by the stop**: files `00`-`11` all ok (436 assertions) and the rest unrun. Re-run this first on resume; the log is at `.superpowers/sdd/2026-11-25-cumulative-financial-layer/pgtap-final.txt` and the suite exceeds the 120s Bash timeout, so background it. |
 
-Written but **not yet verified**, committed as WIP in this checkpoint commit:
+## What is left
 
-- `app/test/features/cumulative/data/cumulative_money_parsing_test.dart` and
-  `app/test/features/cumulative/data/cumulative_repository_impl_test.dart`
-  — 15 tests. These two files **are** the implementation contract: they pin every
-  service method name, every entity field and the UTC dates. RED confirmed:
-  `00:00 +0 -2: Some tests failed`, both failing at load.
-- the five freezed entities under `domain/entities/` (`site_cumulative_total.dart`
-  with `const SiteCumulativeTotal._();` and `bool get isOverpaid`,
-  `quality_grand_total.dart`, `collection_bucket.dart` holding both
-  `CollectionBucket` and `CollectionBucketTotal`, `site_collection.dart`,
-  `site_opening_balance.dart`). **`.freezed.dart` parts are not generated yet.**
-- `domain/repositories/cumulative_repository.dart` — the interface Tasks 5-7 consume.
-- `data/services/cumulative_service.dart` — `CumulativeService` +
-  `SupabaseCumulativeService`, the three RPCs plus the table reads and writes.
-  Money columns are selected as `amount:amount::text` (the certificates-service
-  cast), soft-deleted receipts filtered with `.isFilter('deleted_at', null)`.
+1. **Re-run the whole pgTAP suite** and expect `Files=17, Result: PASS`. That is
+   the only unfinished verification.
+2. `task-done` for Task 8, then delete the plan's git-ignored workspace, then
+   `finishing-a-development-branch` for `p5-admin-review-audit`.
+3. Report in the AGENTS.md format: SKILLS LOADED / built / commands and results /
+   tests added / deviations / new open questions, plus the exhaustive "Rulings I
+   made" list (32 `Ruling:` lines in the ledger, each with its cost if wrong) and
+   the "Deferred minors" list (6 lines, all in the ledger).
+4. Then P6 Tasks 2-7, from `docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md`.
 
-**Not yet written — the one remaining file:**
+## Still owed by the owner (blocking nothing yet, but the figures depend on them)
 
-`app/lib/features/cumulative/data/repositories/cumulative_repository_impl.dart`.
-It must carry:
-
-1. the top-level `String cumulativeMoneyFromJson(Object? value)` switch
-   (`String` → as it arrived, `num` → `toStringAsFixed(2)`, anything else →
-   `FormatException`). It lives in this file, not in a `data/models/` file,
-   because the plan's Task 4 Files list names no models file and
-   `cumulative_money_parsing_test.dart` imports it from here. **Ledger this as a
-   `Ruling:` line when resuming.**
-2. a UTC date helper — parse a PostgREST `date` as `'<yyyy-mm-dd>T00:00:00Z'`,
-   because Dart's `DateTime ==` compares `isUtc` as well as the instant, and the
-   tests expect `DateTime.utc(...)`.
-3. the `_guard` + `mapExceptionToFailure` pattern copied from
-   `app/lib/features/certificates/data/repositories/certificates_repository_impl.dart`
-   (`PostgrestException(code: '42501')` already maps to `ForbiddenFailure`).
-4. `grandTotal()` on an empty row list → `QualityGrandTotal(siteCount: 0, …'0')`.
-5. `deleteCollection` returns `Result<void>` — a shape with no precedent in the
-   certificates repository, so `_guard<void>` is new here.
-
-Then, in order:
-
-```bash
-cd app && dart run build_runner build --delete-conflicting-outputs
-cd app && dart format . && flutter analyze && flutter test test/features/cumulative/
-git add app/lib/features/cumulative app/test/features/cumulative
-git commit -m "feat(app): cumulative totals data layer"
-```
-
-Expected: 0 analyzer issues, all tests pass. Then Tasks 5-8, then the single
-whole-branch review (`review-package PLAN_FILE 72f1713 HEAD`) with the plan's
-five Review Focus lines verbatim.
-
-## Still owed to the owner
-
-- **Q28** (is المتبقي the signed difference `CF−CG`, or clamped at zero?),
-  **Q29** (do certificates under review count, or only approved ones?) and
-  **Q30** (how the 40 sites' `C`/`D`/`E` and cutoff dates get loaded — the admin
-  screen of Task 6, or a P8 import?) are **not yet written into
-  `docs/OPEN_QUESTIONS.md`**. Task 8 writes them; the layer runs on ruling R2
-  (signed remainder) until the owner decides.
-- The workbook's own `CE` column disagrees with `CF−CG` on six rows by
-  **33,539.37** in total. The database reports the computed figure.
-- P6 Tasks 2-7 (dashboards and reports) are paused behind this layer. P6 Task 1's
-  committed period aggregates are compatible and stay.
-- The git-ignored P5 SDD workspace directory is still on disk; its `rm -rf` was
-  refused by the project's own deny rule. Harmless, delete by hand if it bothers.
-- `source/` holds the owner-supplied workbook. `source/.gitignore` (committed
-  here) keeps everything in it out of Git, as AGENTS.md requires.
+- **Q28**: the authoritative definition of المتبقي -- column `CE` as written, or
+  `CF - CG` recomputed. Ruled provisionally as R2 (`CF - CG`); the sheet's own
+  two columns disagree by 33,539.37 across the workbook.
+- **Q29 / Q30**: see `docs/OPEN_QUESTIONS.md`.
+- **Q2**: the budget dates and the carry-over between the two budgets.
