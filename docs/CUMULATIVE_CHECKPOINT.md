@@ -1,7 +1,7 @@
 # Cumulative layer checkpoint - 2026-11-26
 
-Stopped on request, after the whole-branch review's fix pass. Nothing is lost;
-resume from "What is left" below.
+Stopped on request, after the whole-branch review's fix pass. Every verification
+command has been run and passed; nothing is lost. Resume from "What is left".
 
 Spec: `docs/superpowers/specs/2026-11-25-cumulative-financial-layer-design.md`
 Plan: `docs/superpowers/plans/2026-11-25-cumulative-financial-layer.md` (8 tasks)
@@ -58,19 +58,17 @@ All three migrations are applied to the DEV project (`supabase db push --remote`
 | `cd app && flutter test` | `00:41 +445: All tests passed!` |
 | `dart format lib test` | 179 files, 1 changed |
 | `bash supabase/tests/run_remote.sh supabase/tests/database/16_p6_review_fixes.test.sql` | `ok (7 tests)`, `Files=1, Result: PASS` |
-| `bash supabase/tests/run_remote.sh` (all 17 files) | **interrupted by the stop**: files `00`-`11` all ok (436 assertions) and the rest unrun. Re-run this first on resume; the log is at `.superpowers/sdd/2026-11-25-cumulative-financial-layer/pgtap-final.txt` and the suite exceeds the 120s Bash timeout, so background it. |
+| `bash supabase/tests/run_remote.sh` (all 17 files) | `Files=17, Result: PASS` -- every file ok, 507 assertions, the new `16_p6_review_fixes` among them. Log: `.superpowers/sdd/2026-11-25-cumulative-financial-layer/pgtap-final.txt`. The suite exceeds the 120s Bash timeout, so background it when re-running. |
 
 ## What is left
 
-1. **Re-run the whole pgTAP suite** and expect `Files=17, Result: PASS`. That is
-   the only unfinished verification.
-2. `task-done` for Task 8, then delete the plan's git-ignored workspace, then
+1. `task-done` for Task 8, then delete the plan's git-ignored workspace, then
    `finishing-a-development-branch` for `p5-admin-review-audit`.
-3. Report in the AGENTS.md format: SKILLS LOADED / built / commands and results /
+2. Report in the AGENTS.md format: SKILLS LOADED / built / commands and results /
    tests added / deviations / new open questions, plus the exhaustive "Rulings I
    made" list (32 `Ruling:` lines in the ledger, each with its cost if wrong) and
    the "Deferred minors" list (6 lines, all in the ledger).
-4. Then P6 Tasks 2-7, from `docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md`.
+3. Then P6 Tasks 2-7, from `docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md`.
 
 ## Still owed by the owner (blocking nothing yet, but the figures depend on them)
 
