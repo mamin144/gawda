@@ -16,6 +16,8 @@ import 'package:gawda_app/features/certificates/domain/repositories/certificates
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/site_shell.dart';
+import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
+import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/sites/presentation/pages/sites_page.dart';
 import 'package:gawda_app/features/users/domain/entities/managed_user.dart';
 import 'package:gawda_app/features/users/domain/repositories/users_repository.dart';
@@ -31,11 +33,14 @@ class MockCertificatesRepository extends Mock implements CertificatesRepository 
 
 class MockUsersRepository extends Mock implements UsersRepository {}
 
+class MockCumulativeRepository extends Mock implements CumulativeRepository {}
+
 void main() {
   late MockAuthRepository repo;
   late MockSitesRepository sitesRepo;
   late MockCertificatesRepository certsRepo;
   late MockUsersRepository usersRepo;
+  late MockCumulativeRepository cumulativeRepo;
 
   const admin = AppUser(id: 'a', fullName: 'مدير (seed)', role: UserRole.admin, isActive: true);
   const site = AppUser(id: 's', fullName: 'موقع (seed)', role: UserRole.siteUser, isActive: true);
@@ -49,6 +54,19 @@ void main() {
     certsRepo = MockCertificatesRepository();
     usersRepo = MockUsersRepository();
     when(() => usersRepo.list()).thenAnswer((_) async => const Right(<ManagedUser>[]));
+    cumulativeRepo = MockCumulativeRepository();
+    when(() => cumulativeRepo.siteTotals()).thenAnswer((_) async => const Right([]));
+    when(() => cumulativeRepo.grandTotal()).thenAnswer(
+      (_) async => const Right(
+        QualityGrandTotal(
+          siteCount: 0,
+          testsTotal: '0.00',
+          collectedTotal: '0.00',
+          remaining: '0.00',
+          testsPending: '0.00',
+        ),
+      ),
+    );
   });
 
   Widget buildApp(SessionCubit cubit, GoRouter router) => MultiRepositoryProvider(
@@ -57,6 +75,7 @@ void main() {
       RepositoryProvider<SitesRepository>.value(value: sitesRepo),
       RepositoryProvider<CertificatesRepository>.value(value: certsRepo),
       RepositoryProvider<UsersRepository>.value(value: usersRepo),
+      RepositoryProvider<CumulativeRepository>.value(value: cumulativeRepo),
     ],
     child: BlocProvider<SessionCubit>.value(
       value: cubit,

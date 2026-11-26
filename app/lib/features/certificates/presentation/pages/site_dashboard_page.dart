@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../cumulative/presentation/widgets/site_cumulative_card.dart';
 import '../../domain/certificate_files.dart';
 import '../bloc/certificate_cubit.dart';
 import '../certificate_labels.dart';
@@ -44,7 +45,9 @@ class SiteDashboardPage extends StatelessWidget {
           (c) => c.periodYear == now.year && c.periodMonth == now.month && c.periodHalf == half,
         )
         .firstOrNull;
-    return Padding(
+    // Scrollable: the cumulative figures sit under the period card, and the
+    // two together do not fit a short phone screen.
+    return SingleChildScrollView(
       padding: EdgeInsets.all(spacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,6 +65,8 @@ class SiteDashboardPage extends StatelessWidget {
                 subtitle: Text(current.amount),
               ),
             ),
+          SizedBox(height: spacing.lg),
+          const SiteCumulativeCard(),
         ],
       ),
     );

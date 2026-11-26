@@ -9,6 +9,8 @@ import 'package:gawda_app/features/certificates/domain/repositories/certificates
 import 'package:gawda_app/features/certificates/presentation/bloc/certificate_cubit.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/site_dashboard_page.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/site_records_page.dart';
+import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
+import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -19,6 +21,8 @@ import '../../../helpers/localized_app.dart';
 class MockCertificatesRepository extends Mock implements CertificatesRepository {}
 
 class MockSitesRepository extends Mock implements SitesRepository {}
+
+class MockCumulativeRepository extends Mock implements CumulativeRepository {}
 
 const _s1 = Site(id: 's1', code: 'A01', name: 'North Tower', isActive: true);
 
@@ -40,11 +44,27 @@ void main() {
   final l10n = AppLocalizationsAr();
   late MockCertificatesRepository certs;
   late MockSitesRepository sites;
+  late MockCumulativeRepository cumulative;
 
   setUp(() {
     certs = MockCertificatesRepository();
     sites = MockSitesRepository();
+    cumulative = MockCumulativeRepository();
     when(() => sites.list()).thenAnswer((_) async => const Right([_s1]));
+    // The site dashboard carries the cumulative card, which reads its own
+    // figures; these stubs keep this file's subject the certificate views.
+    when(() => cumulative.siteTotals()).thenAnswer((_) async => const Right([]));
+    when(() => cumulative.grandTotal()).thenAnswer(
+      (_) async => const Right(
+        QualityGrandTotal(
+          siteCount: 0,
+          testsTotal: '0.00',
+          collectedTotal: '0.00',
+          remaining: '0.00',
+          testsPending: '0.00',
+        ),
+      ),
+    );
   });
 
   Future<CertificateCubit> pump(
@@ -56,7 +76,14 @@ void main() {
     final cubit = CertificateCubit(certs, sites);
     addTearDown(cubit.close);
     await cubit.loadSitesAndRecords();
-    await tester.pumpWidget(wrapLocalized(BlocProvider.value(value: cubit, child: page)));
+    await tester.pumpWidget(
+      wrapLocalized(
+        RepositoryProvider<CumulativeRepository>.value(
+          value: cumulative,
+          child: BlocProvider.value(value: cubit, child: page),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     return cubit;
   }
