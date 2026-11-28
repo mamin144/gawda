@@ -267,5 +267,34 @@
   "collectionDeleteReason": "سبب الحذف",
   "collectionAmountInvalid": "أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا",
   "errorAmountZero": "المبلغ لا يمكن أن يكون صفرًا",
-  "errorSettledExceedsWorks": "مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل"
+  "errorSettledExceedsWorks": "مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل",
+  "collectionRate": "نسبة التحصيل",
+  "collectionRatePercent": "{percent}٪",
+  "@collectionRatePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionRateNone": "لا توجد نسبة تحصيل",
+  "topRemainingTitle": "أعلى المواقع في المتبقي",
+  "chartSiteSemantics": "{site}: إجمالي الاختبارات {tests}، إجمالي المحصل {collected}، المتبقي {remaining}",
+  "@chartSiteSemantics": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "tests": {
+        "type": "String"
+      },
+      "collected": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTitle": "لوحة الجودة المالية"
 }

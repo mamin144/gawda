@@ -17,7 +17,6 @@ import '../../features/certificates/presentation/pages/review_queue_page.dart';
 import '../../features/certificates/presentation/pages/site_shell.dart';
 import '../../features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
 import '../../features/cumulative/presentation/pages/site_finance_page.dart';
-import '../../features/home/presentation/pages/admin_home_page.dart';
 import '../../features/sites/presentation/pages/sites_page.dart';
 import '../../features/users/presentation/pages/users_page.dart';
 import '../widgets/loading_view.dart';
@@ -66,16 +65,14 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
     ShellRoute(
       builder: (context, state, child) => AdminShell(child: child),
       routes: [
-        GoRoute(path: '/admin', builder: (context, state) => const AdminHomePage()),
+        // The cumulative figures are what an approver lands on, so they are
+        // the admin root rather than a page behind it. The per-site drill-down
+        // sits under its own segment: a ':siteId' child of '/admin' would
+        // swallow '/admin/sites'.
+        GoRoute(path: '/admin', builder: (context, state) => const CumulativeDashboardPage()),
         GoRoute(
-          path: '/admin/cumulative',
-          builder: (context, state) => const CumulativeDashboardPage(),
-          routes: [
-            GoRoute(
-              path: ':siteId',
-              builder: (context, state) => SiteFinancePage(siteId: state.pathParameters['siteId']!),
-            ),
-          ],
+          path: '/admin/finance/:siteId',
+          builder: (context, state) => SiteFinancePage(siteId: state.pathParameters['siteId']!),
         ),
         GoRoute(path: '/admin/sites', builder: (context, state) => const SitesPage()),
         GoRoute(path: '/admin/users', builder: (context, state) => const UsersPage()),

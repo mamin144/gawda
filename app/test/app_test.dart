@@ -6,11 +6,12 @@ import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/features/auth/domain/entities/app_user.dart';
 import 'package:gawda_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gawda_app/features/auth/presentation/pages/login_page.dart';
-import 'package:gawda_app/features/home/presentation/pages/admin_home_page.dart';
 import 'package:gawda_app/features/admin/presentation/admin_shell.dart';
 import 'package:gawda_app/features/audit/domain/repositories/audit_repository.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
+import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
+import 'package:gawda_app/features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/features/users/domain/repositories/users_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,6 +52,20 @@ void main() {
     repo = MockAuthRepository();
     when(() => repo.events).thenAnswer((_) => const Stream.empty());
     when(() => repo.signOut()).thenAnswer((_) async => const Right(null));
+    // The admin root is the cumulative dashboard, so booting there reads the
+    // cumulative repository.
+    when(() => cumulativeRepo.siteTotals()).thenAnswer((_) async => const Right([]));
+    when(() => cumulativeRepo.grandTotal()).thenAnswer(
+      (_) async => const Right(
+        QualityGrandTotal(
+          siteCount: 0,
+          testsTotal: '0.00',
+          collectedTotal: '0.00',
+          remaining: '0.00',
+          testsPending: '0.00',
+        ),
+      ),
+    );
   });
 
   testWidgets('App boots to the Arabic RTL login when no session exists', (tester) async {
@@ -66,13 +81,15 @@ void main() {
     );
   });
 
-  testWidgets('App boots to the admin home when an admin session is restored', (tester) async {
+  testWidgets('App boots to the cumulative dashboard when an admin session is restored', (
+    tester,
+  ) async {
     when(() => repo.restoreSession()).thenAnswer((_) async => const Right(admin));
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.byType(AdminHomePage), findsOneWidget);
+    expect(find.byType(CumulativeDashboardPage), findsOneWidget);
   });
 
   testWidgets('App provides the sites and users repositories to the admin shell', (tester) async {
