@@ -1,8 +1,9 @@
 # Site-user entry page: two forms, declared totals, letter attachments — design
 
-**Status:** approach approved by the owner on 28 Nov 2026 (option (ج) of the three
-put to them). The written design below is NOT yet approved; it goes to the owner
-after the builder check.
+**Status: approved.** The owner approved the approach on 28 Nov 2026 (option (ج)
+of the three put to them: "دا الي عايزاعمله بظبط") and the same day answered every
+open question, closing with "كدا انا جاوبت ع كل الاسئله المفتوحه". Their answers
+are folded into the sections below and recorded in `docs/OPEN_QUESTIONS.md`.
 
 ## Intent, in the owner's words
 
@@ -50,8 +51,10 @@ first, and only the admin can record a collection. That is the gap.
 - **Letting the site user choose a collection bucket.** The six buckets are the
   owner's accounting vocabulary, not the site's.
 - **Letting the site user edit or delete a collection.** See "My calls" below.
-- **Reconciling the workbook's CE against CF − CG** (Q28, 33,539.37 apart). Still
-  the owner's to answer; it is not in the way of this change.
+- **Reconciling the workbook's CE against CF − CG** (33,539.37 apart). Answered on
+  28 Nov 2026: the authoritative remaining is `CF − CG`, with no minimum claim
+  ("لا يوجد حد ادنى من المطالبه"), so the gap is a hand-typed error in the sheet,
+  not a business rule. Correcting the sheet is not this app's job.
 - **Excel import.** P8 stays locked. The workbook never enters the repository.
 
 ## Anti-goals — this change has failed, even if it works, if
@@ -140,6 +143,50 @@ declared figure and its variance are not new product ideas; they are two columns
 the sheet reserved and never filled in (`CH` is `0` or empty on every row). This
 change automates a column that already exists on paper.
 
+## The owner's answers that shape this design (28 Nov 2026)
+
+Each item is the owner's own words, then what it does to this design. The full set
+is in `docs/OPEN_QUESTIONS.md`.
+
+1. **Two cumulative tests totals, not one** (Q29, the question that was blocking):
+   "يظهرلى الاتنين، يظهرهالى مره شامله المراجعه ومره غير شامله المراجعه". The app
+   shows both an inclusive total (approved + under review) and an approved-only
+   total. **My call, open to correction:** the figure a site declares is compared
+   against the **inclusive** total, because that is the counterpart of the number on
+   the site's own paper — a site counts what it sent, not what has been signed.
+   The approved-only total is the owner's official figure. Producing the second
+   total changes `public.site_cumulative_totals`, which this design had listed as
+   untouched; that change belongs to the dashboard task of P6 and is a dependency
+   of the variance row here, not part of the entry page itself.
+2. **The collected total keeps the shape already built** (Q31): "ياخد المحصل من
+   الكولمن اللى قولتلك عليه اللى هو شامل المتحصلات 1 و 2 و 3، وزود عليهم كل شهر
+   الجديد". No فائض عام bucket is modelled at all. Collected = the opening balance
+   taken from column `CG` at the cutoff (which already bundles `BY` + `BZ` + `CA`)
+   plus every collection the app records after it. This confirms the implementation
+   as it stands rather than changing it.
+3. **Remaining is a plain signed subtraction** (Q28 and Q3): "انا عايز يجبلى
+   المتبقى اللى هو اجمالى الاختبارات ناقص المحصل", and no minimum claim. No
+   clamping to zero, no "فائض" tag. The negative values in the sheet were an
+   artefact of the surplus column.
+4. **The attachment is mandatory** (Q22): "معنديش مانع" to requiring one. The
+   collections form cannot be saved without a letter scan, and a certificate cannot
+   be submitted for review without its certificate scan.
+5. **Deleting anything needs the owner's permission** (Q21): "علشان يحذف حاجه لازم
+   ياخد برميشن منى". This reverses what P4 shipped — a site user could soft-delete
+   an attachment while the certificate was draft or returned — and it extends to the
+   certificate itself, superseding Q13. So "My calls" item 3 below (the site user
+   records but does not edit) is the owner's rule now rather than my call, and it
+   applies to attachments as well.
+6. **The site user sees totals only; the admin sees the detail** (Q6): "بالنسبه
+   لليوزر تظهرله اجمالى فقط، بالنسبه للادمن تظهرله تفصيلى". This settles the open
+   builder question at the end of this document: the collections tab shows the site
+   user their totals and no receipt list. The per-receipt detail is an admin screen.
+7. **Real due dates exist** (Q26): "لو الشهاده اترفعت متأخره عن يوم 3 او يوم 18 فى
+   الشهر يدينى زى معلومه". Half 1 (1:15) is due by day 18 of the same month; half 2
+   (16:end) by day 3 of the next month. It is information for the owner, never a
+   block, so the entry page does not refuse a late upload.
+8. **Order and search by site name** (Q27 and Q24): "البحث باسم الموقع".
+
 ## The design
 
 ### 1. The period picker (الاختبارات)
@@ -193,6 +240,10 @@ given a declared string and a computed string it returns a sealed result —
 either string is not a number the database could have produced (the chart widgets
 already take that defensive line, and a function-returned `text` can in principle
 be anything). Integer arithmetic only; no `double` anywhere.
+
+The computed side of the comparison is the **inclusive** cumulative tests total
+(approved plus under review) for the certificate form, and `collected_total` for
+the collections form — see item 1 of the owner answers above.
 
 It is used in three places:
 
@@ -264,6 +315,11 @@ with a `unique index ... (sha256) where deleted_at is null` mirroring the
 certificate one, RLS enabled, SELECT and INSERT for a caller who has access to
 the parent row's site, and no UPDATE or DELETE — the same shape as `attachments`.
 
+**Mandatory, and never deleted by the site.** A collection row without a letter
+scan is not accepted by the form (owner answer 4), and no delete affordance is
+offered to the site user anywhere (owner answer 5). The soft-delete columns stay
+for the admin path, which goes through the owner's permission.
+
 **Storage.** The same private `certificates` bucket, under a path the existing
 parser accepts unchanged: `private.path_site_id(name)` requires exactly five
 segments, segment 1 a uuid, 2 four digits, 3 a month 1–12, 4 a half 1 or 2. So a
@@ -331,9 +387,9 @@ fits, with the bucket field hidden and fixed. Every string goes through
 
 - The exact l10n keys and Arabic wording of the period labels, the declared
   fields, and the variance warning.
-- Whether the collections tab lists the site's previous collections beneath its
-  form (the tests tab has a records page already); a short list is likely useful,
-  and SELECT is already permitted.
+- ~~Whether the collections tab lists the site's previous collections beneath its
+  form.~~ **Answered by the owner (Q6):** no list for the site user — totals only.
+  The per-receipt detail belongs to the admin.
 - Migration filenames and ordering, per `supabase migration new`.
 - Widget-test coverage per the project's existing patterns, test-first.
 
@@ -369,19 +425,20 @@ byte-identical scans are a duplicate upload, not two documents.
 
 ## Open questions
 
-**Blocking — the owner must answer before this is built:**
+**None blocking.** Q29 was blocking and is answered: both totals are shown, and
+the declared figure is compared against the inclusive one. Q28, Q3, Q31, Q2, Q22,
+Q21, Q14, Q25, Q6, Q26, Q27, Q24, Q23, Q8, Q9, Q10, Q1, Q7 and Q32 are all
+answered too — see the owner answers section above and `docs/OPEN_QUESTIONS.md`.
 
-- **Q29 — which computed figure the declared total is compared against.** An
-  earlier draft of this document said Q29 "does not block this change". That was
-  wrong, and the builder check caught it: Q29 decides whether the cumulative
-  tests total counts only approved certificates or also those still under review.
-  That is the exact number `declared_tests_total` is set beside. If the site user
-  types the total of everything they submitted while the system counts only what
-  the owner already signed, the variance warning is lit permanently for every
-  site, and the feature becomes noise. This has to be answered, not guessed —
-  `AGENTS.md`: never guess a business rule.
+Still open, and not in the way of this change:
 
-**Not blocking:** Q28 (المتبقي signed vs clamped), Q30 (loading C/D/E and the
-cutoff for the 40 sites), Q2 (the budget dates and carry-over), Q22, Q25, Q14 —
-each is recorded in `docs/OPEN_QUESTIONS.md` and none of them changes the shape
-of this design.
+- **Q5 — the certificate fields.** "هبعتلك مرفق بصوره الشهاده" — the image has not
+  arrived. The fields stay as designed; if the image adds a field, that is another
+  column, not another design.
+- **Q30 — loading the opening balances** for the forty sites was left to me: manual
+  entry per site from the admin screen now, bulk import in P8. The four sites with
+  no opening balance (sheet rows 18, 42, 43, 44) start at zero, because they began
+  after the cutoff.
+- The four DEV actions still owed by the owner (the `INVITE_REDIRECT_URL` secret,
+  leaked password protection, the SMTP decision, rotating the three seed users'
+  passwords) do not touch this change.
