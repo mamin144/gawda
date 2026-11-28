@@ -16,6 +16,8 @@ const _grandTotal = QualityGrandTotal(
   collectedTotal: '1000.00',
   remaining: '310.00',
   testsPending: '45.00',
+  testsTotalInclusive: '1310.00',
+  remainingInclusive: '310.00',
 );
 
 const _rows = [
@@ -31,6 +33,8 @@ const _rows = [
     testsTotal: '800.00',
     collectedTotal: '600.00',
     remaining: '200.00',
+    testsTotalInclusive: '800.00',
+    remainingInclusive: '200.00',
   ),
   SiteCumulativeTotal(
     siteId: 'site-2',
@@ -44,6 +48,8 @@ const _rows = [
     testsTotal: '510.00',
     collectedTotal: '400.00',
     remaining: '110.00',
+    testsTotalInclusive: '510.00',
+    remainingInclusive: '110.00',
   ),
 ];
 

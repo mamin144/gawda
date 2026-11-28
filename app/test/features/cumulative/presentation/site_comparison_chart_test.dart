@@ -24,6 +24,8 @@ SiteCumulativeTotal row({
   testsTotal: testsTotal,
   collectedTotal: collectedTotal,
   remaining: remaining,
+  testsTotalInclusive: testsTotal,
+  remainingInclusive: remaining,
 );
 
 void main() {

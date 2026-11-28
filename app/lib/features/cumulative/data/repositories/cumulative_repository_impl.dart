@@ -53,6 +53,8 @@ const _emptyGrandTotal = QualityGrandTotal(
   collectedTotal: '0',
   remaining: '0',
   testsPending: '0',
+  testsTotalInclusive: '0',
+  remainingInclusive: '0',
 );
 
 SiteCumulativeTotal _totalFromRow(Map<String, dynamic> row) => SiteCumulativeTotal(
@@ -67,6 +69,8 @@ SiteCumulativeTotal _totalFromRow(Map<String, dynamic> row) => SiteCumulativeTot
   testsTotal: cumulativeMoneyFromJson(row['tests_total']),
   collectedTotal: cumulativeMoneyFromJson(row['collected_total']),
   remaining: cumulativeMoneyFromJson(row['remaining']),
+  testsTotalInclusive: cumulativeMoneyFromJson(row['tests_total_inclusive']),
+  remainingInclusive: cumulativeMoneyFromJson(row['remaining_inclusive']),
 );
 
 QualityGrandTotal _grandTotalFromRow(Map<String, dynamic> row) => QualityGrandTotal(
@@ -75,6 +79,8 @@ QualityGrandTotal _grandTotalFromRow(Map<String, dynamic> row) => QualityGrandTo
   collectedTotal: cumulativeMoneyFromJson(row['collected_total']),
   remaining: cumulativeMoneyFromJson(row['remaining']),
   testsPending: cumulativeMoneyFromJson(row['tests_pending']),
+  testsTotalInclusive: cumulativeMoneyFromJson(row['tests_total_inclusive']),
+  remainingInclusive: cumulativeMoneyFromJson(row['remaining_inclusive']),
 );
 
 CollectionBucketTotal _bucketTotalFromRow(Map<String, dynamic> row) => CollectionBucketTotal(

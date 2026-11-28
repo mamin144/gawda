@@ -11,6 +11,12 @@ part 'site_cumulative_total.freezed.dart';
 ///
 /// [testsTotal] is the workbook's `CF` (`D + E + BX`), [collectedTotal] its
 /// `CG` (`D + E + BY + BZ + CA`), and [remaining] their signed difference.
+///
+/// The owner asked to see the cumulative tests figure twice, once counting the
+/// certificates still under review and once without them, so
+/// [testsTotalInclusive] and [remainingInclusive] carry the inclusive pair
+/// beside the official one. Both come from the database, never from arithmetic
+/// on these strings.
 @freezed
 abstract class SiteCumulativeTotal with _$SiteCumulativeTotal {
   const factory SiteCumulativeTotal({
@@ -35,6 +41,12 @@ abstract class SiteCumulativeTotal with _$SiteCumulativeTotal {
     required String testsTotal,
     required String collectedTotal,
     required String remaining,
+
+    /// [testsTotal] plus [testsPending]: the owner's inclusive figure.
+    required String testsTotalInclusive,
+
+    /// [testsTotalInclusive] minus [collectedTotal], signed, never clamped.
+    required String remainingInclusive,
   }) = _SiteCumulativeTotal;
 
   const SiteCumulativeTotal._();

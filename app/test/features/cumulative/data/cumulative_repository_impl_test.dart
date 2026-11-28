@@ -26,6 +26,8 @@ const rowA = {
   'tests_total': '1000.00',
   'collected_total': '880.00',
   'remaining': '120.00',
+  'tests_total_inclusive': '1050.00',
+  'remaining_inclusive': '170.00',
 };
 
 // A site with no opening balance row: its empty aggregates arrive as '0', and
@@ -42,6 +44,8 @@ const rowB = {
   'tests_total': '10.00',
   'collected_total': '40.00',
   'remaining': '-30.00',
+  'tests_total_inclusive': '10.00',
+  'remaining_inclusive': '-30.00',
 };
 
 void main() {
@@ -76,8 +80,24 @@ void main() {
           testsTotal: '1000.00',
           collectedTotal: '880.00',
           remaining: '120.00',
+          testsTotalInclusive: '1050.00',
+          remainingInclusive: '170.00',
         ),
       );
+    });
+
+    test('the inclusive totals come from their own columns', () async {
+      when(() => service.fetchSiteTotals(siteId: null)).thenAnswer((_) async => [rowA, rowB]);
+
+      final totals = (await repo.siteTotals()).getOrElse((_) => []);
+
+      // The owner asked for the cumulative tests figure twice: once counting
+      // the certificates still under review and once without them. The
+      // inclusive pair is raised by the pending amount and nothing else.
+      expect(totals.first.testsTotalInclusive, '1050.00');
+      expect(totals.first.remainingInclusive, '170.00');
+      expect(totals[1].testsTotalInclusive, '10.00');
+      expect(totals[1].remainingInclusive, '-30.00');
     });
 
     test('a negative remainder is overpaid, a positive one is not', () async {
@@ -103,6 +123,8 @@ void main() {
         testsTotal: '300.00',
         collectedTotal: '300.00',
         remaining: '0.00',
+        testsTotalInclusive: '300.00',
+        remainingInclusive: '0.00',
       );
 
       expect(settled.isOverpaid, isFalse);
@@ -139,6 +161,8 @@ void main() {
             'collected_total': '1220.00',
             'remaining': '90.00',
             'tests_pending': '50.00',
+            'tests_total_inclusive': '1360.00',
+            'remaining_inclusive': '140.00',
           },
         ],
       );
@@ -154,6 +178,8 @@ void main() {
           collectedTotal: '1220.00',
           remaining: '90.00',
           testsPending: '50.00',
+          testsTotalInclusive: '1360.00',
+          remainingInclusive: '140.00',
         ),
       );
     });
@@ -171,6 +197,8 @@ void main() {
           collectedTotal: '0',
           remaining: '0',
           testsPending: '0',
+          testsTotalInclusive: '0',
+          remainingInclusive: '0',
         ),
       );
     });

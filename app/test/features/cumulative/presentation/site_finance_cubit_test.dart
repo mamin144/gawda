@@ -36,6 +36,8 @@ const _totals = SiteCumulativeTotal(
   testsTotal: '800.00',
   collectedTotal: '600.00',
   remaining: '200.00',
+  testsTotalInclusive: '800.00',
+  remainingInclusive: '200.00',
 );
 
 const _reloadedTotals = SiteCumulativeTotal(
@@ -50,6 +52,8 @@ const _reloadedTotals = SiteCumulativeTotal(
   testsTotal: '1500.00',
   collectedTotal: '1300.00',
   remaining: '200.00',
+  testsTotalInclusive: '1500.00',
+  remainingInclusive: '200.00',
 );
 
 final _opening = SiteOpeningBalance(

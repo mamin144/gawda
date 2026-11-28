@@ -34,6 +34,8 @@ SiteCumulativeTotal row({
   testsTotal: testsTotal,
   collectedTotal: collectedTotal,
   remaining: remaining,
+  testsTotalInclusive: testsTotal,
+  remainingInclusive: remaining,
 );
 
 void main() {
@@ -46,6 +48,8 @@ void main() {
     collectedTotal: '600.00',
     remaining: '200.00',
     testsPending: '45.00',
+    testsTotalInclusive: '800.00',
+    remainingInclusive: '200.00',
   );
 
   setUp(() {
