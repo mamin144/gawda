@@ -440,33 +440,33 @@ Body: `feat(certificates): pick a certificate period instead of a date`.
   - `const kTestsTabKey = Key('entry-tab-tests');` and `const kCollectionsTabKey = Key('entry-tab-collections');`
   - New arb keys: `entryTabTests` ("الاختبارات"), `entryTabCollections` ("التحصيلات"), `declaredTestsTotalLabel` ("إجمالي الاختبارات حتى تاريخه"), `declaredCollectedTotalLabel` ("إجمالي ما تم تحصيله"), `computedBySystemLabel` ("حسب النظام"), `declaredVarianceHint`, `letterDateLabel` ("تاريخ آخر جواب"), `letterAmountLabel` ("المبلغ المدفوع في الجواب"), `letterAttachmentLabel` ("مرفق الجواب"), `attachmentRequired` ("المرفق مطلوب"), `collectionRecorded`.
 
-- [ ] **Step 1: Write the failing collections-form test**
+- [x] **Step 1: Write the failing collections-form test**
 
 The form shows the letter date, amount, declared total and a required attachment field; submitting with no attachment shows `attachmentRequired` and calls nothing on the repository; submitting with one uploads the scan **before** inserting the row, and when the upload fails no insert is attempted; the bucket is never shown and the recorded row carries `finance_authority`; the site's own `collectedTotal` is displayed and no receipt list is rendered. **Review Focus 5.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/cumulative/presentation/site_collection_entry_body_test.dart`
 Expected: FAIL — file does not exist.
 
-- [ ] **Step 3: Implement the collections form and its cubit**
+- [x] **Step 3: Implement the collections form and its cubit**
 
 Reuse the field layout of `app/lib/features/cumulative/presentation/widgets/collection_form.dart` with the bucket dropdown removed and the bucket fixed. Validate mime, size and sha256 exactly as `_upload` in `certificate_entry_page.dart` does, build the path with `buildCollectionStoragePath`, upload, then insert.
 
-- [ ] **Step 4: Run it to see it pass, then write the failing tests tab test**
+- [x] **Step 4: Run it to see it pass, then write the failing tests tab test**
 
 The entry tab shows both tabs with the keys above; the tests tab shows the `PeriodPicker` and no date `ListTile`; it shows the declared tests field and, beside it, the computed inclusive total; a declared figure that differs shows the warning and the form still saves; a declared figure that is unreadable shows the warning and the form still saves; no attachment-remove button and no delete button appear in any status.
 
-- [ ] **Step 5: Run it to see it fail, then implement the tests tab**
+- [x] **Step 5: Run it to see it fail, then implement the tests tab**
 
 Replace the date `ListTile` with `PeriodPicker`, pass `canonicalPeriodDate(period)` into every write path, and select the picker from the loaded certificate's `periodYear/periodMonth/periodHalf`. Add the declared field, the computed figure and the inline variance warning from Task 7. Delete the two deletion affordances and correct the `isEditableStatus` doc comment. Wrap both bodies in a `TabBar` + `TabBarView` inside `_EntryTab`. A duplicate `sha256` from either upload path shows `attachmentDuplicate`. **Review Focus 4.**
 
-- [ ] **Step 6: Run the suite**
+- [x] **Step 6: Run the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: analyze clean, all tests pass; existing entry-page tests that drove the date picker or the delete buttons are updated, not deleted, where the behaviour still exists.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/lib app/test

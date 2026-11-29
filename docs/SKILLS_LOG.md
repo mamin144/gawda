@@ -480,3 +480,25 @@ SKILLS APPLIED:
 - `flutter-build-responsive-layout` / `ui-ux-pro-max` — the filter-bar precedent kept: `isExpanded: true` so long Arabic labels ellipsize instead of overflowing, a visible label (`فترة الشهادة`) rather than a placeholder-only field.
 - AGENTS.md "UI strings through localization" — every label, month name and the field label are arb keys; `periodLabel` left untouched for the admin screens as the plan requires.
 - `verification-before-completion` — `dart format lib test` 191 files / 0 changed, `flutter analyze` `No issues found! (ran in 8.6s)`, `flutter test` `00:14 +507: All tests passed!`, run and read before this entry.
+
+### Two-forms plan, Task 9: the two forms (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `systematic-debugging` / `audit-context-building` (follow the calls) — before building the collections form, the plan's "upload first, insert only on success" (Review Focus 5) was traced into the schema: `collection_attachments.collection_id` is `not null references public.site_collections`, the site's insert grant excludes `id`, and the global `sha256` unique index can refuse the letter after the receipt is in. Two client calls cannot satisfy the plan, so it was stopped and put to the owner, who chose a database function.
+- `supabase` / `supabase-postgres-best-practices` — `public.record_site_collection` is `security invoker` with `set search_path = ''`, so every existing grant and policy still decides; `execute` revoked from `public, anon`, granted to `authenticated`; `#variable_conflict use_column` because its `returns table` columns share names with the tables it writes; money returned `::text`. pgTAP `21_record_site_collection` (13 assertions) covers invoker-ness, anon refusal, the fixed bucket, the declared figure, the duplicate scan and a bad path each leaving **no receipt behind**, another site, and a negative amount. **Not yet run: the migration is not created or applied** (no Supabase CLI or project link on this account — see `docs/P6_CHECKPOINT.md`).
+- `test-driven-development` — every piece RED first: repository (`recordSiteCollection` undefined), cubit (file missing), collections form (file missing), tests tab (`computedTestsTotals` undefined), shell (`kTestsTabKey` undefined), `refreshTotals` (undefined). Three failures on the way were test defects, fixed in the tests and not by bending code: the auto-save created the draft before the explicit save (so `updateDraft` was stubbed and the auto-save's create asserted), the taller form left the signed-copy button unbuilt (`scrollUntilVisible` on the list's scrollable), and the shell harness lacked the dashboard's `grandTotal` stub.
+- `flutter-add-widget-test` — the picker is an injected `LetterPicker` seam, so no platform channel runs in tests; the withdrawn delete/remove tests were rewritten to assert the withdrawal in every status rather than deleted.
+- `flutter-apply-architecture-best-practices` — the certificates feature does not read the cumulative cubit: the shell passes a `siteId → inclusive total` map into `CertificateEntryBody`.
+- `dart-use-pattern-matching` — the variance warning is an exhaustive switch over the sealed `DeclaredVariance`; load results are matched as a record of two `Either`s.
+- AGENTS.md "no money in a `double`" — the difference shown in the warning is rebuilt from integer piastres.
+- `verification-before-completion` — `dart format lib test` 198 files / 0 changed, `flutter analyze` `No issues found! (ran in 7.8s)`, `flutter test` `00:13 +535: All tests passed!`. pgTAP and builds not run (see above).
+
+Rulings made in Task 9 (owner said "do the best"):
+- The letter and its receipt are written by one database function, not two client calls — the only way no receipt counts without its letter. Owner approved. Cost if wrong: one extra migration.
+- The collections form offers a site picker when the user can see more than one site (`sites` / `selectSite` beyond the plan's interface), as the certificate form does. Cost if wrong: an unused dropdown for single-site users, who never see it.
+- An unreadable declared figure is saved as empty, with a warning saying so (`declaredVarianceUnreadable`, wording mine), because the plan says it must not block a save and `numeric` cannot store it. Cost if wrong: a site retypes a figure.
+- A duplicate from either form reads `attachmentDuplicate` through `entryFailureMessage`, since a file hash is the only unique value a site can collide with there.
+- `SiteCollectionCubit.refreshTotals()` rereads the figures quietly when a certificate changes status, so the inclusive total does not go stale after a submit.
+- Q33 raised, not guessed: a draft is not in the inclusive total, so its own amount shows as a gap until it is submitted.
