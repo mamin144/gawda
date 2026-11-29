@@ -518,3 +518,7 @@ SKILLS APPLIED:
 Rulings made in Task 10:
 - `declaredVarianceUnreadable` is the plan's admin key, so my Task 9 site-side hint was renamed `declaredFigureUnreadableHint`. Cost if wrong: none; both strings are still there.
 - The totals are kept through approve/return/reopen rather than re-read. Approval does not move the inclusive total; a return does, but the page is about that certificate and the admin reopens it fresh. Cost if wrong: a stale figure on a page the admin has just acted on.
+
+### Two-forms plan, Task 11 so far: builds (29 November 2026)
+
+- `verification-before-completion` — Step 2 (Dart set) is ticked on the Task 10 run: `dart format lib test` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `+546`. Step 3: `flutter build web` → `√ Built build\web` (exit 0, `main.dart.js` 4,057,538 bytes). `flutter build apk --debug` → **failed, exit 1: `No Android SDK found`**; there is no Android SDK anywhere on this Windows account, so the APK has not been built since `de257c1` and the two-forms work is unproven on Android. Step 3 stays unticked. Step 1 (pgTAP) waits on the `record_site_collection` migration. Read the build's own exit code, not the wrapper's: the background shell reported 0 while flutter returned 1.

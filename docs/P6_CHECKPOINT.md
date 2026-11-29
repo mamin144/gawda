@@ -354,7 +354,7 @@ save.**
 
 Tasks 7–10 are committed: `3c3d030` (variance), `db3fe57` (period picker), `ae0b275` (two
 forms), `6b3ebbb` (admin variance row); 55 of 59 plan boxes ticked; `flutter test` `+546`.
-Task 11 (verification) remains: the pgTAP suite and both builds. **The pgTAP suite cannot
+Task 11 (verification) remains: the pgTAP suite and the APK build. `flutter build web` passed on 29 November; `flutter build apk --debug` fails here with `No Android SDK found` (no SDK on this Windows account — the owner installs Android Studio or the command-line SDK, or the APK is built on the old profile). **The pgTAP suite cannot
 pass until the `record_site_collection` migration below is created and applied** — test 21
 calls it.
 

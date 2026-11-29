@@ -526,7 +526,7 @@ Body: `feat(admin): show the gap between a declared total and the computed one`.
 Run, in the background (it exceeds 120 seconds): `bash supabase/tests/run_remote.sh`
 Expected: `Result: PASS` with the file count at 21.
 
-- [ ] **Step 2: Run the Dart verification set**
+- [x] **Step 2: Run the Dart verification set**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: `No issues found!` and every test passing.
