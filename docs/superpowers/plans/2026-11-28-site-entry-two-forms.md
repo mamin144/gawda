@@ -349,25 +349,25 @@ Body: `feat(cumulative): carry the declared collected total and the letter scan`
   DeclaredVariance declaredVariance({required String? declared, required String computed});
   ```
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `declaredVariance` returns: `NoDeclaredFigure` for `null` and for `''`; `Matches` for `'1000'` against `'1000.00'` and for `'0'` against `'0.00'`; `Differs(2500)` for `'1025.00'` against `'1000.00'` and `Differs(-2500)` for `'975.00'` against `'1000.00'`; `Unreadable` for `'1,000.00'`, for `'١٢٣٤'`, for `'abc'` and for `'10.005'`; `Unreadable` when the computed side itself is unparsable. **Review Focus 1 and 2.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/cumulative/domain/declared_variance_test.dart`
 Expected: FAIL — `declared_variance.dart` does not exist.
 
-- [ ] **Step 3: Implement `declaredVariance` in `app/lib/features/cumulative/domain/declared_variance.dart`**
+- [x] **Step 3: Implement `declaredVariance` in `app/lib/features/cumulative/domain/declared_variance.dart`**
 
 Integer arithmetic only, both `FormatException`s caught and turned into `Unreadable`. No `double` anywhere, no `num.parse`.
 
-- [ ] **Step 4: Run it to see it pass**
+- [x] **Step 4: Run it to see it pass**
 
 Run: `cd app && flutter test test/features/cumulative/domain/declared_variance_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/cumulative/domain/declared_variance.dart app/test/features/cumulative/domain/declared_variance_test.dart

@@ -457,3 +457,14 @@ SKILLS APPLIED:
 - Degradation is deliberate throughout: a figure the database could not have produced never takes a chart down — the ring falls back to an em dash, the bar draws nothing, and the row sinks to the bottom of the ranking but is never dropped from the list.
 - `flutter-add-widget-test` — 13 new widget tests across the ring and the chart, plus the dashboard page test rescoped: the two grand totals the ring legend legitimately repeats are now matched inside `GrandTotalHeader`, and the site card is reached with `ensureVisible` because the charts push it below the 600 px test fold.
 - `dart-run-static-analysis` / `verification-before-completion` — `dart format lib test` 183 files / 0 changed, `flutter analyze` `No issues found! (ran in 7.7s)`, `flutter test` `00:53 +470: All tests passed!`, all run and read before this claim. The APK build is NOT re-run in this task and stays unproven since `de257c1`.
+
+### Two-forms plan, Task 7: the declared variance (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) is not installed, as in every phase log since P4; Task 7 touches no bloc code.
+
+SKILLS APPLIED:
+- `test-driven-development` — the code and test were found uncommitted from the previous session with no RED on record, so RED was reproduced before any claim: with `declared_variance.dart` moved aside the test failed to load ("Error when reading … declared_variance.dart", the plan's Expected), and with it restored `00:00 +8: All tests passed!`. A mutant that catches `StateError` instead of `FormatException` failed the Unreadable tests, so Review Focus 1 is guarded by a test that can fail, not only by a test that compiles.
+- `dart-use-pattern-matching` — `DeclaredVariance` is a `sealed` hierarchy so the Task 9/10 views must switch over all four outcomes exhaustively; `Differs` carries value equality so tests and widgets compare outcomes, not fields.
+- `dart-add-unit-test` — one `group`, one behaviour per `test`, file mirrors `lib/`.
+- AGENTS.md "no money in a `double`" — integer piastres through `amountToSignedMinorUnits`, no `num.parse`.
+- `verification-before-completion` — `dart format lib test` 189 files / 0 changed, `flutter analyze` `No issues found! (ran in 9.6s)`, `flutter test` `00:18 +501: All tests passed!`, run and read before this entry. No migration in this task, so pgTAP and builds were not re-run.
