@@ -3,7 +3,12 @@
   "configurations": [
     {
       "name": "gawda-web",
-      "url": "http://localhost:5173",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Default Project/gawda/tools/serve_web.mjs",
+        "D:/Default Project/gawda/gawda/app/build/web",
+        "5173"
+      ],
       "port": 5173
     }
   ]
