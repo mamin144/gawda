@@ -350,7 +350,11 @@ save.**
   apostrophe-free English body.
 - A benign `flutter gen-l10n` notice appears on every build; ignore it.
 
-## Resume point (29 November 2026, evening): the two-forms plan is done; next is the P6 plan
+## Resume point (29 November 2026, night): P6 is complete; next is the merge decision, then P7
+
+P6 Tasks 2, 3, 4B, 5, 6 and 7 are committed (7789570, b6dc816, d589ef5, 6d1b081, 63903f0 + the report). flutter test +598, analyze clean, pgTAP Files=23 PASS (580), web build passes. The phase report and deferred minors are in docs/SKILLS_LOG.md. Open: the APK build (no Android SDK; reminder 30 Nov 10:20), the owner's merge choice for p6-dashboards-reports into p4-site-user-flow (a test merge is clean), Q33, Q5, and P7.
+
+### Earlier note: the two-forms plan is done; next is the P6 plan
 
 The two-forms plan is complete except the APK build (Task 11 step 3: no Android SDK on this account; owner reminder set for 30 November 10:20). pgTAP: Files=22, PASS, 568 assertions after 76d791e. The report is in docs/SKILLS_LOG.md. Next: amend docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md (step 2 of the remaining order below), get the owner to approve it, then P6 Tasks 2, 3, 5, 6, 7.
 

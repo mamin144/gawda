@@ -599,3 +599,33 @@ SKILLS APPLIED:
 - `supabase` — the notice passes no site argument: RLS on `period_lateness` returns only the user's own sites (pgTAP 22 pins it).
 - `ui-ux-pro-max` — information, not an error: a tertiary-container card with an icon and words, the site name only when the user has more than one site, and nothing at all when the read fails or the site is on time.
 - `verification-before-completion` — `dart format` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +598: All tests passed!`.
+
+### P6 — Dashboards and reports: phase report (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) not installed, as in every phase since P4.
+
+What was built in P6 (plan `docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md`, amended `ac11c7c`):
+- Task 1 (earlier, 25 Nov): period aggregates in SQL and the period index.
+- Task 4A (earlier, 28 Nov): `/admin` became the cumulative dashboard with hand-built charts.
+- Task 2 `7789570`: `period_due_date`, `period_lateness` (Q26 due days, Cairo dates), period sums in name order (Q27); the dashboard data layer.
+- Task 3 `b6dc816`: RFC 4180 CSV encoder with formula-injection guard; UTF-8-BOM exporter.
+- Task 4B `d589ef5`: the period section at the foot of the admin dashboard — status tiles, per-site period sums, "تحتاج انتباه" (late, in review, returned).
+- Task 5 `6d1b081`: CSV export of the cumulative site table and the records list.
+- Task 6 `63903f0`: the site dashboard's lateness notice.
+
+Commands and results (29 November, on `63903f0`):
+- `dart format lib test` → 221 files, 0 changed. `flutter analyze` → `No issues found!`. `flutter test` → `00:16 +598: All tests passed!` (546 before P6's remaining tasks; 52 added).
+- `bash supabase/tests/run_remote.sh` → `Files=23, Result: PASS`, 580 assertions (pgTAP 22 added, 12).
+- `flutter build web --no-web-resources-cdn` (with the DEV URL and publishable key) → `√ Built build\web`; served through the Cloudflare quick tunnel, public link answering 200.
+- `flutter build apk --debug` → not run: no Android SDK on this account (owner reminded 30 Nov 10:20).
+
+Final review: **self-review (no subagent dispatched — the session does not start sub-agents unless the owner asks)**, against the original plan's eight Review Focus items, each traced to a test (money as text: `dashboard_totals_test`; isolation: pgTAP 22/13; CSV quoting and injection: `csv_test`; deleted/archived: pgTAP 13/22; empty period zeros: `period_section_test` + pgTAP 13; empty attention list: `period_section_test`; 360 px: `period_section_test`; cancel vs failure: `csv_export_button_test`). No Critical or Important finding. A self-review by the author is weaker than a fresh reviewer; the owner decides whether it is enough before merge.
+
+Deferred minors:
+- The CSV sorts site names with Dart's code-unit compare, while SQL sorts with the database collation; Arabic names could order slightly differently in the CSV than on screen.
+- The default period uses the device's date, while lateness uses Cairo time; a device far from Egypt near midnight could open one period off (lateness itself stays correct).
+- The records CSV exports the rows currently loaded (100 per page), not every page.
+
+Rulings made in P6 (in order): the amendment's C1–C5 (Cairo dates; current `submitted_at`; nothing late before its due day; default period = the latest that fell due; export set = cumulative table + records); R7 amended so a leading `-` is escaped unless the field is a plain number; exporter interface and implementation in one file; the due-day rule mirrored in Dart only to pick the default period; the period section passed as an optional `footer` by the router; lateness never filtered by site; the records export writes the listed rows.
+
+New open questions: none (Q33 from the two-forms plan stays with the owner).
