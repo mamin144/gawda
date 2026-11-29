@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_status_colors.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../domain/certificate_periods.dart';
 import '../domain/entities/attachment_kind.dart';
 import '../domain/entities/certificate_status.dart';
 
@@ -48,6 +49,38 @@ String attachmentKindLabel(AttachmentKind kind, AppLocalizations l10n) => switch
 /// `YYYY-MM (النصف N)` for a certificate period.
 String periodLabel(int year, int month, int half, AppLocalizations l10n) =>
     l10n.periodLabel(year, month.toString().padLeft(2, '0'), half);
+
+/// The date a certificate is stored under for a picked period: day 1 for the
+/// first half, day 16 for the second. The database derives the period back
+/// from this date, so both days land inside the half they stand for.
+DateTime canonicalPeriodDate(PeriodRef period) =>
+    DateTime(period.year, period.month, period.half == 1 ? 1 : 16);
+
+/// `١ : ١٥ نوفمبر 2026` or `١٦ : آخر الشهر نوفمبر 2026` — the period as a site
+/// user reads it on the entry form.
+String periodPickerLabel(PeriodRef period, AppLocalizations l10n) {
+  final month = _monthName(period.month, l10n);
+  final year = period.year.toString();
+  return period.half == 1
+      ? l10n.periodHalfFirstLabel(month, year)
+      : l10n.periodHalfSecondLabel(month, year);
+}
+
+String _monthName(int month, AppLocalizations l10n) => switch (month) {
+  1 => l10n.monthName1,
+  2 => l10n.monthName2,
+  3 => l10n.monthName3,
+  4 => l10n.monthName4,
+  5 => l10n.monthName5,
+  6 => l10n.monthName6,
+  7 => l10n.monthName7,
+  8 => l10n.monthName8,
+  9 => l10n.monthName9,
+  10 => l10n.monthName10,
+  11 => l10n.monthName11,
+  12 => l10n.monthName12,
+  _ => throw ArgumentError.value(month, 'month', 'must be 1 to 12'),
+};
 
 /// Site users may edit, delete and remove files only while the certificate
 /// is a draft or was returned (mirrors the database guards).

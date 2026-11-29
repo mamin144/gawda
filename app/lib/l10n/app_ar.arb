@@ -149,6 +149,33 @@
       "half": {"type": "int"}
     }
   },
+  "periodHalfFirstLabel": "١ : ١٥ {month} {year}",
+  "@periodHalfFirstLabel": {
+    "placeholders": {
+      "month": {"type": "String"},
+      "year": {"type": "String"}
+    }
+  },
+  "periodHalfSecondLabel": "١٦ : آخر الشهر {month} {year}",
+  "@periodHalfSecondLabel": {
+    "placeholders": {
+      "month": {"type": "String"},
+      "year": {"type": "String"}
+    }
+  },
+  "certificatePeriodPicker": "فترة الشهادة",
+  "monthName1": "يناير",
+  "monthName2": "فبراير",
+  "monthName3": "مارس",
+  "monthName4": "أبريل",
+  "monthName5": "مايو",
+  "monthName6": "يونيو",
+  "monthName7": "يوليو",
+  "monthName8": "أغسطس",
+  "monthName9": "سبتمبر",
+  "monthName10": "أكتوبر",
+  "monthName11": "نوفمبر",
+  "monthName12": "ديسمبر",
   "attachmentPickCamera": "الكاميرا",
   "attachmentPickGallery": "المعرض",
   "attachmentKindInitial": "مرفق أولي",

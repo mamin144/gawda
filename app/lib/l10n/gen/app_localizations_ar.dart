@@ -372,6 +372,55 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String periodHalfFirstLabel(String month, String year) {
+    return '١ : ١٥ $month $year';
+  }
+
+  @override
+  String periodHalfSecondLabel(String month, String year) {
+    return '١٦ : آخر الشهر $month $year';
+  }
+
+  @override
+  String get certificatePeriodPicker => 'فترة الشهادة';
+
+  @override
+  String get monthName1 => 'يناير';
+
+  @override
+  String get monthName2 => 'فبراير';
+
+  @override
+  String get monthName3 => 'مارس';
+
+  @override
+  String get monthName4 => 'أبريل';
+
+  @override
+  String get monthName5 => 'مايو';
+
+  @override
+  String get monthName6 => 'يونيو';
+
+  @override
+  String get monthName7 => 'يوليو';
+
+  @override
+  String get monthName8 => 'أغسطس';
+
+  @override
+  String get monthName9 => 'سبتمبر';
+
+  @override
+  String get monthName10 => 'أكتوبر';
+
+  @override
+  String get monthName11 => 'نوفمبر';
+
+  @override
+  String get monthName12 => 'ديسمبر';
+
+  @override
   String get attachmentPickCamera => 'الكاميرا';
 
   @override

@@ -776,6 +776,96 @@ abstract class AppLocalizations {
   /// **'{year}-{month} (النصف {half})'**
   String periodLabel(int year, String month, int half);
 
+  /// No description provided for @periodHalfFirstLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'١ : ١٥ {month} {year}'**
+  String periodHalfFirstLabel(String month, String year);
+
+  /// No description provided for @periodHalfSecondLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٦ : آخر الشهر {month} {year}'**
+  String periodHalfSecondLabel(String month, String year);
+
+  /// No description provided for @certificatePeriodPicker.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الشهادة'**
+  String get certificatePeriodPicker;
+
+  /// No description provided for @monthName1.
+  ///
+  /// In ar, this message translates to:
+  /// **'يناير'**
+  String get monthName1;
+
+  /// No description provided for @monthName2.
+  ///
+  /// In ar, this message translates to:
+  /// **'فبراير'**
+  String get monthName2;
+
+  /// No description provided for @monthName3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مارس'**
+  String get monthName3;
+
+  /// No description provided for @monthName4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبريل'**
+  String get monthName4;
+
+  /// No description provided for @monthName5.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايو'**
+  String get monthName5;
+
+  /// No description provided for @monthName6.
+  ///
+  /// In ar, this message translates to:
+  /// **'يونيو'**
+  String get monthName6;
+
+  /// No description provided for @monthName7.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوليو'**
+  String get monthName7;
+
+  /// No description provided for @monthName8.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغسطس'**
+  String get monthName8;
+
+  /// No description provided for @monthName9.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبتمبر'**
+  String get monthName9;
+
+  /// No description provided for @monthName10.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتوبر'**
+  String get monthName10;
+
+  /// No description provided for @monthName11.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوفمبر'**
+  String get monthName11;
+
+  /// No description provided for @monthName12.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديسمبر'**
+  String get monthName12;
+
   /// No description provided for @attachmentPickCamera.
   ///
   /// In ar, this message translates to:
