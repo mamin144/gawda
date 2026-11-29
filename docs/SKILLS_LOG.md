@@ -581,3 +581,13 @@ SKILLS APPLIED:
 - `flutter-add-widget-test` — navigation to `/admin/review/<id>` tested through a real `GoRouter`, not a callback.
 - AGENTS.md "never guess a business rule" — the due-day rule is mirrored in Dart only to pick the default period; the database still decides lateness. Ruling: two copies of the rule, pinned to the same four cases by pgTAP 22 and `period_due_test`. Cost if wrong: the section could open on a period one step off; lateness itself stays correct.
 - `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +585: All tests passed!`. Not checked in the running app: that needs a real DEV sign-in.
+
+### P6 (amended plan), Task 5: CSV exports (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — row builders (3), `CsvExportButton` (3) and one export test per page (2), each RED first. One failure on the way was my own edit (a `\r\n` written into the Dart source as real line breaks), fixed in the tests.
+- `flutter-apply-architecture-best-practices` — headers and column order live in pure builders (`cumulativeTotalsCsv`, `certificatesCsv`), testable without a widget; both pages take an injected `CsvExporter`; one shared `CsvExportButton` instead of two copies; the fake exporter moved to `test/helpers/`.
+- `ui-ux-pro-max` — the outcome is always said in words (saved / cancelled / mapped failure) and never leaves a spinner; a cancel is neutral, not an error.
+- AGENTS.md "money is never a double" — every figure is exported verbatim as the text PostgreSQL produced, including the signed remaining figure.
+- Rulings: the records export writes the rows currently listed (the admin's filters are what they export), not every page; a certificate whose site the caller cannot see keeps its row with the id in place of a name. Cost if wrong: an admin wanting everything must page to the end first.
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:15 +593: All tests passed!`.

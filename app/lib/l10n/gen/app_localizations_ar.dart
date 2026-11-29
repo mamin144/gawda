@@ -702,6 +702,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalRemaining => 'المتبقي';
 
   @override
+  String get totalTestsInclusive => 'إجمالي الاختبارات شاملًا قيد المراجعة';
+
+  @override
+  String get totalRemainingInclusive => 'المتبقي شاملًا قيد المراجعة';
+
+  @override
+  String get exportCsv => 'تصدير CSV';
+
+  @override
+  String get exportSaved => 'تم حفظ الملف';
+
+  @override
+  String get exportCancelled => 'أُلغي الحفظ';
+
+  @override
   String get pendingTests => 'قيد المراجعة';
 
   @override

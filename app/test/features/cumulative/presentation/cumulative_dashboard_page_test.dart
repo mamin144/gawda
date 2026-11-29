@@ -7,6 +7,7 @@ import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/core/widgets/error_view.dart';
 import 'package:gawda_app/core/widgets/loading_view.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
+import 'package:gawda_app/core/csv/csv_exporter.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/site_cumulative_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
@@ -16,6 +17,7 @@ import 'package:gawda_app/features/cumulative/presentation/widgets/site_comparis
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fake_csv_exporter.dart';
 import '../../../helpers/localized_app.dart';
 
 class MockCumulativeRepository extends Mock implements CumulativeRepository {}
@@ -62,12 +64,12 @@ void main() {
     repo = MockCumulativeRepository();
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {CsvExporter? exporter}) async {
     await tester.pumpWidget(
       wrapLocalized(
         RepositoryProvider<CumulativeRepository>.value(
           value: repo,
-          child: const Scaffold(body: CumulativeDashboardPage()),
+          child: Scaffold(body: CumulativeDashboardPage(exporter: exporter ?? FakeCsvExporter())),
         ),
       ),
     );
@@ -220,5 +222,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('site:site-7'), findsOneWidget);
+  });
+
+  testWidgets('exports the site table as a CSV in name order', (tester) async {
+    final exporter = FakeCsvExporter();
+    when(() => repo.grandTotal()).thenAnswer((_) async => const Right(grandTotal));
+    when(() => repo.siteTotals()).thenAnswer(
+      (_) async => Right([
+        row(siteId: 's1', siteCode: 'A-01', siteName: 'موقع ثان'),
+        row(siteId: 's2', siteCode: 'B-02', siteName: 'موقع أول'),
+      ]),
+    );
+    await pump(tester, exporter: exporter);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(l10n.exportCsv));
+    await tester.tap(find.text(l10n.exportCsv));
+    await tester.pumpAndSettle();
+
+    final lines = exporter.csv!.split('\r\n');
+    expect(lines.first, startsWith(l10n.siteNameLabel));
+    expect(lines[1], startsWith('موقع أول,B-02'));
+    expect(lines[2], startsWith('موقع ثان,A-01'));
+    expect(exporter.fileName, endsWith('.csv'));
   });
 }

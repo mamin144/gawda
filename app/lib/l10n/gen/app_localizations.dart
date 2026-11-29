@@ -1424,6 +1424,36 @@ abstract class AppLocalizations {
   /// **'المتبقي'**
   String get totalRemaining;
 
+  /// No description provided for @totalTestsInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الاختبارات شاملًا قيد المراجعة'**
+  String get totalTestsInclusive;
+
+  /// No description provided for @totalRemainingInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي شاملًا قيد المراجعة'**
+  String get totalRemainingInclusive;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملف'**
+  String get exportSaved;
+
+  /// No description provided for @exportCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي الحفظ'**
+  String get exportCancelled;
+
   /// No description provided for @pendingTests.
   ///
   /// In ar, this message translates to:

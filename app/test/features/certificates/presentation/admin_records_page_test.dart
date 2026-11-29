@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:gawda_app/core/csv/csv_exporter.dart';
 import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
 import 'package:gawda_app/features/certificates/domain/entities/certificate.dart';
 import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
@@ -14,6 +15,7 @@ import 'package:gawda_app/features/sites/domain/repositories/sites_repository.da
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fake_csv_exporter.dart';
 import '../../../helpers/localized_app.dart';
 
 class MockCertificatesRepository extends Mock implements CertificatesRepository {}
@@ -111,7 +113,7 @@ void main() {
     });
   });
 
-  Future<void> pumpPage(WidgetTester tester, {Size? size}) async {
+  Future<void> pumpPage(WidgetTester tester, {Size? size, CsvExporter? exporter}) async {
     if (size != null) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -124,7 +126,9 @@ void main() {
           RepositoryProvider<SitesRepository>.value(value: sites),
         ],
         child: wrapLocalized(
-          Scaffold(body: AdminRecordsPage(now: now)),
+          Scaffold(
+            body: AdminRecordsPage(now: now, exporter: exporter ?? FakeCsvExporter()),
+          ),
         ),
       ),
     );
@@ -271,5 +275,18 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(l10n.adminRecordsTitle), findsOneWidget);
+  });
+
+  testWidgets('exports the listed certificates as a CSV', (tester) async {
+    final exporter = FakeCsvExporter();
+    await pumpPage(tester, exporter: exporter);
+
+    await tester.tap(find.text(l10n.exportCsv));
+    await tester.pumpAndSettle();
+
+    final lines = exporter.csv!.split('\r\n');
+    expect(lines.first, startsWith(l10n.siteNameLabel));
+    expect(lines.length, greaterThan(2));
+    expect(find.text(l10n.exportSaved), findsOneWidget);
   });
 }
