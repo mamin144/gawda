@@ -551,3 +551,14 @@ New open question: Q33 (a draft's own amount shows as a gap in the declared test
 Environment set up this session: Flutter at `C:\flutter\bin` (not on Git Bash's PATH); Supabase CLI 3.4.0 at `D:\Default Project\gawda\tools\supabase-cli-3.4.0` (official release, SHA-256 checked), logged in and linked; the owner's pgpass line in place for `run_remote.sh`; git commits made with `-c user.name=m.amin -c user.email=mimoamin70@gmail.com` because this account has no git identity.
 
 SKILLS APPLIED: see the per-task entries above (Tasks 7, 8, 9, 10, 11 builds). Across the plan, the rules that changed the code most: `test-driven-development` (every piece RED first; three test-assumption failures fixed in the tests, never by bending code), `audit-context-building` (following `collection_id` into the schema is what surfaced the two-call defect), `supabase-postgres-best-practices` (security-invoker function, fixed `search_path`, explicit execute grants), `verification-before-completion` (the APK and the first pgTAP run reported as failed, not glossed).
+
+### P6 (amended plan), Task 2: lateness by due day and the period data layer (29 November 2026)
+
+SKILLS LOADED: the P6 set (P4 list + `supabase-postgres-best-practices`), same session as the two-forms plan; `writing-plans` for the amendment.
+
+SKILLS APPLIED:
+- `writing-plans` — the P6 plan amended in place (`ac11c7c`) rather than rewritten: a dated section that says which original parts the owner's rulings withdraw, how each remaining task now reads with exact SQL and Dart signatures, and five marked calls (C1 Cairo dates, C2 current `submitted_at`, C3 nothing late before its due day, C4 default period, C5 export set).
+- `supabase-postgres-best-practices` — `period_due_date` is `immutable`, `period_lateness` `stable`, both `security invoker` with `search_path = ''` and execute revoked from `public, anon`; `certificate_period_sums` re-created with `create or replace` (same signature, grants kept) ordered by name (Q27); lateness uses two lateral joins instead of a `group by` over every certificate column.
+- `test-driven-development` — pgTAP `22_p6_period_lateness` (12) RED on "function public.period_due_date does not exist", GREEN after the push, with the Cairo boundary pinned (23:30 UTC on the 18th is late); `13_p6_dashboard` re-run to prove the re-ordering broke nothing. Dart entities (8) and repository (6) RED on missing files, then GREEN.
+- `flutter-implement-json-serialization` / `dart-use-pattern-matching` — `fromJson` with switch expressions; money must arrive as `String` and throws on a number (the original Review Focus 1); unknown status or lateness throws.
+- `verification-before-completion` — `dart format` 2 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +560: All tests passed!`, pgTAP 22 + 13 `PASS` against DEV.

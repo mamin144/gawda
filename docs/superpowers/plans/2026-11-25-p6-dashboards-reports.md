@@ -110,12 +110,12 @@ wins**. The original text is kept for history.
   }
   ```
 
-- [ ] **Step 1: Write the failing pgTAP test** `22_p6_period_lateness` asserting: `period_due_date(2026, 11, 1) = '2026-11-18'`, `(2026, 11, 2) = '2026-12-03'`, `(2026, 12, 2) = '2027-01-03'`, `(2026, 2, 2) = '2026-03-03'`; for a period long past, a site with no certificate is `not_submitted`, a draft-only site is `not_submitted` with `has_draft`, a site submitted the day after the due day is `submitted_late`, a site submitted on the due day is absent; a period whose due day is in the future returns no row for a site with nothing; an archived site never appears; a site user sees only their own site's row; `certificate_period_sums` returns sites in name order; anon cannot execute either new function.
-- [ ] **Step 2: Run it to see it fail** — `bash supabase/tests/run_remote.sh supabase/tests/database/22_p6_period_lateness.test.sql`. Expected: FAIL, the functions do not exist.
-- [ ] **Step 3: Write the migration, push it** (`supabase db push --remote --include-all --yes`) **and run the test to see it pass.**
-- [ ] **Step 4: Write the failing Dart tests** — the original Task 2 Steps 1 and 3, with `PeriodLateness.fromJson` mapping both `lateness` strings, throwing on an unknown one, reading `due_on` as a date and `submitted_at` as nullable; the repository passes the period's three fields to `period_lateness`.
-- [ ] **Step 5: Implement the data layer; run the tests, then format, analyze and the suite.**
-- [ ] **Step 6: Commit** `feat(dashboard): lateness by due day and the period data layer`.
+- [x] **Step 1: Write the failing pgTAP test** `22_p6_period_lateness` asserting: `period_due_date(2026, 11, 1) = '2026-11-18'`, `(2026, 11, 2) = '2026-12-03'`, `(2026, 12, 2) = '2027-01-03'`, `(2026, 2, 2) = '2026-03-03'`; for a period long past, a site with no certificate is `not_submitted`, a draft-only site is `not_submitted` with `has_draft`, a site submitted the day after the due day is `submitted_late`, a site submitted on the due day is absent; a period whose due day is in the future returns no row for a site with nothing; an archived site never appears; a site user sees only their own site's row; `certificate_period_sums` returns sites in name order; anon cannot execute either new function.
+- [x] **Step 2: Run it to see it fail** — `bash supabase/tests/run_remote.sh supabase/tests/database/22_p6_period_lateness.test.sql`. Expected: FAIL, the functions do not exist.
+- [x] **Step 3: Write the migration, push it** (`supabase db push --remote --include-all --yes`) **and run the test to see it pass.**
+- [x] **Step 4: Write the failing Dart tests** — the original Task 2 Steps 1 and 3, with `PeriodLateness.fromJson` mapping both `lateness` strings, throwing on an unknown one, reading `due_on` as a date and `submitted_at` as nullable; the repository passes the period's three fields to `period_lateness`.
+- [x] **Step 5: Implement the data layer; run the tests, then format, analyze and the suite.**
+- [x] **Step 6: Commit** `feat(dashboard): lateness by due day and the period data layer`.
 
 ### Task 3: unchanged.
 
