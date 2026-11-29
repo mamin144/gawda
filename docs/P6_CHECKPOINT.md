@@ -350,6 +350,14 @@ save.**
   apostrophe-free English body.
 - A benign `flutter gen-l10n` notice appears on every build; ignore it.
 
+## Resume point (29 November 2026): Task 11, with one database step open
+
+Tasks 7–10 are committed: `3c3d030` (variance), `db3fe57` (period picker), `ae0b275` (two
+forms), `6b3ebbb` (admin variance row); 55 of 59 plan boxes ticked; `flutter test` `+546`.
+Task 11 (verification) remains: the pgTAP suite and both builds. **The pgTAP suite cannot
+pass until the `record_site_collection` migration below is created and applied** — test 21
+calls it.
+
 ## Task 9 left one database step open (29 November 2026)
 
 Tasks 7, 8 and 9 are committed (`3c3d030`, `db3fe57`, `ae0b275`). Task 9's app side is

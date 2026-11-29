@@ -488,24 +488,24 @@ Body: `feat(site): one entry page with a tests form and a collections form`.
 - Consumes: Tasks 1, 5, 7.
 - Produces: `AdminCertificateCubit(CertificatesRepository certs, SitesRepository sites, CumulativeRepository cumulative)`; `AdminCertificateLoaded.siteTotals` → `SiteCumulativeTotal?` (null when RLS hides it or the read fails); arb keys `declaredVarianceTitle`, `declaredVarianceMatches`, `declaredVarianceDiffers`, `declaredVarianceMissing`, `declaredVarianceUnreadable`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 With a certificate carrying `declaredTestsTotal` `'1025.00'` and site totals whose `testsTotalInclusive` is `'1000.00'`, the page shows the declared figure, the computed figure and the signed difference, above the approve action; with equal figures it shows the match line; with `null` it shows the missing line; with site totals `null` it renders without the row and without throwing; the approve and return actions still work unchanged.
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/certificates/presentation/admin_certificate_page_test.dart`
 Expected: FAIL — the cubit takes two arguments.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Add the third constructor argument and read `cumulative.siteTotals(siteId: record.siteId)` inside `open`, tolerating a failure as `null`. Add the field to `AdminCertificateLoaded` and to its hand-written `==`, `hashCode` and `copyWith`. Add the row to `_LoadedView` using `declaredVariance`, and pass `context.read<CumulativeRepository>()` in the page's `BlocProvider`.
 
-- [ ] **Step 4: Run it to see it pass, then the suite**
+- [x] **Step 4: Run it to see it pass, then the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test

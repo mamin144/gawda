@@ -502,3 +502,19 @@ Rulings made in Task 9 (owner said "do the best"):
 - A duplicate from either form reads `attachmentDuplicate` through `entryFailureMessage`, since a file hash is the only unique value a site can collide with there.
 - `SiteCollectionCubit.refreshTotals()` rereads the figures quietly when a certificate changes status, so the inclusive total does not go stale after a submit.
 - Q33 raised, not guessed: a draft is not in the inclusive total, so its own amount shows as a gap until it is submitted.
+
+### Two-forms plan, Task 10: the variance on the admin review page (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `test-driven-development` — cubit and page tests RED first, failing exactly as the plan expected ("Too many positional arguments: 2 allowed, but 3 found"), then `+32` GREEN. Two refactors went first and stayed green before any new behaviour: the Task 9 key rename and `minorUnitsToAmount` moved into `money_minor_units.dart`, the latter with its own tests including a round trip through `amountToSignedMinorUnits`.
+- `dart-use-pattern-matching` — the row's verdict is one exhaustive switch over the sealed `DeclaredVariance` returning a `(text, attention)` record; the loaded totals are bound with `if (state.siteTotals case final totals?)`.
+- `flutter-add-widget-test` — the row is asserted to sit above the approve action by layout position, and the RLS-hidden case asserts `takeException()` is null with both actions still offered.
+- `ui-ux-pro-max` — the gap is never carried by colour alone: the verdict is text with a sign (`+25.00` / `-25.00`) and an icon; grouped digits forced LTR through `MoneyText`.
+- AGENTS.md "no money in a `double`" — the signed gap is rebuilt from integer piastres.
+- `verification-before-completion` — `dart format lib test` 198 files / 0 changed, `flutter analyze` `No issues found!`, `flutter test` `00:13 +546: All tests passed!`.
+
+Rulings made in Task 10:
+- `declaredVarianceUnreadable` is the plan's admin key, so my Task 9 site-side hint was renamed `declaredFigureUnreadableHint`. Cost if wrong: none; both strings are still there.
+- The totals are kept through approve/return/reopen rather than re-read. Approval does not move the inclusive total; a return does, but the page is about that certificate and the admin reopens it fresh. Cost if wrong: a stale figure on a page the admin has just acted on.
