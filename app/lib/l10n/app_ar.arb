@@ -293,6 +293,23 @@
   "collectionsEmpty": "لا توجد تحصيلات مسجلة",
   "collectionDeleteReason": "سبب الحذف",
   "collectionAmountInvalid": "أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا",
+  "entryTabTests": "الاختبارات",
+  "entryTabCollections": "التحصيلات",
+  "declaredTestsTotalLabel": "إجمالي الاختبارات حتى تاريخه",
+  "declaredCollectedTotalLabel": "إجمالي ما تم تحصيله",
+  "computedBySystemLabel": "حسب النظام",
+  "declaredVarianceHint": "الرقم المكتوب يختلف عن حسب النظام بمقدار {difference}",
+  "@declaredVarianceHint": {
+    "placeholders": {
+      "difference": {"type": "String"}
+    }
+  },
+  "declaredVarianceUnreadable": "تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط",
+  "letterDateLabel": "تاريخ آخر جواب",
+  "letterAmountLabel": "المبلغ المدفوع في الجواب",
+  "letterAttachmentLabel": "مرفق الجواب",
+  "attachmentRequired": "المرفق مطلوب",
+  "collectionRecorded": "تم تسجيل التحصيل",
   "errorAmountZero": "المبلغ لا يمكن أن يكون صفرًا",
   "errorSettledExceedsWorks": "مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل",
   "collectionRate": "نسبة التحصيل",

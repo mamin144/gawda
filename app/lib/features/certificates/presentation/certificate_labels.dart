@@ -82,7 +82,8 @@ String _monthName(int month, AppLocalizations l10n) => switch (month) {
   _ => throw ArgumentError.value(month, 'month', 'must be 1 to 12'),
 };
 
-/// Site users may edit, delete and remove files only while the certificate
-/// is a draft or was returned (mirrors the database guards).
+/// Site users may edit a certificate and add files only while it is a draft
+/// or was returned (mirrors the database guards). They never delete a
+/// certificate or remove a file: that needs the owner's permission (Q21).
 bool isEditableStatus(CertificateStatus status) =>
     status == CertificateStatus.draft || status == CertificateStatus.returned;

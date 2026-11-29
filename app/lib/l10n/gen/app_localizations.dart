@@ -1550,6 +1550,78 @@ abstract class AppLocalizations {
   /// **'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا'**
   String get collectionAmountInvalid;
 
+  /// No description provided for @entryTabTests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختبارات'**
+  String get entryTabTests;
+
+  /// No description provided for @entryTabCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيلات'**
+  String get entryTabCollections;
+
+  /// No description provided for @declaredTestsTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الاختبارات حتى تاريخه'**
+  String get declaredTestsTotalLabel;
+
+  /// No description provided for @declaredCollectedTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي ما تم تحصيله'**
+  String get declaredCollectedTotalLabel;
+
+  /// No description provided for @computedBySystemLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النظام'**
+  String get computedBySystemLabel;
+
+  /// No description provided for @declaredVarianceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المكتوب يختلف عن حسب النظام بمقدار {difference}'**
+  String declaredVarianceHint(String difference);
+
+  /// No description provided for @declaredVarianceUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط'**
+  String get declaredVarianceUnreadable;
+
+  /// No description provided for @letterDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ آخر جواب'**
+  String get letterDateLabel;
+
+  /// No description provided for @letterAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع في الجواب'**
+  String get letterAmountLabel;
+
+  /// No description provided for @letterAttachmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفق الجواب'**
+  String get letterAttachmentLabel;
+
+  /// No description provided for @attachmentRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفق مطلوب'**
+  String get attachmentRequired;
+
+  /// No description provided for @collectionRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل التحصيل'**
+  String get collectionRecorded;
+
   /// No description provided for @errorAmountZero.
   ///
   /// In ar, this message translates to:

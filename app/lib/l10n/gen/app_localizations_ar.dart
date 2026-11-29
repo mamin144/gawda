@@ -766,6 +766,44 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا';
 
   @override
+  String get entryTabTests => 'الاختبارات';
+
+  @override
+  String get entryTabCollections => 'التحصيلات';
+
+  @override
+  String get declaredTestsTotalLabel => 'إجمالي الاختبارات حتى تاريخه';
+
+  @override
+  String get declaredCollectedTotalLabel => 'إجمالي ما تم تحصيله';
+
+  @override
+  String get computedBySystemLabel => 'حسب النظام';
+
+  @override
+  String declaredVarianceHint(String difference) {
+    return 'الرقم المكتوب يختلف عن حسب النظام بمقدار $difference';
+  }
+
+  @override
+  String get declaredVarianceUnreadable => 'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط';
+
+  @override
+  String get letterDateLabel => 'تاريخ آخر جواب';
+
+  @override
+  String get letterAmountLabel => 'المبلغ المدفوع في الجواب';
+
+  @override
+  String get letterAttachmentLabel => 'مرفق الجواب';
+
+  @override
+  String get attachmentRequired => 'المرفق مطلوب';
+
+  @override
+  String get collectionRecorded => 'تم تسجيل التحصيل';
+
+  @override
   String get errorAmountZero => 'المبلغ لا يمكن أن يكون صفرًا';
 
   @override

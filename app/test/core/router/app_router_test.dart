@@ -56,6 +56,9 @@ void main() {
     when(() => usersRepo.list()).thenAnswer((_) async => const Right(<ManagedUser>[]));
     cumulativeRepo = MockCumulativeRepository();
     when(() => cumulativeRepo.siteTotals()).thenAnswer((_) async => const Right([]));
+    // The site shell's entry tab loads the collections form, which reads the
+    // bucket reference data.
+    when(() => cumulativeRepo.buckets()).thenAnswer((_) async => const Right([]));
     when(() => cumulativeRepo.grandTotal()).thenAnswer(
       (_) async => const Right(
         QualityGrandTotal(

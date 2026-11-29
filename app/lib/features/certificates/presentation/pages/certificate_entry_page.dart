@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/error/entry_failure_message.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -13,7 +14,9 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/presentation/bloc/session_cubit.dart';
 import '../../../sites/domain/entities/site.dart';
 import '../../../sites/domain/repositories/sites_repository.dart';
+import '../../../cumulative/presentation/widgets/declared_figure_field.dart';
 import '../../domain/certificate_files.dart';
+import '../../domain/certificate_periods.dart';
 import '../../domain/entities/attachment.dart';
 import '../../domain/entities/attachment_kind.dart';
 import '../../domain/entities/certificate.dart';
@@ -21,14 +24,21 @@ import '../../domain/entities/certificate_status.dart';
 import '../../domain/repositories/certificates_repository.dart';
 import '../bloc/certificate_cubit.dart';
 import '../certificate_labels.dart';
+import '../widgets/period_picker.dart';
 
 /// Site-user certificate entry form. It has no Scaffold of its own: the host
 /// (the site shell tab or [CertificateEntryPage]) provides it.
+///
+/// [computedTestsTotals] maps a site id to that site's inclusive cumulative
+/// tests total (approved plus under review), the figure the declared total is
+/// compared against. A site missing from it shows the declared field alone.
 class CertificateEntryBody extends StatelessWidget {
-  const CertificateEntryBody({super.key});
+  const CertificateEntryBody({super.key, this.computedTestsTotals = const {}});
+
+  final Map<String, String> computedTestsTotals;
 
   @override
-  Widget build(BuildContext context) => const _EntryBody();
+  Widget build(BuildContext context) => _EntryBody(computedTestsTotals: computedTestsTotals);
 }
 
 /// Standalone entry page with its own cubit and a single Scaffold.
@@ -61,7 +71,9 @@ class CertificateEntryPage extends StatelessWidget {
 }
 
 class _EntryBody extends StatefulWidget {
-  const _EntryBody();
+  const _EntryBody({required this.computedTestsTotals});
+
+  final Map<String, String> computedTestsTotals;
 
   @override
   State<_EntryBody> createState() => _EntryBodyState();
@@ -74,20 +86,22 @@ class _EntryBodyState extends State<_EntryBody> {
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _notes = TextEditingController();
+  final _declared = TextEditingController();
   final _picker = ImagePicker();
   Site? _site;
-  DateTime _date = _today();
+  PeriodRef _period = _currentPeriod();
   bool _uploading = false;
 
-  static DateTime _today() {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day);
-  }
+  static PeriodRef _currentPeriod() => recentPeriods(DateTime.now(), count: 1).first;
+
+  /// The date every write path stores: the canonical day of the picked period.
+  DateTime get _date => canonicalPeriodDate(_period);
 
   @override
   void dispose() {
     _amount.dispose();
     _notes.dispose();
+    _declared.dispose();
     super.dispose();
   }
 
@@ -107,6 +121,8 @@ class _EntryBodyState extends State<_EntryBody> {
 
   String? get _notesValue => _notes.text.trim().isEmpty ? null : _notes.text.trim();
 
+  String? get _declaredValue => declaredFigureToSave(_declared.text);
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -121,14 +137,16 @@ class _EntryBodyState extends State<_EntryBody> {
       setState(() {
         _amount.clear();
         _notes.clear();
-        _date = _today();
+        _declared.clear();
+        _period = _currentPeriod();
       });
       return;
     }
     setState(() {
       _amount.text = cert.amount;
       _notes.text = cert.notes ?? '';
-      _date = cert.certificateDate;
+      _declared.text = cert.declaredTestsTotal ?? '';
+      _period = PeriodRef(year: cert.periodYear, month: cert.periodMonth, half: cert.periodHalf);
       _site = loaded.sites.where((s) => s.id == cert.siteId).firstOrNull ?? _site;
     });
   }
@@ -143,6 +161,7 @@ class _EntryBodyState extends State<_EntryBody> {
       date: _date,
       amount: normalizeAmount(_amount.text) ?? '',
       notes: _notesValue,
+      declaredTestsTotal: _declaredValue,
     );
   }
 
@@ -158,6 +177,7 @@ class _EntryBodyState extends State<_EntryBody> {
       date: _date,
       amount: amount,
       notes: _notesValue,
+      declaredTestsTotal: _declaredValue,
     );
     if (ok && announce && mounted) _showMessage(l10n.certificateDraftSaved);
     return ok;
@@ -168,52 +188,6 @@ class _EntryBodyState extends State<_EntryBody> {
     final cert = _openCert;
     if (cert == null) return;
     await _cubit.submit(cert.id);
-  }
-
-  Future<bool> _confirm(String title, String body) async {
-    final l10n = AppLocalizations.of(context);
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.deleteButton),
-          ),
-        ],
-      ),
-    );
-    return result ?? false;
-  }
-
-  Future<void> _deleteCertificate(Certificate cert) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await _confirm(
-      l10n.certificateDeleteConfirmTitle,
-      l10n.certificateDeleteConfirmBody,
-    );
-    if (!confirmed) return;
-    if (await _cubit.deleteCertificate(cert.id) && mounted) {
-      setState(() {
-        _amount.clear();
-        _notes.clear();
-        _date = _today();
-      });
-    }
-  }
-
-  Future<void> _removeAttachment(String id, String name) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await _confirm(
-      l10n.attachmentRemoveConfirmTitle,
-      l10n.attachmentRemoveConfirmBody(name),
-    );
-    if (!confirmed) return;
-    await _cubit.removeAttachment(id);
   }
 
   Future<_PickedFile?> _pickImage(ImageSource source) async {
@@ -304,18 +278,6 @@ class _EntryBodyState extends State<_EntryBody> {
     await _cubit.finalize(certificateId: cert.id, actorId: actorId);
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _date = picked);
-    _scheduleAutoSave();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -369,13 +331,19 @@ class _EntryBodyState extends State<_EntryBody> {
               decoration: InputDecoration(labelText: l10n.siteNameLabel),
             ),
           SizedBox(height: spacing.md),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.certificateDate),
-            subtitle: Text(formatDbDate(_date)),
-            trailing: const Icon(Icons.calendar_today),
-            enabled: editable,
-            onTap: _pickDate,
+          IgnorePointer(
+            ignoring: !editable,
+            child: PeriodPicker(
+              // A new key per period: the field reads its value once, so an
+              // opened or cleared certificate must rebuild it.
+              key: ValueKey(_period),
+              value: _period,
+              now: DateTime.now(),
+              onChanged: (period) {
+                setState(() => _period = period);
+                _scheduleAutoSave();
+              },
+            ),
           ),
           SizedBox(height: spacing.md),
           TextFormField(
@@ -394,6 +362,15 @@ class _EntryBodyState extends State<_EntryBody> {
             readOnly: !editable,
             maxLines: 3,
             decoration: InputDecoration(labelText: l10n.certificateNotes),
+            onChanged: (_) => _scheduleAutoSave(),
+          ),
+          SizedBox(height: spacing.md),
+          DeclaredFigureField(
+            fieldKey: const Key('declared-tests-total'),
+            controller: _declared,
+            label: l10n.declaredTestsTotalLabel,
+            computed: site == null ? null : widget.computedTestsTotals[site.id],
+            readOnly: !editable,
             onChanged: (_) => _scheduleAutoSave(),
           ),
           if (cert != null) ...[
@@ -419,14 +396,7 @@ class _EntryBodyState extends State<_EntryBody> {
                 ),
                 title: Text(a.fileName),
                 subtitle: Text(attachmentKindLabel(a.kind, l10n)),
-                // Signed copies are never removable (PROJECT_PLAN 5).
-                trailing: editable && a.kind == AttachmentKind.initial
-                    ? IconButton(
-                        tooltip: l10n.attachmentRemove,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _removeAttachment(a.id, a.fileName),
-                      )
-                    : null,
+                // No remove action: deleting anything needs the owner (Q21).
               ),
             if (_uploading) ...[
               const LinearProgressIndicator(),
@@ -483,15 +453,6 @@ class _EntryBodyState extends State<_EntryBody> {
                 ),
               ],
             ),
-          if (cert != null && editable) ...[
-            SizedBox(height: spacing.sm),
-            TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-              onPressed: () => _deleteCertificate(cert),
-              icon: const Icon(Icons.delete_forever_outlined),
-              label: Text(l10n.certificateDelete),
-            ),
-          ],
           if (cert != null && cert.status == CertificateStatus.awaitingSignature) ...[
             SizedBox(height: spacing.lg),
             FilledButton.icon(
@@ -503,7 +464,7 @@ class _EntryBodyState extends State<_EntryBody> {
           if (loaded.actionError case final error?) ...[
             SizedBox(height: spacing.sm),
             Text(
-              failureMessage(error, l10n),
+              entryFailureMessage(error, l10n),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
             ),
           ],

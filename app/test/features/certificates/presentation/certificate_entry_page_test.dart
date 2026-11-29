@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/features/auth/domain/entities/app_user.dart';
 import 'package:gawda_app/features/auth/presentation/bloc/session_cubit.dart';
+import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
 import 'package:gawda_app/features/certificates/domain/entities/attachment.dart';
 import 'package:gawda_app/features/certificates/domain/entities/attachment_kind.dart';
 import 'package:gawda_app/features/certificates/domain/entities/certificate.dart';
 import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/bloc/certificate_cubit.dart';
+import 'package:gawda_app/features/certificates/presentation/certificate_labels.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/certificate_entry_page.dart';
+import 'package:gawda_app/features/certificates/presentation/widgets/period_picker.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -119,7 +123,10 @@ void main() {
     ).thenAnswer((_) async => Right(_cert()));
   });
 
-  Future<CertificateCubit> pump(WidgetTester tester) async {
+  Future<CertificateCubit> pump(
+    WidgetTester tester, {
+    Map<String, String> computedTestsTotals = const {'s1': '1000.00'},
+  }) async {
     final cubit = CertificateCubit(certs, sites, autoSaveDelay: const Duration(milliseconds: 10));
     addTearDown(cubit.close);
     await cubit.loadSites();
@@ -130,7 +137,7 @@ void main() {
             BlocProvider<SessionCubit>.value(value: session),
             BlocProvider.value(value: cubit),
           ],
-          child: const Scaffold(body: CertificateEntryBody()),
+          child: Scaffold(body: CertificateEntryBody(computedTestsTotals: computedTestsTotals)),
         ),
       ),
     );
@@ -221,37 +228,14 @@ void main() {
     expect(find.text(l10n.attachmentKindInitial), findsOneWidget);
   });
 
-  testWidgets('delete asks for confirmation, then deletes the draft', (tester) async {
+  testWidgets('a draft offers no delete and no attachment removal (Q21)', (tester) async {
     final cubit = await pump(tester);
     await openExisting(tester, cubit, _cert());
-    when(() => certs.delete(any())).thenAnswer((_) async => const Right(unit));
 
-    await tester.ensureVisible(find.text(l10n.certificateDelete));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.certificateDelete));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.certificateDeleteConfirmTitle), findsOneWidget);
-    await tester.tap(find.text(l10n.deleteButton));
-    await tester.pumpAndSettle();
-
-    verify(() => certs.delete('c1')).called(1);
     expect(find.text(l10n.certificateDelete), findsNothing);
-  });
-
-  testWidgets('removing an attachment asks first, then removes it', (tester) async {
-    final cubit = await pump(tester);
-    await openExisting(tester, cubit, _cert());
-    when(() => certs.removeAttachment(any())).thenAnswer((_) async => const Right(unit));
-
-    await tester.ensureVisible(find.byTooltip(l10n.attachmentRemove));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(l10n.attachmentRemove));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.attachmentRemoveConfirmTitle), findsOneWidget);
-    await tester.tap(find.text(l10n.deleteButton));
-    await tester.pumpAndSettle();
-
-    verify(() => certs.removeAttachment('a1')).called(1);
+    expect(find.byTooltip(l10n.attachmentRemove), findsNothing);
+    verifyNever(() => certs.delete(any()));
+    verifyNever(() => certs.removeAttachment(any()));
   });
 
   testWidgets('a certificate under review is read-only', (tester) async {
@@ -267,12 +251,15 @@ void main() {
     expect(find.text('1500'), findsOneWidget);
   });
 
-  testWidgets('a signed copy has no remove action, an initial file does', (tester) async {
+  testWidgets('no status offers a delete or a remove action (Q21)', (tester) async {
     final cubit = await pump(tester);
-    await openExisting(tester, cubit, _cert(status: CertificateStatus.returned), [_att, _signed]);
+    for (final status in CertificateStatus.values) {
+      await openExisting(tester, cubit, _cert(status: status), [_att, _signed]);
 
-    expect(find.text('signed.pdf'), findsOneWidget);
-    expect(find.byTooltip(l10n.attachmentRemove), findsOneWidget);
+      expect(find.text('signed.pdf'), findsOneWidget, reason: '$status');
+      expect(find.byTooltip(l10n.attachmentRemove), findsNothing, reason: '$status');
+      expect(find.text(l10n.certificateDelete), findsNothing, reason: '$status');
+    }
   });
 
   testWidgets('retrying the signed copy finalizes without a second upload', (tester) async {
@@ -290,7 +277,11 @@ void main() {
       ),
     ).thenAnswer((_) async => Right(_cert(status: CertificateStatus.approved)));
 
-    await tester.ensureVisible(find.text(l10n.certificateSignedCopy));
+    await tester.scrollUntilVisible(
+      find.text(l10n.certificateSignedCopy),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.certificateSignedCopy));
     await tester.pumpAndSettle();
@@ -316,7 +307,11 @@ void main() {
       ),
     ).thenAnswer((_) async => Right(_cert(status: CertificateStatus.approved)));
 
-    await tester.ensureVisible(find.text(l10n.certificateSignedCopy));
+    await tester.scrollUntilVisible(
+      find.text(l10n.certificateSignedCopy),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.certificateSignedCopy));
     await tester.pumpAndSettle();
@@ -340,5 +335,143 @@ void main() {
 
     expect(find.text('1500'), findsNothing);
     expect(find.text(l10n.certificateDelete), findsNothing);
+  });
+
+  group('period and declared total', () {
+    void stubCreate() => when(
+      () => certs.createDraft(
+        siteId: any(named: 'siteId'),
+        certificateDate: any(named: 'certificateDate'),
+        amount: any(named: 'amount'),
+        notes: any(named: 'notes'),
+        declaredTestsTotal: any(named: 'declaredTestsTotal'),
+      ),
+    ).thenAnswer((_) async => Right(_cert()));
+
+    void stubUpdate() => when(
+      () => certs.updateDraft(
+        any(),
+        certificateDate: any(named: 'certificateDate'),
+        amount: any(named: 'amount'),
+        notes: any(named: 'notes'),
+        declaredTestsTotal: any(named: 'declaredTestsTotal'),
+      ),
+    ).thenAnswer((_) async => Right(_cert()));
+
+    Finder declaredField() => find.widgetWithText(TextFormField, l10n.declaredTestsTotalLabel);
+
+    Future<void> saveDraft(WidgetTester tester) async {
+      stubUpdate();
+      await tester.ensureVisible(find.text(l10n.certificateSaveDraft));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.certificateSaveDraft));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the period is picked, not a date', (tester) async {
+      await pump(tester);
+
+      expect(find.byType(PeriodPicker), findsOneWidget);
+      expect(find.text(l10n.certificateDate), findsNothing);
+      expect(find.byIcon(Icons.calendar_today), findsNothing);
+    });
+
+    testWidgets('a save stores the canonical day of the picked period', (tester) async {
+      stubCreate();
+      await pump(tester);
+      await tester.enterText(amountField(), '1500');
+
+      await saveDraft(tester);
+
+      verify(
+        () => certs.createDraft(
+          siteId: 's1',
+          certificateDate: canonicalPeriodDate(recentPeriods(DateTime.now()).first),
+          amount: '1500',
+          notes: null,
+          declaredTestsTotal: null,
+        ),
+      ).called(1);
+    });
+
+    testWidgets('an opened certificate selects its own period', (tester) async {
+      final cubit = await pump(tester);
+      await openExisting(tester, cubit, _cert());
+
+      expect(find.text('١ : ١٥ مارس 2026'), findsOneWidget);
+    });
+
+    testWidgets('the declared total sits beside the system figure', (tester) async {
+      await pump(tester);
+
+      expect(declaredField(), findsOneWidget);
+      expect(find.textContaining(l10n.computedBySystemLabel), findsOneWidget);
+      expect(find.text('1,000.00'), findsOneWidget);
+    });
+
+    testWidgets('a declared total that differs warns and the draft still saves', (tester) async {
+      stubCreate();
+      await pump(tester);
+      await tester.enterText(amountField(), '1500');
+      await tester.enterText(declaredField(), '1025');
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.declaredVarianceHint('25.00')), findsOneWidget);
+      await saveDraft(tester);
+
+      verify(
+        () => certs.createDraft(
+          siteId: 's1',
+          certificateDate: any(named: 'certificateDate'),
+          amount: '1500',
+          notes: null,
+          declaredTestsTotal: '1025',
+        ),
+      ).called(1);
+    });
+
+    testWidgets('an unreadable declared total warns and the draft saves without it', (
+      tester,
+    ) async {
+      stubCreate();
+      await pump(tester);
+      await tester.enterText(amountField(), '1500');
+      await tester.enterText(declaredField(), '1,025');
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.declaredVarianceUnreadable), findsOneWidget);
+      await saveDraft(tester);
+
+      verify(
+        () => certs.createDraft(
+          siteId: 's1',
+          certificateDate: any(named: 'certificateDate'),
+          amount: '1500',
+          notes: null,
+          declaredTestsTotal: null,
+        ),
+      ).called(1);
+    });
+
+    testWidgets('a duplicate is reported as a file already on record (Review Focus 4)', (
+      tester,
+    ) async {
+      when(
+        () => certs.createDraft(
+          siteId: any(named: 'siteId'),
+          certificateDate: any(named: 'certificateDate'),
+          amount: any(named: 'amount'),
+          notes: any(named: 'notes'),
+          declaredTestsTotal: any(named: 'declaredTestsTotal'),
+        ),
+      ).thenAnswer((_) async => const Left(DuplicateFailure()));
+      await pump(tester);
+      await tester.enterText(amountField(), '1500');
+
+      await saveDraft(tester);
+
+      expect(find.text(l10n.attachmentDuplicate), findsOneWidget);
+      expect(find.text(l10n.errorDuplicate), findsNothing);
+    });
   });
 }
