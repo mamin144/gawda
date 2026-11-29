@@ -1699,6 +1699,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لوحة الجودة المالية'**
   String get dashboardTitle;
+
+  /// No description provided for @dashboardPeriodSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الفترة'**
+  String get dashboardPeriodSectionTitle;
+
+  /// No description provided for @dashboardStatusPanelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهادات حسب الحالة'**
+  String get dashboardStatusPanelTitle;
+
+  /// No description provided for @dashboardPeriodTotalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ شهادات الفترة لكل موقع'**
+  String get dashboardPeriodTotalsTitle;
+
+  /// No description provided for @dashboardCertificateCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الشهادات'**
+  String get dashboardCertificateCount;
+
+  /// No description provided for @dashboardTotalAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع المبالغ'**
+  String get dashboardTotalAmount;
+
+  /// No description provided for @dashboardNeedsAttentionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج انتباه'**
+  String get dashboardNeedsAttentionTitle;
+
+  /// No description provided for @dashboardNeedsAttentionEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء يحتاج انتباهًا في هذه الفترة'**
+  String get dashboardNeedsAttentionEmpty;
+
+  /// No description provided for @dashboardLateNotSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرفع حتى موعد {date}'**
+  String dashboardLateNotSubmitted(String date);
+
+  /// No description provided for @dashboardLateSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفعت متأخرة في {date}'**
+  String dashboardLateSubmitted(String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

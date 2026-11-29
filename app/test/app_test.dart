@@ -12,6 +12,7 @@ import 'package:gawda_app/features/certificates/domain/repositories/certificates
 import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
+import 'package:gawda_app/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/features/users/domain/repositories/users_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,6 +30,8 @@ class MockAuditRepository extends Mock implements AuditRepository {}
 
 class MockCumulativeRepository extends Mock implements CumulativeRepository {}
 
+class MockDashboardRepository extends Mock implements DashboardRepository {}
+
 void main() {
   late MockAuthRepository repo;
   final sitesRepo = MockSitesRepository();
@@ -36,6 +39,7 @@ void main() {
   final certsRepo = MockCertificatesRepository();
   final auditRepo = MockAuditRepository();
   final cumulativeRepo = MockCumulativeRepository();
+  final dashboardRepo = MockDashboardRepository();
 
   App buildApp() => App(
     repo: repo,
@@ -44,6 +48,7 @@ void main() {
     certsRepo: certsRepo,
     auditRepo: auditRepo,
     cumulativeRepo: cumulativeRepo,
+    dashboardRepo: dashboardRepo,
   );
 
   const admin = AppUser(id: 'a', fullName: 'مدير (seed)', role: UserRole.admin, isActive: true);

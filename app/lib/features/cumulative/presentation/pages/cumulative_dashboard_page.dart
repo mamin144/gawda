@@ -21,17 +21,23 @@ import '../widgets/site_totals_table.dart';
 /// everything collected, what is still owed — across every site the caller may
 /// see, then the same three per site, drawn and listed.
 class CumulativeDashboardPage extends StatelessWidget {
-  const CumulativeDashboardPage({super.key});
+  const CumulativeDashboardPage({super.key, this.footer});
+
+  /// Shown under the per-site table, inside the same scroller. The router
+  /// passes the period section here, so this page stays testable alone.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => CumulativeDashboardCubit(context.read<CumulativeRepository>())..load(),
-    child: const _CumulativeDashboardView(),
+    child: _CumulativeDashboardView(footer: footer),
   );
 }
 
 class _CumulativeDashboardView extends StatelessWidget {
-  const _CumulativeDashboardView();
+  const _CumulativeDashboardView({this.footer});
+
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +94,7 @@ class _CumulativeDashboardView extends StatelessWidget {
                                     rows: rows,
                                     onSiteTap: (row) => context.go('/admin/finance/${row.siteId}'),
                                   ),
+                                  ?footer,
                                 ],
                               ),
                             ),

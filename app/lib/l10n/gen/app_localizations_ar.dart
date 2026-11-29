@@ -849,4 +849,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardTitle => 'لوحة الجودة المالية';
+
+  @override
+  String get dashboardPeriodSectionTitle => 'متابعة الفترة';
+
+  @override
+  String get dashboardStatusPanelTitle => 'الشهادات حسب الحالة';
+
+  @override
+  String get dashboardPeriodTotalsTitle => 'مبالغ شهادات الفترة لكل موقع';
+
+  @override
+  String get dashboardCertificateCount => 'عدد الشهادات';
+
+  @override
+  String get dashboardTotalAmount => 'مجموع المبالغ';
+
+  @override
+  String get dashboardNeedsAttentionTitle => 'تحتاج انتباه';
+
+  @override
+  String get dashboardNeedsAttentionEmpty => 'لا شيء يحتاج انتباهًا في هذه الفترة';
+
+  @override
+  String dashboardLateNotSubmitted(String date) {
+    return 'لم تُرفع حتى موعد $date';
+  }
+
+  @override
+  String dashboardLateSubmitted(String date) {
+    return 'رُفعت متأخرة في $date';
+  }
 }

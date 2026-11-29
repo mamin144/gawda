@@ -350,5 +350,24 @@
       }
     }
   },
-  "dashboardTitle": "لوحة الجودة المالية"
+  "dashboardTitle": "لوحة الجودة المالية",
+  "dashboardPeriodSectionTitle": "متابعة الفترة",
+  "dashboardStatusPanelTitle": "الشهادات حسب الحالة",
+  "dashboardPeriodTotalsTitle": "مبالغ شهادات الفترة لكل موقع",
+  "dashboardCertificateCount": "عدد الشهادات",
+  "dashboardTotalAmount": "مجموع المبالغ",
+  "dashboardNeedsAttentionTitle": "تحتاج انتباه",
+  "dashboardNeedsAttentionEmpty": "لا شيء يحتاج انتباهًا في هذه الفترة",
+  "dashboardLateNotSubmitted": "لم تُرفع حتى موعد {date}",
+  "@dashboardLateNotSubmitted": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dashboardLateSubmitted": "رُفعت متأخرة في {date}",
+  "@dashboardLateSubmitted": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  }
 }

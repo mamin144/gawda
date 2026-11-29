@@ -130,11 +130,11 @@ wins**. The original text is kept for history.
 
 **Interfaces:** the original Task 4 `DashboardCubit` and `DashboardLoaded`, with `missing` replaced by `List<PeriodLateness> late`, and its default period = the most recent period whose due day has passed (C4), computed in Dart from `recentPeriods(now)` by the same two due-day rules.
 
-- [ ] **Step 1: Write the failing cubit test** — the original Task 4 Step 1 cases, plus: with `now = DateTime(2026, 11, 20)` the default period is `PeriodRef(2026, 11, 1)` (due 18 November, passed); with `now = DateTime(2026, 11, 10)` it is `PeriodRef(2026, 10, 2)` (due 3 November).
-- [ ] **Step 2: Run it to see it fail; implement the cubit; run it to see it pass.**
-- [ ] **Step 3: Write the failing section test** — five status tiles with Arabic labels and explicit zeros; the period table in name order with each `totalAmount` through `MoneyText`; "تحتاج انتباه" lists late sites (`not_submitted` → "لم تُرفع حتى موعد {date}", `submitted_late` → "رُفعت متأخرة في {date}"), then in-review and returned certificates, each tappable to `/admin/review/<id>`; an empty list shows its own message; at 360 px nothing overflows; the cumulative figures above are unchanged.
-- [ ] **Step 4: Add the arb keys, implement the widgets, wire `DashboardRepository` into `app.dart`/`main.dart`; run the tests, then format, analyze and the suite.**
-- [ ] **Step 5: Commit** `feat(admin): period section with status counts, period sums and lateness`.
+- [x] **Step 1: Write the failing cubit test** — the original Task 4 Step 1 cases, plus: with `now = DateTime(2026, 11, 20)` the default period is `PeriodRef(2026, 11, 1)` (due 18 November, passed); with `now = DateTime(2026, 11, 10)` it is `PeriodRef(2026, 10, 2)` (due 3 November).
+- [x] **Step 2: Run it to see it fail; implement the cubit; run it to see it pass.**
+- [x] **Step 3: Write the failing section test** — five status tiles with Arabic labels and explicit zeros; the period table in name order with each `totalAmount` through `MoneyText`; "تحتاج انتباه" lists late sites (`not_submitted` → "لم تُرفع حتى موعد {date}", `submitted_late` → "رُفعت متأخرة في {date}"), then in-review and returned certificates, each tappable to `/admin/review/<id>`; an empty list shows its own message; at 360 px nothing overflows; the cumulative figures above are unchanged.
+- [x] **Step 4: Add the arb keys, implement the widgets, wire `DashboardRepository` into `app.dart`/`main.dart`; run the tests, then format, analyze and the suite.**
+- [x] **Step 5: Commit** `feat(admin): period section with status counts, period sums and lateness`.
 
 ### Task 5 (amended): CSV exports
 

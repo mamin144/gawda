@@ -570,3 +570,14 @@ SKILLS APPLIED:
 - `insecure-defaults` / `sharp-edges` thinking carried in from R7, re-ruled: G1's override puts the signed remaining figure into exports, so `-` is now escaped **unless the whole field is a plain number** — `-120.00` stays a number, `-2+3+cmd|x` becomes text. Ruling: R7 amended. Cost if wrong: a site name that is literally a negative number would be left unescaped, which is harmless.
 - `flutter-apply-architecture-best-practices` — the platform write sits behind `CsvExporter`, so pages are tested with a fake; the interface and `FilePickerCsvExporter` share one file instead of the plan's two (ruling: ten lines did not earn a file).
 - `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +569: All tests passed!`.
+
+### P6 (amended plan), Task 4B: the period section of the admin dashboard (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — due-day helper (5) and cubit (6) RED on missing files, then GREEN; section widget (5) RED, then GREEN. One analyzer lint (`prefer_initializing_formals`) fixed before the commit.
+- `flutter-apply-architecture-best-practices` — `CumulativeDashboardPage` gained an optional `footer` and only the router passes `PeriodSection()`, so the dashboard's own tests and the app-level tests did not have to learn the period repositories; `PeriodSection` owns its `DashboardCubit`.
+- `dart-use-pattern-matching` — the lateness subtitle and the state are exhaustive switches over sealed types and the `Lateness` enum.
+- `ui-ux-pro-max` — every status tile carries its Arabic label beside its colour and shows an explicit zero; tiles are ≥ 48 dp; a `Wrap` reflows the filters and tiles at 360 px (tested, no overflow); late sites, in-review and returned certificates each say why they need attention, and the empty list says so in words.
+- `flutter-add-widget-test` — navigation to `/admin/review/<id>` tested through a real `GoRouter`, not a callback.
+- AGENTS.md "never guess a business rule" — the due-day rule is mirrored in Dart only to pick the default period; the database still decides lateness. Ruling: two copies of the rule, pinned to the same four cases by pgTAP 22 and `period_due_test`. Cost if wrong: the section could open on a period one step off; lateness itself stays correct.
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +585: All tests passed!`. Not checked in the running app: that needs a real DEV sign-in.

@@ -66,6 +66,11 @@ String periodPickerLabel(PeriodRef period, AppLocalizations l10n) {
       : l10n.periodHalfSecondLabel(month, year);
 }
 
+/// `18 نوفمبر 2026`: a calendar day with the Arabic month name and Western
+/// digits (Q10).
+String arabicDayLabel(DateTime day, AppLocalizations l10n) =>
+    '${day.day} ${_monthName(day.month, l10n)} ${day.year}';
+
 String _monthName(int month, AppLocalizations l10n) => switch (month) {
   1 => l10n.monthName1,
   2 => l10n.monthName2,
