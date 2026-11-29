@@ -53,7 +53,7 @@ Five inputs the spec implies and no task's happy path exercises, each pinned to 
 - Consumes: nothing.
 - Produces: `SiteCumulativeTotal.testsTotalInclusive` and `.remainingInclusive` (both `String`), `QualityGrandTotal.testsTotalInclusive` and `.remainingInclusive` (both `String`). SQL columns `tests_total_inclusive` and `remaining_inclusive` on both functions, both cast `::text`.
 
-- [ ] **Step 1: Write the failing pgTAP test**
+- [x] **Step 1: Write the failing pgTAP test**
 
 `supabase/tests/database/17_cumulative_totals_inclusive.test.sql`, one site with an opening balance, one approved certificate and one certificate `in_review`, asserting:
 - `site_cumulative_totals` returns a `tests_total_inclusive` column equal to `tests_total + tests_pending`;
@@ -62,35 +62,35 @@ Five inputs the spec implies and no task's happy path exercises, each pinned to 
 - `quality_grand_total` returns the same two columns, summed over visible sites;
 - for a site with no pending certificate, `tests_total_inclusive = tests_total`.
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `bash supabase/tests/run_remote.sh supabase/tests/database/17_cumulative_totals_inclusive.test.sql`
 Expected: FAIL — column `tests_total_inclusive` does not exist.
 
-- [ ] **Step 3: Write the migration**
+- [x] **Step 3: Write the migration**
 
 `supabase migration new cumulative_totals_inclusive`. In it: `drop function public.site_cumulative_totals(uuid);` and `drop function public.quality_grand_total();`, then recreate both from `supabase/migrations/20261125193000_cumulative_totals.sql` with the two added columns, keeping every existing column, its order, its `::text` cast and the functions' `security invoker` / `set search_path = ''` settings and grants. The inclusive figures are derived from the columns already computed — no new scan of `certificates`.
 
-- [ ] **Step 4: Apply it and run the test to see it pass**
+- [x] **Step 4: Apply it and run the test to see it pass**
 
 Run: `supabase db push` then `bash supabase/tests/run_remote.sh supabase/tests/database/17_cumulative_totals_inclusive.test.sql`
 Expected: PASS, planned count equals ok count.
 
-- [ ] **Step 5: Write the failing Dart test**
+- [x] **Step 5: Write the failing Dart test**
 
 In `app/test/features/cumulative/data/cumulative_repository_impl_test.dart`, add a row fixture carrying `tests_total_inclusive` and `remaining_inclusive` and assert `siteTotals()` and `grandTotal()` map them onto the new entity fields, and that the empty grand total reports `'0'` for both.
 
-- [ ] **Step 6: Run it to see it fail, then add the fields**
+- [x] **Step 6: Run it to see it fail, then add the fields**
 
 Run: `cd app && flutter test test/features/cumulative/data/cumulative_repository_impl_test.dart`
 Then add `required String testsTotalInclusive` and `required String remainingInclusive` to both `@freezed` entities, read them in `_totalFromRow` / `_grandTotalFromRow` through `cumulativeMoneyFromJson`, extend `_emptyGrandTotal`, and run `dart run build_runner build --delete-conflicting-outputs`.
 
-- [ ] **Step 7: Run the suite**
+- [x] **Step 7: Run the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: analyze clean, all tests pass. Existing construction sites of both entities must be updated.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add supabase/migrations supabase/tests/database/17_cumulative_totals_inclusive.test.sql app/lib app/test
@@ -110,7 +110,7 @@ Body: `feat(cumulative): report tests totals with and without certificates under
 - Consumes: Task 1 (the totals must already be in their final shape before a test asserts they ignore these columns).
 - Produces: `public.certificates.declared_tests_total numeric(18,2) null check (>= 0)` and `public.site_collections.declared_collected_total numeric(18,2) null check (>= 0)`, both insertable and updatable by `authenticated` through the column-scoped grants.
 
-- [ ] **Step 1: Write the failing pgTAP test**
+- [x] **Step 1: Write the failing pgTAP test**
 
 `supabase/tests/database/18_declared_figures.test.sql` asserting:
 - both columns exist, are nullable and are `numeric`;
@@ -119,21 +119,21 @@ Body: `feat(cumulative): report tests totals with and without certificates under
 - a site user may set `declared_tests_total` when inserting their own draft and may update it while the certificate is a draft;
 - `site_cumulative_totals`, `quality_grand_total` and `site_collection_summary` return identical figures before and after a declared value is written (the totals do not move).
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `bash supabase/tests/run_remote.sh supabase/tests/database/18_declared_figures.test.sql`
 Expected: FAIL — column does not exist.
 
-- [ ] **Step 3: Write the migration**
+- [x] **Step 3: Write the migration**
 
 `supabase migration new declared_figures`. Two `alter table ... add column`, each with its check constraint and a comment naming the owner ruling. Then extend the two grant lists from `supabase/migrations/20261123081000_certificates.sql` — `grant insert (site_id, certificate_date, amount, notes, declared_tests_total)` and `grant update (certificate_date, amount, notes, declared_tests_total) on table public.certificates to authenticated` — and add `declared_collected_total` to the `site_collections` insert grant in `supabase/migrations/20261125191500_cumulative_tables.sql`. Re-issue the whole grant, since a column-scoped grant is additive but must name every column the app writes.
 
-- [ ] **Step 4: Apply and run to see it pass**
+- [x] **Step 4: Apply and run to see it pass**
 
 Run: `supabase db push` then `bash supabase/tests/run_remote.sh supabase/tests/database/18_declared_figures.test.sql`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add supabase/migrations supabase/tests/database/18_declared_figures.test.sql
@@ -153,7 +153,7 @@ Body: `feat(db): record the figures a site declares beside the computed totals`.
 - Consumes: Task 2 (`declared_collected_total` must be insertable).
 - Produces: policy `site_collections_insert_with_access` on `public.site_collections`.
 
-- [ ] **Step 1: Write the failing pgTAP test**
+- [x] **Step 1: Write the failing pgTAP test**
 
 `supabase/tests/database/19_site_collections_site_insert.test.sql` asserting, as a site user with access to site 1 only:
 - inserting a `finance_authority` row for site 1 with a positive amount succeeds;
@@ -163,21 +163,21 @@ Body: `feat(db): record the figures a site declares beside the computed totals`.
 - `update` on an own row is refused and `delete` on an own row is refused;
 - an admin may still insert into any bucket for any site (the existing policy is unaffected).
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `bash supabase/tests/run_remote.sh supabase/tests/database/19_site_collections_site_insert.test.sql`
 Expected: FAIL — the site-user insert is refused.
 
-- [ ] **Step 3: Write the migration**
+- [x] **Step 3: Write the migration**
 
 `supabase migration new site_collections_site_insert`, containing exactly the policy quoted in the spec (section 4), with `to authenticated`, `(select private.has_site_access(site_id))`, `bucket = 'finance_authority'` and `amount > 0`. No UPDATE or DELETE policy is added: a correction goes through `public.delete_site_collection(p_id, p_reason)`, which is admin-only.
 
-- [ ] **Step 4: Apply and run to see it pass**
+- [x] **Step 4: Apply and run to see it pass**
 
 Run: `supabase db push` then `bash supabase/tests/run_remote.sh supabase/tests/database/19_site_collections_site_insert.test.sql`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add supabase/migrations supabase/tests/database/19_site_collections_site_insert.test.sql
@@ -197,7 +197,7 @@ Body: `feat(db): let a site record its own collection receipts`.
 - Consumes: Task 3 (a site user must be able to own a collection row to attach to).
 - Produces: table `public.collection_attachments`, function `private.collection_attachment_path_matches(p_path text, p_collection_id uuid) returns boolean`.
 
-- [ ] **Step 1: Write the failing pgTAP test**
+- [x] **Step 1: Write the failing pgTAP test**
 
 `supabase/tests/database/20_collection_attachments.test.sql` asserting:
 - the table exists and RLS is enabled;
@@ -209,21 +209,21 @@ Body: `feat(db): let a site record its own collection receipts`.
 - a mime outside the three allowed values is refused;
 - `update` and `delete` by the site user are refused.
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `bash supabase/tests/run_remote.sh supabase/tests/database/20_collection_attachments.test.sql`
 Expected: FAIL — relation does not exist.
 
-- [ ] **Step 3: Write the migration**
+- [x] **Step 3: Write the migration**
 
 `supabase migration new collection_attachments`. Use `supabase/migrations/20261123083946_attachments.sql` as the template: the DDL quoted in the spec (section 5), the partial unique index on `sha256 where deleted_at is null`, `revoke all ... from public, anon, authenticated, service_role`, `grant select` and a column-scoped `grant insert`, SELECT and INSERT policies only, and `private.collection_attachment_path_matches` declared `language sql stable security invoker set search_path = ''` requiring `cardinality(seg) = 5` with the first segment equal to the collection's `site_id`. The storage bucket and its two object policies are untouched: the path keeps the five-segment shape `private.path_site_id` already validates, with the year, month and half taken from the collection's `collected_on`.
 
-- [ ] **Step 4: Apply and run to see it pass**
+- [x] **Step 4: Apply and run to see it pass**
 
 Run: `supabase db push` then `bash supabase/tests/run_remote.sh supabase/tests/database/20_collection_attachments.test.sql`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add supabase/migrations supabase/tests/database/20_collection_attachments.test.sql
@@ -252,25 +252,25 @@ Body: `feat(db): store the letter scan behind each collection receipt`.
   - `CertificatesRepository.updateDraft(String id, {DateTime? certificateDate, String? amount, String? notes, String? declaredTestsTotal})`
   - `CertificateCubit.saveDraft({required String? siteId, required DateTime date, required String amount, String? notes, String? declaredTestsTotal})` and the same added optional parameter on `scheduleAutoSave`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Repository test: a row whose `declared_tests_total` is the JSON number `1234.5` maps to the `String` `'1234.50'`; a row where it is `null` maps to `null`; `createDraft` with a declared total posts the key `declared_tests_total`, and without one omits the key entirely rather than posting `null`. Cubit test: `saveDraft` with a declared total reaches `updateDraft` with it, and a second `saveDraft` with it unchanged still succeeds.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `cd app && flutter test test/features/certificates/data/certificates_repository_impl_test.dart test/features/certificates/presentation/certificate_cubit_test.dart`
 Expected: FAIL — no such named parameter.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Add `declared_tests_total:declared_tests_total::text` to `certColumns`. Add `@JsonKey(name: 'declared_tests_total') @JsonKey(fromJson: nullableCertificateAmountFromJson) String? declaredTestsTotal` to `CertificateRow`, with a new top-level `String? nullableCertificateAmountFromJson(Object? value)` beside the existing converter that returns `null` for `null` and otherwise delegates to it. Thread the optional parameter through the signatures in the Interfaces block, adding the key to each value map only when non-null. Regenerate with `dart run build_runner build --delete-conflicting-outputs`.
 
-- [ ] **Step 4: Run them to see them pass, then the suite**
+- [x] **Step 4: Run them to see them pass, then the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: analyze clean, all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test
@@ -300,24 +300,24 @@ Body: `feat(certificates): carry the declared cumulative tests total`.
   - `CumulativeRepository.collectionAttachmentUrl(CollectionAttachment attachment)` → `Future<Result<String>>`, a 300-second signed URL, never cached
   - `buildCollectionStoragePath({required String siteId, required DateTime collectedOn, required String fileName, required String Function() newId})` in `app/lib/features/cumulative/domain/collection_files.dart`, producing the same five-segment shape as `buildStoragePath`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Path test: `buildCollectionStoragePath` for a letter dated 2026-11-20 under site `S` yields `S/2026/11/2/<id><ext>`, and one dated 2026-11-15 yields half `1`. Repository tests: `addCollection` posts `declared_collected_total` when set and omits the key when null; a collections row maps `declared_collected_total` to exact text or `null`; `uploadCollectionAttachment` uploads to the `certificates` bucket then inserts the row, and when the upload fails it does not insert; a duplicate-`sha256` Postgres error surfaces as the app failure the entry form maps to `attachmentDuplicate`.
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `cd app && flutter test test/features/cumulative`
 Expected: FAIL — undefined names.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Add `declared_collected_total:declared_collected_total::text` to `_collectionColumns` and the field to `SiteCollection` and `_collectionFromRow`. Add the three service methods against `collection_attachments` and the `certificates` storage bucket, reusing the existing `uploadFile` / `signedUrl` shape from `certificates_service.dart`. Regenerate the freezed files.
 
-- [ ] **Step 4: Run them to see them pass, then the suite**
+- [x] **Step 4: Run them to see them pass, then the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test
