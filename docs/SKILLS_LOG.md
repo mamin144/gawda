@@ -522,3 +522,32 @@ Rulings made in Task 10:
 ### Two-forms plan, Task 11 so far: builds (29 November 2026)
 
 - `verification-before-completion` — Step 2 (Dart set) is ticked on the Task 10 run: `dart format lib test` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `+546`. Step 3: `flutter build web` → `√ Built build\web` (exit 0, `main.dart.js` 4,057,538 bytes). `flutter build apk --debug` → **failed, exit 1: `No Android SDK found`**; there is no Android SDK anywhere on this Windows account, so the APK has not been built since `de257c1` and the two-forms work is unproven on Android. Step 3 stays unticked. Step 1 (pgTAP) waits on the `record_site_collection` migration. Read the build's own exit code, not the wrapper's: the background shell reported 0 while flutter returned 1.
+
+### Two-forms plan: report (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) is not installed, as in every phase log since P4.
+
+What was built (plan `docs/superpowers/plans/2026-11-28-site-entry-two-forms.md`, Tasks 7–11, on top of Tasks 1–6 from 28 November):
+- Task 7 `3c3d030` — `declaredVariance`: a sealed comparison of a declared figure against the computed one in integer piastres.
+- Task 8 `db3fe57` — `PeriodPicker`: half-month periods instead of a date, widened for an old stored period.
+- Task 9 `ae0b275` + `203d6ff` — one entry page with الاختبارات and التحصيلات tabs; declared totals beside the system figure with an inline, never-blocking warning; the site user's delete and remove buttons withdrawn; a letter and its receipt recorded all or nothing through `public.record_site_collection` (migration `20261129153012`, applied to DEV).
+- Task 10 `6b3ebbb` — the declared/computed/gap card on the admin review page, above the sign action.
+- Task 11 `76d791e` — verification; the private-function allowlist in `03_certificates` updated for the letter path check that `f64fbb4` added.
+
+Commands run and results (29 November):
+- `dart format lib test` → 198 files, 0 changed.
+- `flutter analyze` → `No issues found!`
+- `flutter test` → `00:13 +546: All tests passed!` (501 before Task 7; 45 added by Tasks 7–10).
+- `bash supabase/tests/run_remote.sh` → `Files=22, Result: PASS`, 568 assertions. The first run failed one assertion (`03_certificates` test 6, the allowlist), fixed in `76d791e`, then the whole suite was rerun.
+- `flutter build web` → `√ Built build\web`.
+- `flutter build apk --debug` → **not built**: `No Android SDK found` on this Windows account. Task 11 step 3 stays open; a reminder is set for the owner for 30 November 10:20.
+
+Tests added: `declared_variance_test` (8), `period_picker_test` (6), `money_minor_units_test` +3, `cumulative_repository_impl_test` +4, `site_collection_cubit_test` (8), `site_collection_entry_body_test` (7), `site_shell_test` (3), `certificate_entry_page_test` +7 (3 withdrawn-affordance tests rewritten), `admin_certificate_cubit_test` +3, `admin_certificate_page_test` +5; pgTAP `21_record_site_collection` (13).
+
+Deviations from the plan, each a ruling recorded above: the database function `record_site_collection` (owner approved; the plan's two-call order could not guarantee a letter); the collections form's site picker; an unreadable declared figure saved as empty with a warning; `entryFailureMessage` for duplicate scans; `refreshTotals` after a certificate changes status; the Task 9 hint renamed so `declaredVarianceUnreadable` keeps the plan's admin meaning; the totals kept through admin actions. The plan expected 21 pgTAP files; there are 22 because of test 21.
+
+New open question: Q33 (a draft's own amount shows as a gap in the declared tests comparison until it is submitted).
+
+Environment set up this session: Flutter at `C:\flutter\bin` (not on Git Bash's PATH); Supabase CLI 3.4.0 at `D:\Default Project\gawda\tools\supabase-cli-3.4.0` (official release, SHA-256 checked), logged in and linked; the owner's pgpass line in place for `run_remote.sh`; git commits made with `-c user.name=m.amin -c user.email=mimoamin70@gmail.com` because this account has no git identity.
+
+SKILLS APPLIED: see the per-task entries above (Tasks 7, 8, 9, 10, 11 builds). Across the plan, the rules that changed the code most: `test-driven-development` (every piece RED first; three test-assumption failures fixed in the tests, never by bending code), `audit-context-building` (following `collection_id` into the schema is what surfaced the two-call defect), `supabase-postgres-best-practices` (security-invoker function, fixed `search_path`, explicit execute grants), `verification-before-completion` (the APK and the first pgTAP run reported as failed, not glossed).

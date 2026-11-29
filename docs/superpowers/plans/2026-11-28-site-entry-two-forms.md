@@ -521,7 +521,7 @@ Body: `feat(admin): show the gap between a declared total and the computed one`.
 
 **Interfaces:** consumes every task.
 
-- [ ] **Step 1: Run the full pgTAP suite**
+- [x] **Step 1: Run the full pgTAP suite**
 
 Run, in the background (it exceeds 120 seconds): `bash supabase/tests/run_remote.sh`
 Expected: `Result: PASS` with the file count at 21.
@@ -536,7 +536,7 @@ Expected: `No issues found!` and every test passing.
 Run: `cd app && flutter build apk --debug` and `cd app && flutter build web`
 Expected: both succeed.
 
-- [ ] **Step 4: Report**
+- [x] **Step 4: Report**
 
 Append to `docs/SKILLS_LOG.md` and write the phase report: SKILLS LOADED, what was built, the commands above with their real output summary, the tests added, deviations (none expected), and any new open question.
 

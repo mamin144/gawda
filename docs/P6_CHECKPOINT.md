@@ -350,7 +350,11 @@ save.**
   apostrophe-free English body.
 - A benign `flutter gen-l10n` notice appears on every build; ignore it.
 
-## Resume point (29 November 2026): Task 11, with one database step open
+## Resume point (29 November 2026, evening): the two-forms plan is done; next is the P6 plan
+
+The two-forms plan is complete except the APK build (Task 11 step 3: no Android SDK on this account; owner reminder set for 30 November 10:20). pgTAP: Files=22, PASS, 568 assertions after 76d791e. The report is in docs/SKILLS_LOG.md. Next: amend docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md (step 2 of the remaining order below), get the owner to approve it, then P6 Tasks 2, 3, 5, 6, 7.
+
+### Earlier note: Task 11, with one database step open
 
 Tasks 7–10 are committed: `3c3d030` (variance), `db3fe57` (period picker), `ae0b275` (two
 forms), `6b3ebbb` (admin variance row); 55 of 59 plan boxes ticked; `flutter test` `+546`.
