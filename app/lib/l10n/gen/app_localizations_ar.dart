@@ -892,6 +892,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String siteLateNotSubmitted(String period, String date) {
+    return 'شهادة فترة $period لم تُرفع وكان موعدها $date';
+  }
+
+  @override
+  String siteLateSubmitted(String period, String date) {
+    return 'رُفعت شهادة فترة $period بعد موعدها $date';
+  }
+
+  @override
   String dashboardLateSubmitted(String date) {
     return 'رُفعت متأخرة في $date';
   }

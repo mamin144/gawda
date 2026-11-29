@@ -591,3 +591,11 @@ SKILLS APPLIED:
 - AGENTS.md "money is never a double" — every figure is exported verbatim as the text PostgreSQL produced, including the signed remaining figure.
 - Rulings: the records export writes the rows currently listed (the admin's filters are what they export), not every page; a certificate whose site the caller cannot see keeps its row with the id in place of a name. Cost if wrong: an admin wanting everything must page to the end first.
 - `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:15 +593: All tests passed!`.
+
+### P6 (amended plan), Task 6: the site dashboard says when the site is late (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — `site_lateness_notice_test` (5) RED on the missing widget, then GREEN; the three harnesses that render the site dashboard (`site_pages_test`, `site_shell_test`, `app_router_test`) were given a `DashboardRepository` stub rather than the widget being made to tolerate a missing provider.
+- `supabase` — the notice passes no site argument: RLS on `period_lateness` returns only the user's own sites (pgTAP 22 pins it).
+- `ui-ux-pro-max` — information, not an error: a tertiary-container card with an icon and words, the site name only when the user has more than one site, and nothing at all when the read fails or the site is on time.
+- `verification-before-completion` — `dart format` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +598: All tests passed!`.

@@ -11,6 +11,8 @@ import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_tota
 import 'package:gawda_app/features/cumulative/domain/entities/site_cumulative_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/cumulative/presentation/pages/site_collection_entry_body.dart';
+import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
+import 'package:gawda_app/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -25,6 +27,8 @@ class MockSitesRepository extends Mock implements SitesRepository {}
 class MockCumulativeRepository extends Mock implements CumulativeRepository {}
 
 class MockSessionCubit extends Mock implements SessionCubit {}
+
+class MockDashboardRepository extends Mock implements DashboardRepository {}
 
 const _s1 = Site(id: 's1', code: 'A01', name: 'North Tower', isActive: true);
 
@@ -50,12 +54,17 @@ void main() {
   late MockSitesRepository sites;
   late MockCumulativeRepository cumulative;
   late MockSessionCubit session;
+  late MockDashboardRepository dashboard;
+
+  setUpAll(() => registerFallbackValue(const PeriodRef(year: 2026, month: 1, half: 1)));
 
   setUp(() {
     certs = MockCertificatesRepository();
     sites = MockSitesRepository();
     cumulative = MockCumulativeRepository();
     session = MockSessionCubit();
+    dashboard = MockDashboardRepository();
+    when(() => dashboard.periodLateness(any())).thenAnswer((_) async => const Right([]));
     const user = AppUser(id: 'u1', fullName: 'Site', role: UserRole.siteUser, isActive: true);
     when(() => session.state).thenReturn(const SessionAuthenticated(user));
     when(() => session.stream).thenAnswer((_) => const Stream.empty());
@@ -97,6 +106,7 @@ void main() {
             RepositoryProvider<CertificatesRepository>.value(value: certs),
             RepositoryProvider<SitesRepository>.value(value: sites),
             RepositoryProvider<CumulativeRepository>.value(value: cumulative),
+            RepositoryProvider<DashboardRepository>.value(value: dashboard),
           ],
           child: BlocProvider<SessionCubit>.value(value: session, child: const SiteShell()),
         ),

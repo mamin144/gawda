@@ -369,6 +369,20 @@
       "date": {"type": "String"}
     }
   },
+  "siteLateNotSubmitted": "شهادة فترة {period} لم تُرفع وكان موعدها {date}",
+  "@siteLateNotSubmitted": {
+    "placeholders": {
+      "period": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "siteLateSubmitted": "رُفعت شهادة فترة {period} بعد موعدها {date}",
+  "@siteLateSubmitted": {
+    "placeholders": {
+      "period": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
   "dashboardLateSubmitted": "رُفعت متأخرة في {date}",
   "@dashboardLateSubmitted": {
     "placeholders": {

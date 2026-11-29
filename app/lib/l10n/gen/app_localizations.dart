@@ -1778,6 +1778,18 @@ abstract class AppLocalizations {
   /// **'لم تُرفع حتى موعد {date}'**
   String dashboardLateNotSubmitted(String date);
 
+  /// No description provided for @siteLateNotSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادة فترة {period} لم تُرفع وكان موعدها {date}'**
+  String siteLateNotSubmitted(String period, String date);
+
+  /// No description provided for @siteLateSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفعت شهادة فترة {period} بعد موعدها {date}'**
+  String siteLateSubmitted(String period, String date);
+
   /// No description provided for @dashboardLateSubmitted.
   ///
   /// In ar, this message translates to:
