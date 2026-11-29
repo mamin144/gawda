@@ -394,25 +394,25 @@ Body: `feat(cumulative): compare a declared figure against the computed one`.
   - `String periodPickerLabel(PeriodRef period, AppLocalizations l10n)` in `certificate_labels.dart`
   - New arb keys: `periodHalfFirstLabel` ("١ : ١٥ {month} {year}"), `periodHalfSecondLabel` ("١٦ : آخر الشهر {month} {year}"), `certificatePeriodPicker` ("فترة الشهادة"), and twelve `monthName1`…`monthName12`. `periodLabel` is left untouched — the admin filter bar and the admin certificate page both depend on its current text.
 
-- [ ] **Step 1: Write the failing widget test**
+- [x] **Step 1: Write the failing widget test**
 
 The picker renders one item per recent period, newest first; the item for 2026-11 half 1 reads "١ : ١٥ نوفمبر 2026" and for half 2 "١٦ : آخر الشهر نوفمبر 2026"; selecting an item calls `onChanged` with that `PeriodRef`; `canonicalPeriodDate` gives day 1 and day 16. And: given `value` equal to a period two years before `now`, the picker still renders and shows it selected rather than asserting. **Review Focus 3.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/certificates/presentation/widgets/period_picker_test.dart`
 Expected: FAIL — `period_picker.dart` does not exist.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 A single `DropdownButtonFormField<PeriodRef>` following the precedent at `app/lib/features/certificates/presentation/widgets/certificate_filter_bar.dart:110-180` (`isExpanded: true`, `isDense: true`, `initialValue`). Build the item list as `recentPeriods(now)` and, when `value` is not in it, prepend `value` so the selection always has an item. Add the arb keys with the placeholder block pattern used by `periodLabel`, then `flutter gen-l10n`.
 
-- [ ] **Step 4: Run it to see it pass**
+- [x] **Step 4: Run it to see it pass**
 
 Run: `cd app && flutter test test/features/certificates/presentation/widgets/period_picker_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test

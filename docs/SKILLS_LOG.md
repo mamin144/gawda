@@ -468,3 +468,15 @@ SKILLS APPLIED:
 - `dart-add-unit-test` — one `group`, one behaviour per `test`, file mirrors `lib/`.
 - AGENTS.md "no money in a `double`" — integer piastres through `amountToSignedMinorUnits`, no `num.parse`.
 - `verification-before-completion` — `dart format lib test` 189 files / 0 changed, `flutter analyze` `No issues found! (ran in 9.6s)`, `flutter test` `00:18 +501: All tests passed!`, run and read before this entry. No migration in this task, so pgTAP and builds were not re-run.
+
+### Two-forms plan, Task 8: the period picker (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `test-driven-development` — `period_picker_test.dart` written first and watched fail on the plan's Expected (file does not exist), then `+6` GREEN. The first GREEN attempt failed 3 tests because a closed `DropdownButton` builds only its selected item; that was a defect in the test's assumption, so the test was corrected to read `DropdownButton.items` and to open the menu before checking labels, and the production code was not bent to fit. A mutant that drops the prepend of an old stored period failed with Flutter's own "There should be exactly one item with [DropdownButton]'s value" assertion, so Review Focus 3 is guarded by a test that can fail.
+- `flutter-add-widget-test` — `wrapLocalized` harness (Arabic RTL, real theme), tap-open-tap selection, `takeException()` asserted null for the old-period case.
+- `dart-use-pattern-matching` — month names as a switch expression with a fail-loud arm for an impossible month, never a silent fallback.
+- `flutter-build-responsive-layout` / `ui-ux-pro-max` — the filter-bar precedent kept: `isExpanded: true` so long Arabic labels ellipsize instead of overflowing, a visible label (`فترة الشهادة`) rather than a placeholder-only field.
+- AGENTS.md "UI strings through localization" — every label, month name and the field label are arb keys; `periodLabel` left untouched for the admin screens as the plan requires.
+- `verification-before-completion` — `dart format lib test` 191 files / 0 changed, `flutter analyze` `No issues found! (ran in 8.6s)`, `flutter test` `00:14 +507: All tests passed!`, run and read before this entry.
