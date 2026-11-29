@@ -1,7 +1,12 @@
-import 'package:fpdart/fpdart.dart';
+import 'dart:typed_data';
 
+import 'package:fpdart/fpdart.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/error/failure_mapper.dart';
 import '../../../../core/error/result.dart';
+import '../../domain/entities/collection_attachment.dart';
 import '../../domain/entities/collection_bucket.dart';
 import '../../domain/entities/quality_grand_total.dart';
 import '../../domain/entities/site_collection.dart';
@@ -115,13 +120,42 @@ SiteCollection _collectionFromRow(Map<String, dynamic> row) => SiteCollection(
   collectedOn: _dateFromJson(row['collected_on']),
   reference: row['reference'] as String?,
   notes: row['notes'] as String?,
+  declaredCollectedTotal: row['declared_collected_total'] == null
+      ? null
+      : cumulativeMoneyFromJson(row['declared_collected_total']),
 );
 
-Future<Result<T>> _guard<T>(Future<T> Function() body) async {
+CollectionAttachment _collectionAttachmentFromRow(Map<String, dynamic> row) => CollectionAttachment(
+  id: row['id'] as String,
+  collectionId: row['collection_id'] as String,
+  storagePath: row['storage_path'] as String,
+  fileName: row['file_name'] as String,
+  mime: row['mime'] as String,
+  sizeBytes: _countFromJson(row['size_bytes']),
+  sha256: row['sha256'] as String,
+  uploadedAt: DateTime.parse(row['uploaded_at'] as String).toUtc(),
+);
+
+/// Storage speaks its own exception type, which carries an HTTP status rather
+/// than a Postgres code. Everything else goes through the shared mapper.
+AppFailure _mapUploadError(Object error) {
+  if (error is StorageException) {
+    return ServerFailure(
+      code: error.statusCode ?? 'storage_error',
+      message: error.message,
+    );
+  }
+  return mapExceptionToFailure(error);
+}
+
+Future<Result<T>> _guard<T>(
+  Future<T> Function() body, {
+  AppFailure Function(Object error) mapError = mapExceptionToFailure,
+}) async {
   try {
     return Right(await body());
   } catch (error) {
-    return Left(mapExceptionToFailure(error));
+    return Left(mapError(error));
   }
 }
 
@@ -192,6 +226,8 @@ class CumulativeRepositoryImpl implements CumulativeRepository {
       'collected_on': _dateToJson(input.collectedOn),
       'reference': input.reference,
       'notes': input.notes,
+      if (input.declaredCollectedTotal != null)
+        'declared_collected_total': input.declaredCollectedTotal,
     });
     return _collectionFromRow(row);
   });
@@ -200,4 +236,39 @@ class CumulativeRepositoryImpl implements CumulativeRepository {
   Future<Result<void>> deleteCollection(String id, {String? reason}) => _guard<void>(() async {
     await _service.deleteCollection(id, reason);
   });
+
+  @override
+  Future<Result<List<CollectionAttachment>>> collectionAttachments(
+    String collectionId,
+  ) => _guard(() async {
+    final rows = await _service.fetchCollectionAttachments(collectionId);
+    return rows.map(_collectionAttachmentFromRow).toList();
+  });
+
+  /// The bytes go to the bucket first. A row whose file never arrived would
+  /// point at nothing, and the site user has no delete path to clean it up.
+  @override
+  Future<Result<CollectionAttachment>> uploadCollectionAttachment({
+    required String collectionId,
+    required String storagePath,
+    required List<int> bytes,
+    required String fileName,
+    required String mime,
+    required String sha256Hex,
+  }) => _guard(() async {
+    await _service.uploadFile(storagePath, Uint8List.fromList(bytes), mime);
+    final row = await _service.insertCollectionAttachment({
+      'collection_id': collectionId,
+      'storage_path': storagePath,
+      'file_name': fileName,
+      'mime': mime,
+      'size_bytes': bytes.length,
+      'sha256': sha256Hex,
+    });
+    return _collectionAttachmentFromRow(row);
+  }, mapError: _mapUploadError);
+
+  @override
+  Future<Result<String>> collectionAttachmentUrl(CollectionAttachment attachment) =>
+      _guard(() => _service.signedUrl(attachment.storagePath));
 }

@@ -1,4 +1,5 @@
 import '../../../../core/error/result.dart';
+import '../entities/collection_attachment.dart';
 import '../entities/collection_bucket.dart';
 import '../entities/quality_grand_total.dart';
 import '../entities/site_collection.dart';
@@ -37,4 +38,21 @@ abstract interface class CumulativeRepository {
 
   /// Soft-deletes one receipt, with an audited reason. Admin only.
   Future<Result<void>> deleteCollection(String id, {String? reason});
+
+  /// The live letters attached to one receipt, oldest first.
+  Future<Result<List<CollectionAttachment>>> collectionAttachments(String collectionId);
+
+  /// Stores one letter: the bytes first, the row only once they are in the
+  /// bucket, so a failed upload leaves nothing behind.
+  Future<Result<CollectionAttachment>> uploadCollectionAttachment({
+    required String collectionId,
+    required String storagePath,
+    required List<int> bytes,
+    required String fileName,
+    required String mime,
+    required String sha256Hex,
+  });
+
+  /// A signed URL good for five minutes. Never cached: it expires.
+  Future<Result<String>> collectionAttachmentUrl(CollectionAttachment attachment);
 }
