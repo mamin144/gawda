@@ -13,6 +13,8 @@ import 'features/certificates/data/repositories/certificates_repository_impl.dar
 import 'features/certificates/data/services/certificates_service.dart';
 import 'features/cumulative/data/repositories/cumulative_repository_impl.dart';
 import 'features/cumulative/data/services/cumulative_service.dart';
+import 'features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'features/dashboard/data/services/dashboard_service.dart';
 import 'features/sites/data/repositories/sites_repository_impl.dart';
 import 'features/sites/data/services/sites_service.dart';
 import 'features/users/data/repositories/users_repository_impl.dart';
@@ -48,6 +50,7 @@ Future<void> main() async {
       certsRepo: CertificatesRepositoryImpl(SupabaseCertificatesService(client)),
       auditRepo: AuditRepositoryImpl(SupabaseAuditService(client)),
       cumulativeRepo: CumulativeRepositoryImpl(SupabaseCumulativeService(client)),
+      dashboardRepo: DashboardRepositoryImpl(SupabaseDashboardService(client)),
     ),
   );
 }

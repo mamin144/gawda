@@ -269,6 +269,35 @@ class CumulativeRepositoryImpl implements CumulativeRepository {
   }, mapError: _mapUploadError);
 
   @override
+  Future<Result<SiteCollection>> recordSiteCollection({
+    required String siteId,
+    required DateTime collectedOn,
+    required String amount,
+    String? reference,
+    String? declaredCollectedTotal,
+    required String storagePath,
+    required List<int> bytes,
+    required String fileName,
+    required String mime,
+    required String sha256Hex,
+  }) => _guard(() async {
+    await _service.uploadFile(storagePath, Uint8List.fromList(bytes), mime);
+    final row = await _service.recordSiteCollection({
+      'p_site_id': siteId,
+      'p_collected_on': _dateToJson(collectedOn),
+      'p_amount': amount,
+      'p_reference': reference,
+      'p_declared_collected_total': declaredCollectedTotal,
+      'p_storage_path': storagePath,
+      'p_file_name': fileName,
+      'p_mime': mime,
+      'p_size_bytes': bytes.length,
+      'p_sha256': sha256Hex,
+    });
+    return _collectionFromRow(row);
+  }, mapError: _mapUploadError);
+
+  @override
   Future<Result<String>> collectionAttachmentUrl(CollectionAttachment attachment) =>
       _guard(() => _service.signedUrl(attachment.storagePath));
 }

@@ -32,6 +32,120 @@ Concretely, after P6:
 5. no cumulative total, "required from sites", budget or any other derived
    financial figure appears anywhere (gate G1).
 
+## Amendment, 29 November 2026 — read this before anything below
+
+The plan below was written on 25 November. Four owner rulings since then change
+its ground; where this section and the original text disagree, **this section
+wins**. The original text is kept for history.
+
+**What changed, and why**
+
+1. **Gate G1 is overridden** (owner, 28 November): the dashboard shows total
+   tests, total collected, total remaining, the same three per site, and
+   charts. Global Constraint 2, R8 (the "raw sums only" note) and Goal item 5
+   are withdrawn. Nothing invented is added: no "required from sites", no
+   budget arithmetic, no carry-over.
+2. **`/admin` is already the cumulative dashboard** with hand-built charts
+   (P6 Task 4A, done). Goal item 1's status panel, period comparison and
+   "تحتاج انتباه" list are not a separate page: they become a **period section
+   at the bottom of that dashboard** (Task 4B below). Charts are no longer out
+   of scope; they are done.
+3. **"متأخر" has real due days** (Q26): the first half (days 1–15) is due on
+   the **18th of the same month**, the second half (16–end) on the **3rd of the
+   next month**. Lateness is information for the owner and never blocks a
+   submission. R4's "missing or draft for the period" definition is replaced
+   by Task 2's `period_lateness`.
+4. **Ordering and search are by site name** (Q27, Q24), not by code.
+
+**Already done:** Task 1 (`20261125174359_p6_dashboard_aggregates.sql`,
+`13_p6_dashboard`, PASS) and Task 4A (the cumulative dashboard at `/admin`).
+
+**My calls (the owner did not decide these; each is a ledgered ruling):**
+
+- C1 — Dates are compared in **Africa/Cairo** (`now() at time zone 'Africa/Cairo'`,
+  `submitted_at at time zone 'Africa/Cairo'`): a certificate submitted at
+  01:00 Cairo time on the 19th is late, though it is still the 18th in UTC.
+- C2 — "Submitted late" reads the certificate's current `submitted_at`. A
+  certificate returned and re-submitted after the due day therefore shows as
+  late. Cost if wrong: a site that met the deadline once shows late after a
+  return.
+- C3 — A period whose due day has not passed is never late, even with nothing
+  submitted.
+- C4 — The period section has its own period and site filter, defaulting to
+  the period that most recently fell due, because that is the one lateness
+  can already say something about.
+- C5 — The CSV exports are the cumulative site table (the five figures per
+  site) and the records list. The period sums are on screen only.
+
+### Task 2 (amended): lateness and name ordering in SQL, and the dashboard data layer
+
+**Files:**
+- Create: `supabase/migrations/<ts>_p6_period_lateness.sql` (`supabase migration new p6_period_lateness`)
+- Create: `supabase/tests/database/22_p6_period_lateness.test.sql`
+- Create: `app/lib/features/dashboard/domain/entities/dashboard_totals.dart`
+- Create: `app/lib/features/dashboard/domain/repositories/dashboard_repository.dart`
+- Create: `app/lib/features/dashboard/data/services/dashboard_service.dart`
+- Create: `app/lib/features/dashboard/data/repositories/dashboard_repository_impl.dart`
+- Test: `app/test/features/dashboard/dashboard_totals_test.dart`, `app/test/features/dashboard/dashboard_repository_test.dart`
+
+**Interfaces:**
+- Produces (SQL, all `stable` or `immutable`, `security invoker`, `set search_path = ''`, execute revoked from `public, anon`, granted to `authenticated`):
+  - `public.period_due_date(p_year int, p_month int, p_half int) returns date` — `make_date(y, m, 18)` for half 1; the 3rd of the following month for half 2.
+  - `public.period_lateness(p_year int, p_month int, p_half int) returns table (site_id uuid, site_code text, site_name text, due_on date, lateness text, submitted_at timestamptz, has_draft boolean)` — one row per active, non-archived site that is late for the period: `lateness = 'not_submitted'` when it has no live non-draft certificate and today (Cairo) is after `due_on`; `lateness = 'submitted_late'` when its live non-draft certificate's `submitted_at` (Cairo date) is after `due_on`. Ordered by `site_name`.
+  - `public.certificate_period_sums(...)` re-created with `order by s.name, s.code`; signature, return type and grants unchanged.
+- Produces (Dart): `SitePeriodTotal` and `StatusCount` exactly as in the original Task 2; `MissingCertificate` is replaced by
+  ```dart
+  enum Lateness { notSubmitted, submittedLate }
+  final class PeriodLateness {
+    final String siteId, siteCode, siteName;
+    final DateTime dueOn;          // a date, read as UTC midnight
+    final Lateness lateness;
+    final DateTime? submittedAt;
+    final bool hasDraft;
+  }
+  abstract interface class DashboardRepository {
+    Future<Result<List<StatusCount>>> statusCounts(PeriodRef period, {String? siteId});
+    Future<Result<List<SitePeriodTotal>>> sitePeriodTotals(PeriodRef period, {String? siteId});
+    Future<Result<List<PeriodLateness>>> periodLateness(PeriodRef period);
+  }
+  ```
+
+- [x] **Step 1: Write the failing pgTAP test** `22_p6_period_lateness` asserting: `period_due_date(2026, 11, 1) = '2026-11-18'`, `(2026, 11, 2) = '2026-12-03'`, `(2026, 12, 2) = '2027-01-03'`, `(2026, 2, 2) = '2026-03-03'`; for a period long past, a site with no certificate is `not_submitted`, a draft-only site is `not_submitted` with `has_draft`, a site submitted the day after the due day is `submitted_late`, a site submitted on the due day is absent; a period whose due day is in the future returns no row for a site with nothing; an archived site never appears; a site user sees only their own site's row; `certificate_period_sums` returns sites in name order; anon cannot execute either new function.
+- [x] **Step 2: Run it to see it fail** — `bash supabase/tests/run_remote.sh supabase/tests/database/22_p6_period_lateness.test.sql`. Expected: FAIL, the functions do not exist.
+- [x] **Step 3: Write the migration, push it** (`supabase db push --remote --include-all --yes`) **and run the test to see it pass.**
+- [x] **Step 4: Write the failing Dart tests** — the original Task 2 Steps 1 and 3, with `PeriodLateness.fromJson` mapping both `lateness` strings, throwing on an unknown one, reading `due_on` as a date and `submitted_at` as nullable; the repository passes the period's three fields to `period_lateness`.
+- [x] **Step 5: Implement the data layer; run the tests, then format, analyze and the suite.**
+- [x] **Step 6: Commit** `feat(dashboard): lateness by due day and the period data layer`.
+
+### Task 3: unchanged.
+
+### Task 4B (replaces Task 4): the period section of the admin dashboard
+
+**Files:**
+- Create: `app/lib/features/dashboard/presentation/bloc/dashboard_cubit.dart`
+- Create: `app/lib/features/dashboard/presentation/widgets/period_section.dart` (filter + `status_count_panel.dart` + `period_totals_table.dart` + `needs_attention_list.dart` beside it)
+- Modify: `app/lib/features/cumulative/presentation/pages/cumulative_dashboard_page.dart` (the section is the last child of its list)
+- Modify: `app/lib/app.dart`, `app/lib/main.dart`, `app/lib/l10n/app_ar.arb`, `app/test/app_test.dart`, `app/test/core/router/app_router_test.dart`
+- Test: `app/test/features/dashboard/dashboard_cubit_test.dart`, `app/test/features/dashboard/period_section_test.dart`
+
+**Interfaces:** the original Task 4 `DashboardCubit` and `DashboardLoaded`, with `missing` replaced by `List<PeriodLateness> late`, and its default period = the most recent period whose due day has passed (C4), computed in Dart from `recentPeriods(now)` by the same two due-day rules.
+
+- [x] **Step 1: Write the failing cubit test** — the original Task 4 Step 1 cases, plus: with `now = DateTime(2026, 11, 20)` the default period is `PeriodRef(2026, 11, 1)` (due 18 November, passed); with `now = DateTime(2026, 11, 10)` it is `PeriodRef(2026, 10, 2)` (due 3 November).
+- [x] **Step 2: Run it to see it fail; implement the cubit; run it to see it pass.**
+- [x] **Step 3: Write the failing section test** — five status tiles with Arabic labels and explicit zeros; the period table in name order with each `totalAmount` through `MoneyText`; "تحتاج انتباه" lists late sites (`not_submitted` → "لم تُرفع حتى موعد {date}", `submitted_late` → "رُفعت متأخرة في {date}"), then in-review and returned certificates, each tappable to `/admin/review/<id>`; an empty list shows its own message; at 360 px nothing overflows; the cumulative figures above are unchanged.
+- [x] **Step 4: Add the arb keys, implement the widgets, wire `DashboardRepository` into `app.dart`/`main.dart`; run the tests, then format, analyze and the suite.**
+- [x] **Step 5: Commit** `feat(admin): period section with status counts, period sums and lateness`.
+
+### Task 5 (amended): CSV exports
+
+As the original Task 5, except: the dashboard export is `cumulativeTotalsCsv(List<SiteCumulativeTotal>, AppLocalizations)` in `app/lib/features/cumulative/domain/cumulative_csv.dart`, exporting site name, code and the five figures (`testsTotal`, `testsTotalInclusive`, `collectedTotal`, `remaining`, `remainingInclusive`) verbatim, rows in name order; the export button sits on the cumulative dashboard's site table. The records-list export is unchanged.
+
+### Task 6 (amended): the site dashboard says when the site is late
+
+`SiteDashboardPage` reads `DashboardRepository.periodLateness` for the default period (C4); RLS returns only the user's own sites. When a row comes back it shows an information banner — `not_submitted` → "شهادة فترة {period} لم تُرفع وموعدها كان {date}", `submitted_late` → "رُفعت شهادة فترة {period} بعد موعدها {date}" — and nothing when none does. Never a block. Widget tests: both banner texts, no banner on an empty result, a failed read shows no banner and no error page (information only).
+
+### Task 7: unchanged, plus the whole-branch review, one fix pass and the P6 phase report.
+
 ## Spec
 
 Binding sources, in this order:

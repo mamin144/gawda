@@ -43,6 +43,10 @@ abstract interface class CumulativeService {
   /// Uploads a letter's bytes into the private `certificates` bucket.
   Future<void> uploadFile(String storagePath, Uint8List bytes, String mime);
 
+  /// `public.record_site_collection`: the receipt and its letter in one
+  /// transaction. Returns the new receipt with its money as text.
+  Future<Map<String, dynamic>> recordSiteCollection(Map<String, dynamic> params);
+
   /// A short lived signed URL for one stored letter.
   Future<String> signedUrl(String storagePath);
 }
@@ -168,6 +172,12 @@ class SupabaseCumulativeService implements CumulativeService {
           bytes,
           fileOptions: FileOptions(contentType: mime, upsert: false),
         );
+  }
+
+  @override
+  Future<Map<String, dynamic>> recordSiteCollection(Map<String, dynamic> params) async {
+    final rows = await _client.rpc<List<dynamic>>('record_site_collection', params: params);
+    return Map<String, dynamic>.from(rows.single as Map);
   }
 
   @override

@@ -349,25 +349,25 @@ Body: `feat(cumulative): carry the declared collected total and the letter scan`
   DeclaredVariance declaredVariance({required String? declared, required String computed});
   ```
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 `declaredVariance` returns: `NoDeclaredFigure` for `null` and for `''`; `Matches` for `'1000'` against `'1000.00'` and for `'0'` against `'0.00'`; `Differs(2500)` for `'1025.00'` against `'1000.00'` and `Differs(-2500)` for `'975.00'` against `'1000.00'`; `Unreadable` for `'1,000.00'`, for `'١٢٣٤'`, for `'abc'` and for `'10.005'`; `Unreadable` when the computed side itself is unparsable. **Review Focus 1 and 2.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/cumulative/domain/declared_variance_test.dart`
 Expected: FAIL — `declared_variance.dart` does not exist.
 
-- [ ] **Step 3: Implement `declaredVariance` in `app/lib/features/cumulative/domain/declared_variance.dart`**
+- [x] **Step 3: Implement `declaredVariance` in `app/lib/features/cumulative/domain/declared_variance.dart`**
 
 Integer arithmetic only, both `FormatException`s caught and turned into `Unreadable`. No `double` anywhere, no `num.parse`.
 
-- [ ] **Step 4: Run it to see it pass**
+- [x] **Step 4: Run it to see it pass**
 
 Run: `cd app && flutter test test/features/cumulative/domain/declared_variance_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib/features/cumulative/domain/declared_variance.dart app/test/features/cumulative/domain/declared_variance_test.dart
@@ -394,25 +394,25 @@ Body: `feat(cumulative): compare a declared figure against the computed one`.
   - `String periodPickerLabel(PeriodRef period, AppLocalizations l10n)` in `certificate_labels.dart`
   - New arb keys: `periodHalfFirstLabel` ("١ : ١٥ {month} {year}"), `periodHalfSecondLabel` ("١٦ : آخر الشهر {month} {year}"), `certificatePeriodPicker` ("فترة الشهادة"), and twelve `monthName1`…`monthName12`. `periodLabel` is left untouched — the admin filter bar and the admin certificate page both depend on its current text.
 
-- [ ] **Step 1: Write the failing widget test**
+- [x] **Step 1: Write the failing widget test**
 
 The picker renders one item per recent period, newest first; the item for 2026-11 half 1 reads "١ : ١٥ نوفمبر 2026" and for half 2 "١٦ : آخر الشهر نوفمبر 2026"; selecting an item calls `onChanged` with that `PeriodRef`; `canonicalPeriodDate` gives day 1 and day 16. And: given `value` equal to a period two years before `now`, the picker still renders and shows it selected rather than asserting. **Review Focus 3.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/certificates/presentation/widgets/period_picker_test.dart`
 Expected: FAIL — `period_picker.dart` does not exist.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 A single `DropdownButtonFormField<PeriodRef>` following the precedent at `app/lib/features/certificates/presentation/widgets/certificate_filter_bar.dart:110-180` (`isExpanded: true`, `isDense: true`, `initialValue`). Build the item list as `recentPeriods(now)` and, when `value` is not in it, prepend `value` so the selection always has an item. Add the arb keys with the placeholder block pattern used by `periodLabel`, then `flutter gen-l10n`.
 
-- [ ] **Step 4: Run it to see it pass**
+- [x] **Step 4: Run it to see it pass**
 
 Run: `cd app && flutter test test/features/certificates/presentation/widgets/period_picker_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test
@@ -440,33 +440,33 @@ Body: `feat(certificates): pick a certificate period instead of a date`.
   - `const kTestsTabKey = Key('entry-tab-tests');` and `const kCollectionsTabKey = Key('entry-tab-collections');`
   - New arb keys: `entryTabTests` ("الاختبارات"), `entryTabCollections` ("التحصيلات"), `declaredTestsTotalLabel` ("إجمالي الاختبارات حتى تاريخه"), `declaredCollectedTotalLabel` ("إجمالي ما تم تحصيله"), `computedBySystemLabel` ("حسب النظام"), `declaredVarianceHint`, `letterDateLabel` ("تاريخ آخر جواب"), `letterAmountLabel` ("المبلغ المدفوع في الجواب"), `letterAttachmentLabel` ("مرفق الجواب"), `attachmentRequired` ("المرفق مطلوب"), `collectionRecorded`.
 
-- [ ] **Step 1: Write the failing collections-form test**
+- [x] **Step 1: Write the failing collections-form test**
 
 The form shows the letter date, amount, declared total and a required attachment field; submitting with no attachment shows `attachmentRequired` and calls nothing on the repository; submitting with one uploads the scan **before** inserting the row, and when the upload fails no insert is attempted; the bucket is never shown and the recorded row carries `finance_authority`; the site's own `collectedTotal` is displayed and no receipt list is rendered. **Review Focus 5.**
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/cumulative/presentation/site_collection_entry_body_test.dart`
 Expected: FAIL — file does not exist.
 
-- [ ] **Step 3: Implement the collections form and its cubit**
+- [x] **Step 3: Implement the collections form and its cubit**
 
 Reuse the field layout of `app/lib/features/cumulative/presentation/widgets/collection_form.dart` with the bucket dropdown removed and the bucket fixed. Validate mime, size and sha256 exactly as `_upload` in `certificate_entry_page.dart` does, build the path with `buildCollectionStoragePath`, upload, then insert.
 
-- [ ] **Step 4: Run it to see it pass, then write the failing tests tab test**
+- [x] **Step 4: Run it to see it pass, then write the failing tests tab test**
 
 The entry tab shows both tabs with the keys above; the tests tab shows the `PeriodPicker` and no date `ListTile`; it shows the declared tests field and, beside it, the computed inclusive total; a declared figure that differs shows the warning and the form still saves; a declared figure that is unreadable shows the warning and the form still saves; no attachment-remove button and no delete button appear in any status.
 
-- [ ] **Step 5: Run it to see it fail, then implement the tests tab**
+- [x] **Step 5: Run it to see it fail, then implement the tests tab**
 
 Replace the date `ListTile` with `PeriodPicker`, pass `canonicalPeriodDate(period)` into every write path, and select the picker from the loaded certificate's `periodYear/periodMonth/periodHalf`. Add the declared field, the computed figure and the inline variance warning from Task 7. Delete the two deletion affordances and correct the `isEditableStatus` doc comment. Wrap both bodies in a `TabBar` + `TabBarView` inside `_EntryTab`. A duplicate `sha256` from either upload path shows `attachmentDuplicate`. **Review Focus 4.**
 
-- [ ] **Step 6: Run the suite**
+- [x] **Step 6: Run the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: analyze clean, all tests pass; existing entry-page tests that drove the date picker or the delete buttons are updated, not deleted, where the behaviour still exists.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/lib app/test
@@ -488,24 +488,24 @@ Body: `feat(site): one entry page with a tests form and a collections form`.
 - Consumes: Tasks 1, 5, 7.
 - Produces: `AdminCertificateCubit(CertificatesRepository certs, SitesRepository sites, CumulativeRepository cumulative)`; `AdminCertificateLoaded.siteTotals` → `SiteCumulativeTotal?` (null when RLS hides it or the read fails); arb keys `declaredVarianceTitle`, `declaredVarianceMatches`, `declaredVarianceDiffers`, `declaredVarianceMissing`, `declaredVarianceUnreadable`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 With a certificate carrying `declaredTestsTotal` `'1025.00'` and site totals whose `testsTotalInclusive` is `'1000.00'`, the page shows the declared figure, the computed figure and the signed difference, above the approve action; with equal figures it shows the match line; with `null` it shows the missing line; with site totals `null` it renders without the row and without throwing; the approve and return actions still work unchanged.
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd app && flutter test test/features/certificates/presentation/admin_certificate_page_test.dart`
 Expected: FAIL — the cubit takes two arguments.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Add the third constructor argument and read `cumulative.siteTotals(siteId: record.siteId)` inside `open`, tolerating a failure as `null`. Add the field to `AdminCertificateLoaded` and to its hand-written `==`, `hashCode` and `copyWith`. Add the row to `_LoadedView` using `declaredVariance`, and pass `context.read<CumulativeRepository>()` in the page's `BlocProvider`.
 
-- [ ] **Step 4: Run it to see it pass, then the suite**
+- [x] **Step 4: Run it to see it pass, then the suite**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/lib app/test
@@ -521,12 +521,12 @@ Body: `feat(admin): show the gap between a declared total and the computed one`.
 
 **Interfaces:** consumes every task.
 
-- [ ] **Step 1: Run the full pgTAP suite**
+- [x] **Step 1: Run the full pgTAP suite**
 
 Run, in the background (it exceeds 120 seconds): `bash supabase/tests/run_remote.sh`
 Expected: `Result: PASS` with the file count at 21.
 
-- [ ] **Step 2: Run the Dart verification set**
+- [x] **Step 2: Run the Dart verification set**
 
 Run: `cd app && dart format lib test && flutter analyze && flutter test`
 Expected: `No issues found!` and every test passing.
@@ -536,7 +536,7 @@ Expected: `No issues found!` and every test passing.
 Run: `cd app && flutter build apk --debug` and `cd app && flutter build web`
 Expected: both succeed.
 
-- [ ] **Step 4: Report**
+- [x] **Step 4: Report**
 
 Append to `docs/SKILLS_LOG.md` and write the phase report: SKILLS LOADED, what was built, the commands above with their real output summary, the tests added, deviations (none expected), and any new open question.
 

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gawda_app/core/error/app_failure.dart';
+import 'package:gawda_app/core/error/result.dart';
 import 'package:gawda_app/features/cumulative/data/repositories/cumulative_repository_impl.dart';
 import 'package:gawda_app/features/cumulative/data/services/cumulative_service.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/collection_attachment.dart';
@@ -614,6 +615,111 @@ void main() {
 
       expect(result.getOrElse((_) => ''), 'https://example.test/signed');
       verify(() => service.signedUrl('s1/2026/11/2/a1.pdf')).called(1);
+    });
+  });
+
+  group('recordSiteCollection', () {
+    // What public.record_site_collection returns: the new receipt, money as
+    // text, the bucket the function chose rather than one the site named.
+    const recordedRow = {
+      'id': 'r9',
+      'site_id': 's1',
+      'bucket': 'finance_authority',
+      'amount': '2500.00',
+      'collected_on': '2026-11-20',
+      'reference': 'L-17',
+      'notes': null,
+      'declared_collected_total': '90000.00',
+    };
+
+    Future<Result<SiteCollection>> record({String? declared = '90000.00'}) =>
+        repo.recordSiteCollection(
+          siteId: 's1',
+          collectedOn: DateTime.utc(2026, 11, 20),
+          amount: '2500.00',
+          reference: 'L-17',
+          declaredCollectedTotal: declared,
+          storagePath: 's1/2026/11/2/n1.pdf',
+          bytes: const [1, 2, 3],
+          fileName: 'letter.pdf',
+          mime: 'application/pdf',
+          sha256Hex: sha,
+        );
+
+    test('uploads the letter, then records receipt and letter in one call', () async {
+      when(() => service.uploadFile(any(), any(), any())).thenAnswer((_) async {});
+      when(() => service.recordSiteCollection(any())).thenAnswer((_) async => recordedRow);
+
+      final result = await record();
+
+      expect(
+        result.getRight().toNullable(),
+        SiteCollection(
+          id: 'r9',
+          siteId: 's1',
+          bucket: 'finance_authority',
+          amount: '2500.00',
+          collectedOn: DateTime.utc(2026, 11, 20),
+          reference: 'L-17',
+          declaredCollectedTotal: '90000.00',
+        ),
+      );
+      final calls = verifyInOrder([
+        () => service.uploadFile('s1/2026/11/2/n1.pdf', any(), 'application/pdf'),
+        () => service.recordSiteCollection(captureAny()),
+      ]);
+      expect(calls[1].captured.single, {
+        'p_site_id': 's1',
+        'p_collected_on': '2026-11-20',
+        'p_amount': '2500.00',
+        'p_reference': 'L-17',
+        'p_declared_collected_total': '90000.00',
+        'p_storage_path': 's1/2026/11/2/n1.pdf',
+        'p_file_name': 'letter.pdf',
+        'p_mime': 'application/pdf',
+        'p_size_bytes': 3,
+        'p_sha256': sha,
+      });
+    });
+
+    test('the site never names the bucket', () async {
+      when(() => service.uploadFile(any(), any(), any())).thenAnswer((_) async {});
+      when(() => service.recordSiteCollection(any())).thenAnswer((_) async => recordedRow);
+
+      await record(declared: null);
+
+      final params =
+          verify(() => service.recordSiteCollection(captureAny())).captured.single
+              as Map<String, dynamic>;
+      expect(params.keys.where((key) => key.contains('bucket')), isEmpty);
+      expect(params['p_declared_collected_total'], isNull);
+    });
+
+    test('a failed upload records nothing', () async {
+      when(
+        () => service.uploadFile(any(), any(), any()),
+      ).thenThrow(const StorageException('upload failed', statusCode: '500'));
+
+      final result = await record();
+
+      expect(result.isLeft(), isTrue);
+      verifyNever(() => service.recordSiteCollection(any()));
+    });
+
+    test('a byte-identical letter comes back as a duplicate', () async {
+      when(() => service.uploadFile(any(), any(), any())).thenAnswer((_) async {});
+      when(() => service.recordSiteCollection(any())).thenThrow(
+        const PostgrestException(
+          message:
+              'duplicate key value violates unique constraint '
+              '"collection_attachments_active_sha256"',
+          code: '23505',
+        ),
+      );
+
+      final result = await record();
+
+      expect(result.getLeft().toNullable(), isA<DuplicateFailure>());
     });
   });
 }

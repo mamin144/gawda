@@ -53,6 +53,27 @@ abstract interface class CumulativeRepository {
     required String sha256Hex,
   });
 
+  /// Records a receipt the site reports, with its mandatory letter, all or
+  /// nothing.
+  ///
+  /// The bytes go to the bucket first; then one database call inserts the
+  /// receipt and the letter's row in a single transaction. A failed upload
+  /// records nothing, and a refused letter (a duplicate scan) takes the
+  /// receipt down with it, so no receipt is ever counted without its letter.
+  /// The bucket is chosen by the database, never by the site.
+  Future<Result<SiteCollection>> recordSiteCollection({
+    required String siteId,
+    required DateTime collectedOn,
+    required String amount,
+    String? reference,
+    String? declaredCollectedTotal,
+    required String storagePath,
+    required List<int> bytes,
+    required String fileName,
+    required String mime,
+    required String sha256Hex,
+  });
+
   /// A signed URL good for five minutes. Never cached: it expires.
   Future<Result<String>> collectionAttachmentUrl(CollectionAttachment attachment);
 }

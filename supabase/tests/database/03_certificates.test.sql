@@ -116,7 +116,7 @@ select is_empty(
         'private.delete_certificate(uuid,text)', 'private.attachment_path_matches(text,uuid)',
         'private.path_site_id(text)', 'private.admin_list_users()',
         'private.admin_set_user_sites(uuid,uuid[])', 'private.remove_attachment(uuid,text)',
-        'private.delete_site_collection(uuid,text)')
+        'private.delete_site_collection(uuid,text)', 'private.collection_attachment_path_matches(text,uuid)')
       )$$,
   'private functions are not executable by anon; only the RLS helpers, transition functions, remove_attachment, path checks, admin RPC bodies and the finance soft-delete body by authenticated'
 );

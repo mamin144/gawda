@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/csv/csv_export_button.dart';
+import '../../../../core/csv/csv_exporter.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -10,6 +12,7 @@ import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/paging_footer.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../sites/domain/repositories/sites_repository.dart';
+import '../../domain/certificates_csv.dart';
 import '../../domain/certificate_periods.dart';
 import '../../domain/repositories/certificates_repository.dart';
 import '../bloc/admin_certificates_cubit.dart';
@@ -21,11 +24,14 @@ import 'review_queue_page.dart' show kAdminListMaxWidth;
 /// first, with free-text search (site code or name) and site, period and status
 /// filters. Rendered inside the admin shell, so it owns no Scaffold or AppBar.
 class AdminRecordsPage extends StatelessWidget {
-  const AdminRecordsPage({super.key, this.now});
+  const AdminRecordsPage({super.key, this.now, this.exporter = const FilePickerCsvExporter()});
 
   /// Clock used to build the period filter options; injected by tests so the
   /// list of periods is stable.
   final DateTime? now;
+
+  /// Where the records CSV goes; injected in tests.
+  final CsvExporter exporter;
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +40,16 @@ class AdminRecordsPage extends StatelessWidget {
         context.read<CertificatesRepository>(),
         context.read<SitesRepository>(),
       )..load(),
-      child: _AdminRecordsView(now: now ?? DateTime.now()),
+      child: _AdminRecordsView(now: now ?? DateTime.now(), exporter: exporter),
     );
   }
 }
 
 class _AdminRecordsView extends StatelessWidget {
-  const _AdminRecordsView({required this.now});
+  const _AdminRecordsView({required this.now, required this.exporter});
 
   final DateTime now;
+  final CsvExporter exporter;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +76,11 @@ class _AdminRecordsView extends StatelessWidget {
                       message: failureMessage(failure, l10n),
                       onRetry: cubit.load,
                     ),
-                    AdminCertificatesLoaded() => _RecordsBody(state: state, now: now),
+                    AdminCertificatesLoaded() => _RecordsBody(
+                      state: state,
+                      now: now,
+                      exporter: exporter,
+                    ),
                   },
                 ),
               ),
@@ -82,10 +93,11 @@ class _AdminRecordsView extends StatelessWidget {
 }
 
 class _RecordsBody extends StatelessWidget {
-  const _RecordsBody({required this.state, required this.now});
+  const _RecordsBody({required this.state, required this.now, required this.exporter});
 
   final AdminCertificatesLoaded state;
   final DateTime now;
+  final CsvExporter exporter;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +125,16 @@ class _RecordsBody extends StatelessWidget {
           onStatusChanged: cubit.setStatus,
           onQueryChanged: cubit.setQuery,
           onClear: cubit.clearFilters,
+        ),
+        SizedBox(height: spacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: CsvExportButton(
+            fileName: 'certificates.csv',
+            exporter: exporter,
+            // The rows on screen: the filters the admin chose are what they export.
+            build: () => certificatesCsv(state.records, state.sites, l10n),
+          ),
         ),
         SizedBox(height: spacing.md),
         Expanded(

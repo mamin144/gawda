@@ -41,3 +41,12 @@ int? collectionPercent({required int collectedMinor, required int testsMinor}) {
   if (testsMinor <= 0) return null;
   return (collectedMinor * 200 + testsMinor) ~/ (testsMinor * 2);
 }
+
+/// Signed piastres back to exact decimal text: 2500 is `25.00`, -5 is
+/// `-0.05`. The inverse of [amountToSignedMinorUnits], integer arithmetic only.
+String minorUnitsToAmount(int minor) {
+  final negative = minor < 0;
+  final magnitude = negative ? -minor : minor;
+  final fraction = (magnitude % 100).toString().padLeft(2, '0');
+  return '${negative ? '-' : ''}${magnitude ~/ 100}.$fraction';
+}

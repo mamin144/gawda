@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../dashboard/presentation/widgets/site_lateness_notice.dart';
 import '../../../cumulative/presentation/widgets/site_cumulative_card.dart';
 import '../../domain/certificate_files.dart';
 import '../bloc/certificate_cubit.dart';
@@ -52,6 +53,7 @@ class SiteDashboardPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SiteLatenessNotice(),
           Text(l10n.certificatePeriod, style: theme.textTheme.titleMedium),
           SizedBox(height: spacing.sm),
           Text(periodLabel(now.year, now.month, half, l10n)),

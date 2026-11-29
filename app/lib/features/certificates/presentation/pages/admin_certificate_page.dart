@@ -6,6 +6,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../cumulative/domain/declared_variance.dart';
+import '../../../cumulative/domain/money_minor_units.dart';
+import '../../../cumulative/domain/repositories/cumulative_repository.dart';
+import '../../../cumulative/presentation/widgets/money_text.dart';
 import '../../../sites/domain/repositories/sites_repository.dart';
 import '../../domain/entities/certificate.dart';
 import '../../domain/entities/certificate_status.dart';
@@ -34,6 +38,7 @@ class AdminCertificatePage extends StatelessWidget {
       create: (context) => AdminCertificateCubit(
         context.read<CertificatesRepository>(),
         context.read<SitesRepository>(),
+        context.read<CumulativeRepository>(),
       )..open(certificateId),
       child: _AdminCertificateView(
         certificateId: certificateId,
@@ -182,6 +187,13 @@ class _LoadedView extends StatelessWidget {
                 SizedBox(height: spacing.sm),
               ],
               SizedBox(height: spacing.lg),
+              if (state.siteTotals case final totals?) ...[
+                _DeclaredVarianceRow(
+                  declared: certificate.declaredTestsTotal,
+                  computed: totals.testsTotalInclusive,
+                ),
+                SizedBox(height: spacing.lg),
+              ],
               _actions(context, cubit, busy),
             ],
           ),
@@ -330,4 +342,75 @@ void _showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// The site's declared cumulative tests total against the system's inclusive
+/// one (approved plus under review), shown above the sign action so the owner
+/// sees the gap before signing. Information only: it never disables an action.
+class _DeclaredVarianceRow extends StatelessWidget {
+  const _DeclaredVarianceRow({required this.declared, required this.computed});
+
+  final String? declared;
+  final String computed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = theme.extension<AppSpacing>()!;
+    final l10n = AppLocalizations.of(context);
+    final variance = declaredVariance(declared: declared, computed: computed);
+    final (verdict, attention) = switch (variance) {
+      Matches() => (l10n.declaredVarianceMatches, false),
+      Differs(:final signedMinorUnits) => (
+        l10n.declaredVarianceDiffers(
+          '${signedMinorUnits > 0 ? '+' : ''}'
+          '${groupMoneyDigits(minorUnitsToAmount(signedMinorUnits))}',
+        ),
+        true,
+      ),
+      NoDeclaredFigure() => (l10n.declaredVarianceMissing, false),
+      Unreadable() => (l10n.declaredVarianceUnreadable, true),
+    };
+    final verdictColor = attention
+        ? theme.colorScheme.tertiary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.declaredVarianceTitle, style: theme.textTheme.titleSmall),
+            SizedBox(height: spacing.sm),
+            if (declared case final declared?)
+              _figure(l10n.declaredTestsTotalLabel, declared, theme),
+            _figure(l10n.computedBySystemLabel, computed, theme),
+            SizedBox(height: spacing.xs),
+            Row(
+              children: [
+                if (attention) ...[
+                  Icon(Icons.info_outline, size: 18, color: verdictColor),
+                  SizedBox(width: spacing.xs),
+                ],
+                Expanded(
+                  child: Text(
+                    verdict,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: verdictColor),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _figure(String label, String amount, ThemeData theme) => Row(
+    children: [
+      Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+      MoneyText(amount, style: theme.textTheme.bodyMedium),
+    ],
+  );
 }

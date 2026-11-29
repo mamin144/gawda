@@ -11,6 +11,8 @@ import 'package:gawda_app/features/certificates/presentation/pages/site_dashboar
 import 'package:gawda_app/features/certificates/presentation/pages/site_records_page.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
+import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
+import 'package:gawda_app/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -23,6 +25,8 @@ class MockCertificatesRepository extends Mock implements CertificatesRepository 
 class MockSitesRepository extends Mock implements SitesRepository {}
 
 class MockCumulativeRepository extends Mock implements CumulativeRepository {}
+
+class MockDashboardRepository extends Mock implements DashboardRepository {}
 
 const _s1 = Site(id: 's1', code: 'A01', name: 'North Tower', isActive: true);
 
@@ -45,11 +49,16 @@ void main() {
   late MockCertificatesRepository certs;
   late MockSitesRepository sites;
   late MockCumulativeRepository cumulative;
+  late MockDashboardRepository dashboard;
+
+  setUpAll(() => registerFallbackValue(const PeriodRef(year: 2026, month: 1, half: 1)));
 
   setUp(() {
     certs = MockCertificatesRepository();
     sites = MockSitesRepository();
     cumulative = MockCumulativeRepository();
+    dashboard = MockDashboardRepository();
+    when(() => dashboard.periodLateness(any())).thenAnswer((_) async => const Right([]));
     when(() => sites.list()).thenAnswer((_) async => const Right([_s1]));
     // The site dashboard carries the cumulative card, which reads its own
     // figures; these stubs keep this file's subject the certificate views.
@@ -80,8 +89,11 @@ void main() {
     await cubit.loadSitesAndRecords();
     await tester.pumpWidget(
       wrapLocalized(
-        RepositoryProvider<CumulativeRepository>.value(
-          value: cumulative,
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<CumulativeRepository>.value(value: cumulative),
+            RepositoryProvider<DashboardRepository>.value(value: dashboard),
+          ],
           child: BlocProvider.value(value: cubit, child: page),
         ),
       ),

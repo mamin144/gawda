@@ -16,6 +16,7 @@ import '../../features/certificates/presentation/pages/admin_records_page.dart';
 import '../../features/certificates/presentation/pages/review_queue_page.dart';
 import '../../features/certificates/presentation/pages/site_shell.dart';
 import '../../features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
+import '../../features/dashboard/presentation/widgets/period_section.dart';
 import '../../features/cumulative/presentation/pages/site_finance_page.dart';
 import '../../features/sites/presentation/pages/sites_page.dart';
 import '../../features/users/presentation/pages/users_page.dart';
@@ -69,7 +70,10 @@ GoRouter buildRouter(SessionCubit cubit) => GoRouter(
         // the admin root rather than a page behind it. The per-site drill-down
         // sits under its own segment: a ':siteId' child of '/admin' would
         // swallow '/admin/sites'.
-        GoRoute(path: '/admin', builder: (context, state) => const CumulativeDashboardPage()),
+        GoRoute(
+          path: '/admin',
+          builder: (context, state) => const CumulativeDashboardPage(footer: PeriodSection()),
+        ),
         GoRoute(
           path: '/admin/finance/:siteId',
           builder: (context, state) => SiteFinancePage(siteId: state.pathParameters['siteId']!),

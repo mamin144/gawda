@@ -12,6 +12,8 @@ import 'package:gawda_app/features/auth/presentation/bloc/session_cubit.dart';
 import 'package:gawda_app/features/auth/presentation/pages/login_page.dart';
 import 'package:gawda_app/features/admin/presentation/admin_shell.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
+import 'package:gawda_app/features/certificates/domain/certificate_periods.dart';
+import 'package:gawda_app/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/site_shell.dart';
@@ -35,15 +37,20 @@ class MockUsersRepository extends Mock implements UsersRepository {}
 
 class MockCumulativeRepository extends Mock implements CumulativeRepository {}
 
+class MockDashboardRepository extends Mock implements DashboardRepository {}
+
 void main() {
   late MockAuthRepository repo;
   late MockSitesRepository sitesRepo;
   late MockCertificatesRepository certsRepo;
   late MockUsersRepository usersRepo;
   late MockCumulativeRepository cumulativeRepo;
+  late MockDashboardRepository dashboardRepo;
 
   const admin = AppUser(id: 'a', fullName: 'مدير (seed)', role: UserRole.admin, isActive: true);
   const site = AppUser(id: 's', fullName: 'موقع (seed)', role: UserRole.siteUser, isActive: true);
+
+  setUpAll(() => registerFallbackValue(const PeriodRef(year: 2026, month: 1, half: 1)));
 
   setUp(() {
     repo = MockAuthRepository();
@@ -55,7 +62,12 @@ void main() {
     usersRepo = MockUsersRepository();
     when(() => usersRepo.list()).thenAnswer((_) async => const Right(<ManagedUser>[]));
     cumulativeRepo = MockCumulativeRepository();
+    dashboardRepo = MockDashboardRepository();
+    when(() => dashboardRepo.periodLateness(any())).thenAnswer((_) async => const Right([]));
     when(() => cumulativeRepo.siteTotals()).thenAnswer((_) async => const Right([]));
+    // The site shell's entry tab loads the collections form, which reads the
+    // bucket reference data.
+    when(() => cumulativeRepo.buckets()).thenAnswer((_) async => const Right([]));
     when(() => cumulativeRepo.grandTotal()).thenAnswer(
       (_) async => const Right(
         QualityGrandTotal(
@@ -78,6 +90,7 @@ void main() {
       RepositoryProvider<CertificatesRepository>.value(value: certsRepo),
       RepositoryProvider<UsersRepository>.value(value: usersRepo),
       RepositoryProvider<CumulativeRepository>.value(value: cumulativeRepo),
+      RepositoryProvider<DashboardRepository>.value(value: dashboardRepo),
     ],
     child: BlocProvider<SessionCubit>.value(
       value: cubit,

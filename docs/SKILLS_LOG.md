@@ -457,3 +457,175 @@ SKILLS APPLIED:
 - Degradation is deliberate throughout: a figure the database could not have produced never takes a chart down — the ring falls back to an em dash, the bar draws nothing, and the row sinks to the bottom of the ranking but is never dropped from the list.
 - `flutter-add-widget-test` — 13 new widget tests across the ring and the chart, plus the dashboard page test rescoped: the two grand totals the ring legend legitimately repeats are now matched inside `GrandTotalHeader`, and the site card is reached with `ensureVisible` because the charts push it below the 600 px test fold.
 - `dart-run-static-analysis` / `verification-before-completion` — `dart format lib test` 183 files / 0 changed, `flutter analyze` `No issues found! (ran in 7.7s)`, `flutter test` `00:53 +470: All tests passed!`, all run and read before this claim. The APK build is NOT re-run in this task and stays unproven since `de257c1`.
+
+### Two-forms plan, Task 7: the declared variance (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) is not installed, as in every phase log since P4; Task 7 touches no bloc code.
+
+SKILLS APPLIED:
+- `test-driven-development` — the code and test were found uncommitted from the previous session with no RED on record, so RED was reproduced before any claim: with `declared_variance.dart` moved aside the test failed to load ("Error when reading … declared_variance.dart", the plan's Expected), and with it restored `00:00 +8: All tests passed!`. A mutant that catches `StateError` instead of `FormatException` failed the Unreadable tests, so Review Focus 1 is guarded by a test that can fail, not only by a test that compiles.
+- `dart-use-pattern-matching` — `DeclaredVariance` is a `sealed` hierarchy so the Task 9/10 views must switch over all four outcomes exhaustively; `Differs` carries value equality so tests and widgets compare outcomes, not fields.
+- `dart-add-unit-test` — one `group`, one behaviour per `test`, file mirrors `lib/`.
+- AGENTS.md "no money in a `double`" — integer piastres through `amountToSignedMinorUnits`, no `num.parse`.
+- `verification-before-completion` — `dart format lib test` 189 files / 0 changed, `flutter analyze` `No issues found! (ran in 9.6s)`, `flutter test` `00:18 +501: All tests passed!`, run and read before this entry. No migration in this task, so pgTAP and builds were not re-run.
+
+### Two-forms plan, Task 8: the period picker (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `test-driven-development` — `period_picker_test.dart` written first and watched fail on the plan's Expected (file does not exist), then `+6` GREEN. The first GREEN attempt failed 3 tests because a closed `DropdownButton` builds only its selected item; that was a defect in the test's assumption, so the test was corrected to read `DropdownButton.items` and to open the menu before checking labels, and the production code was not bent to fit. A mutant that drops the prepend of an old stored period failed with Flutter's own "There should be exactly one item with [DropdownButton]'s value" assertion, so Review Focus 3 is guarded by a test that can fail.
+- `flutter-add-widget-test` — `wrapLocalized` harness (Arabic RTL, real theme), tap-open-tap selection, `takeException()` asserted null for the old-period case.
+- `dart-use-pattern-matching` — month names as a switch expression with a fail-loud arm for an impossible month, never a silent fallback.
+- `flutter-build-responsive-layout` / `ui-ux-pro-max` — the filter-bar precedent kept: `isExpanded: true` so long Arabic labels ellipsize instead of overflowing, a visible label (`فترة الشهادة`) rather than a placeholder-only field.
+- AGENTS.md "UI strings through localization" — every label, month name and the field label are arb keys; `periodLabel` left untouched for the admin screens as the plan requires.
+- `verification-before-completion` — `dart format lib test` 191 files / 0 changed, `flutter analyze` `No issues found! (ran in 8.6s)`, `flutter test` `00:14 +507: All tests passed!`, run and read before this entry.
+
+### Two-forms plan, Task 9: the two forms (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `systematic-debugging` / `audit-context-building` (follow the calls) — before building the collections form, the plan's "upload first, insert only on success" (Review Focus 5) was traced into the schema: `collection_attachments.collection_id` is `not null references public.site_collections`, the site's insert grant excludes `id`, and the global `sha256` unique index can refuse the letter after the receipt is in. Two client calls cannot satisfy the plan, so it was stopped and put to the owner, who chose a database function.
+- `supabase` / `supabase-postgres-best-practices` — `public.record_site_collection` is `security invoker` with `set search_path = ''`, so every existing grant and policy still decides; `execute` revoked from `public, anon`, granted to `authenticated`; `#variable_conflict use_column` because its `returns table` columns share names with the tables it writes; money returned `::text`. pgTAP `21_record_site_collection` (13 assertions) covers invoker-ness, anon refusal, the fixed bucket, the declared figure, the duplicate scan and a bad path each leaving **no receipt behind**, another site, and a negative amount. **Not yet run: the migration is not created or applied** (no Supabase CLI or project link on this account — see `docs/P6_CHECKPOINT.md`).
+- `test-driven-development` — every piece RED first: repository (`recordSiteCollection` undefined), cubit (file missing), collections form (file missing), tests tab (`computedTestsTotals` undefined), shell (`kTestsTabKey` undefined), `refreshTotals` (undefined). Three failures on the way were test defects, fixed in the tests and not by bending code: the auto-save created the draft before the explicit save (so `updateDraft` was stubbed and the auto-save's create asserted), the taller form left the signed-copy button unbuilt (`scrollUntilVisible` on the list's scrollable), and the shell harness lacked the dashboard's `grandTotal` stub.
+- `flutter-add-widget-test` — the picker is an injected `LetterPicker` seam, so no platform channel runs in tests; the withdrawn delete/remove tests were rewritten to assert the withdrawal in every status rather than deleted.
+- `flutter-apply-architecture-best-practices` — the certificates feature does not read the cumulative cubit: the shell passes a `siteId → inclusive total` map into `CertificateEntryBody`.
+- `dart-use-pattern-matching` — the variance warning is an exhaustive switch over the sealed `DeclaredVariance`; load results are matched as a record of two `Either`s.
+- AGENTS.md "no money in a `double`" — the difference shown in the warning is rebuilt from integer piastres.
+- `verification-before-completion` — `dart format lib test` 198 files / 0 changed, `flutter analyze` `No issues found! (ran in 7.8s)`, `flutter test` `00:13 +535: All tests passed!`. pgTAP and builds not run (see above).
+
+Rulings made in Task 9 (owner said "do the best"):
+- The letter and its receipt are written by one database function, not two client calls — the only way no receipt counts without its letter. Owner approved. Cost if wrong: one extra migration.
+- The collections form offers a site picker when the user can see more than one site (`sites` / `selectSite` beyond the plan's interface), as the certificate form does. Cost if wrong: an unused dropdown for single-site users, who never see it.
+- An unreadable declared figure is saved as empty, with a warning saying so (`declaredVarianceUnreadable`, wording mine), because the plan says it must not block a save and `numeric` cannot store it. Cost if wrong: a site retypes a figure.
+- A duplicate from either form reads `attachmentDuplicate` through `entryFailureMessage`, since a file hash is the only unique value a site can collide with there.
+- `SiteCollectionCubit.refreshTotals()` rereads the figures quietly when a certificate changes status, so the inclusive total does not go stale after a submit.
+- Q33 raised, not guessed: a draft is not in the inclusive total, so its own amount shows as a gap until it is submitted.
+
+### Two-forms plan, Task 10: the variance on the admin review page (29 November 2026)
+
+SKILLS LOADED: same set as Task 7 above, same session.
+
+SKILLS APPLIED:
+- `test-driven-development` — cubit and page tests RED first, failing exactly as the plan expected ("Too many positional arguments: 2 allowed, but 3 found"), then `+32` GREEN. Two refactors went first and stayed green before any new behaviour: the Task 9 key rename and `minorUnitsToAmount` moved into `money_minor_units.dart`, the latter with its own tests including a round trip through `amountToSignedMinorUnits`.
+- `dart-use-pattern-matching` — the row's verdict is one exhaustive switch over the sealed `DeclaredVariance` returning a `(text, attention)` record; the loaded totals are bound with `if (state.siteTotals case final totals?)`.
+- `flutter-add-widget-test` — the row is asserted to sit above the approve action by layout position, and the RLS-hidden case asserts `takeException()` is null with both actions still offered.
+- `ui-ux-pro-max` — the gap is never carried by colour alone: the verdict is text with a sign (`+25.00` / `-25.00`) and an icon; grouped digits forced LTR through `MoneyText`.
+- AGENTS.md "no money in a `double`" — the signed gap is rebuilt from integer piastres.
+- `verification-before-completion` — `dart format lib test` 198 files / 0 changed, `flutter analyze` `No issues found!`, `flutter test` `00:13 +546: All tests passed!`.
+
+Rulings made in Task 10:
+- `declaredVarianceUnreadable` is the plan's admin key, so my Task 9 site-side hint was renamed `declaredFigureUnreadableHint`. Cost if wrong: none; both strings are still there.
+- The totals are kept through approve/return/reopen rather than re-read. Approval does not move the inclusive total; a return does, but the page is about that certificate and the admin reopens it fresh. Cost if wrong: a stale figure on a page the admin has just acted on.
+
+### Two-forms plan, Task 11 so far: builds (29 November 2026)
+
+- `verification-before-completion` — Step 2 (Dart set) is ticked on the Task 10 run: `dart format lib test` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `+546`. Step 3: `flutter build web` → `√ Built build\web` (exit 0, `main.dart.js` 4,057,538 bytes). `flutter build apk --debug` → **failed, exit 1: `No Android SDK found`**; there is no Android SDK anywhere on this Windows account, so the APK has not been built since `de257c1` and the two-forms work is unproven on Android. Step 3 stays unticked. Step 1 (pgTAP) waits on the `record_site_collection` migration. Read the build's own exit code, not the wrapper's: the background shell reported 0 while flutter returned 1.
+
+### Two-forms plan: report (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) is not installed, as in every phase log since P4.
+
+What was built (plan `docs/superpowers/plans/2026-11-28-site-entry-two-forms.md`, Tasks 7–11, on top of Tasks 1–6 from 28 November):
+- Task 7 `3c3d030` — `declaredVariance`: a sealed comparison of a declared figure against the computed one in integer piastres.
+- Task 8 `db3fe57` — `PeriodPicker`: half-month periods instead of a date, widened for an old stored period.
+- Task 9 `ae0b275` + `203d6ff` — one entry page with الاختبارات and التحصيلات tabs; declared totals beside the system figure with an inline, never-blocking warning; the site user's delete and remove buttons withdrawn; a letter and its receipt recorded all or nothing through `public.record_site_collection` (migration `20261129153012`, applied to DEV).
+- Task 10 `6b3ebbb` — the declared/computed/gap card on the admin review page, above the sign action.
+- Task 11 `76d791e` — verification; the private-function allowlist in `03_certificates` updated for the letter path check that `f64fbb4` added.
+
+Commands run and results (29 November):
+- `dart format lib test` → 198 files, 0 changed.
+- `flutter analyze` → `No issues found!`
+- `flutter test` → `00:13 +546: All tests passed!` (501 before Task 7; 45 added by Tasks 7–10).
+- `bash supabase/tests/run_remote.sh` → `Files=22, Result: PASS`, 568 assertions. The first run failed one assertion (`03_certificates` test 6, the allowlist), fixed in `76d791e`, then the whole suite was rerun.
+- `flutter build web` → `√ Built build\web`.
+- `flutter build apk --debug` → **not built**: `No Android SDK found` on this Windows account. Task 11 step 3 stays open; a reminder is set for the owner for 30 November 10:20.
+
+Tests added: `declared_variance_test` (8), `period_picker_test` (6), `money_minor_units_test` +3, `cumulative_repository_impl_test` +4, `site_collection_cubit_test` (8), `site_collection_entry_body_test` (7), `site_shell_test` (3), `certificate_entry_page_test` +7 (3 withdrawn-affordance tests rewritten), `admin_certificate_cubit_test` +3, `admin_certificate_page_test` +5; pgTAP `21_record_site_collection` (13).
+
+Deviations from the plan, each a ruling recorded above: the database function `record_site_collection` (owner approved; the plan's two-call order could not guarantee a letter); the collections form's site picker; an unreadable declared figure saved as empty with a warning; `entryFailureMessage` for duplicate scans; `refreshTotals` after a certificate changes status; the Task 9 hint renamed so `declaredVarianceUnreadable` keeps the plan's admin meaning; the totals kept through admin actions. The plan expected 21 pgTAP files; there are 22 because of test 21.
+
+New open question: Q33 (a draft's own amount shows as a gap in the declared tests comparison until it is submitted).
+
+Environment set up this session: Flutter at `C:\flutter\bin` (not on Git Bash's PATH); Supabase CLI 3.4.0 at `D:\Default Project\gawda\tools\supabase-cli-3.4.0` (official release, SHA-256 checked), logged in and linked; the owner's pgpass line in place for `run_remote.sh`; git commits made with `-c user.name=m.amin -c user.email=mimoamin70@gmail.com` because this account has no git identity.
+
+SKILLS APPLIED: see the per-task entries above (Tasks 7, 8, 9, 10, 11 builds). Across the plan, the rules that changed the code most: `test-driven-development` (every piece RED first; three test-assumption failures fixed in the tests, never by bending code), `audit-context-building` (following `collection_id` into the schema is what surfaced the two-call defect), `supabase-postgres-best-practices` (security-invoker function, fixed `search_path`, explicit execute grants), `verification-before-completion` (the APK and the first pgTAP run reported as failed, not glossed).
+
+### P6 (amended plan), Task 2: lateness by due day and the period data layer (29 November 2026)
+
+SKILLS LOADED: the P6 set (P4 list + `supabase-postgres-best-practices`), same session as the two-forms plan; `writing-plans` for the amendment.
+
+SKILLS APPLIED:
+- `writing-plans` — the P6 plan amended in place (`ac11c7c`) rather than rewritten: a dated section that says which original parts the owner's rulings withdraw, how each remaining task now reads with exact SQL and Dart signatures, and five marked calls (C1 Cairo dates, C2 current `submitted_at`, C3 nothing late before its due day, C4 default period, C5 export set).
+- `supabase-postgres-best-practices` — `period_due_date` is `immutable`, `period_lateness` `stable`, both `security invoker` with `search_path = ''` and execute revoked from `public, anon`; `certificate_period_sums` re-created with `create or replace` (same signature, grants kept) ordered by name (Q27); lateness uses two lateral joins instead of a `group by` over every certificate column.
+- `test-driven-development` — pgTAP `22_p6_period_lateness` (12) RED on "function public.period_due_date does not exist", GREEN after the push, with the Cairo boundary pinned (23:30 UTC on the 18th is late); `13_p6_dashboard` re-run to prove the re-ordering broke nothing. Dart entities (8) and repository (6) RED on missing files, then GREEN.
+- `flutter-implement-json-serialization` / `dart-use-pattern-matching` — `fromJson` with switch expressions; money must arrive as `String` and throws on a number (the original Review Focus 1); unknown status or lateness throws.
+- `verification-before-completion` — `dart format` 2 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +560: All tests passed!`, pgTAP 22 + 13 `PASS` against DEV.
+
+### P6 (amended plan), Task 3: CSV encoder and exporter (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — `csv_test` (9) RED on the missing file, then GREEN.
+- `insecure-defaults` / `sharp-edges` thinking carried in from R7, re-ruled: G1's override puts the signed remaining figure into exports, so `-` is now escaped **unless the whole field is a plain number** — `-120.00` stays a number, `-2+3+cmd|x` becomes text. Ruling: R7 amended. Cost if wrong: a site name that is literally a negative number would be left unescaped, which is harmless.
+- `flutter-apply-architecture-best-practices` — the platform write sits behind `CsvExporter`, so pages are tested with a fake; the interface and `FilePickerCsvExporter` share one file instead of the plan's two (ruling: ten lines did not earn a file).
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +569: All tests passed!`.
+
+### P6 (amended plan), Task 4B: the period section of the admin dashboard (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — due-day helper (5) and cubit (6) RED on missing files, then GREEN; section widget (5) RED, then GREEN. One analyzer lint (`prefer_initializing_formals`) fixed before the commit.
+- `flutter-apply-architecture-best-practices` — `CumulativeDashboardPage` gained an optional `footer` and only the router passes `PeriodSection()`, so the dashboard's own tests and the app-level tests did not have to learn the period repositories; `PeriodSection` owns its `DashboardCubit`.
+- `dart-use-pattern-matching` — the lateness subtitle and the state are exhaustive switches over sealed types and the `Lateness` enum.
+- `ui-ux-pro-max` — every status tile carries its Arabic label beside its colour and shows an explicit zero; tiles are ≥ 48 dp; a `Wrap` reflows the filters and tiles at 360 px (tested, no overflow); late sites, in-review and returned certificates each say why they need attention, and the empty list says so in words.
+- `flutter-add-widget-test` — navigation to `/admin/review/<id>` tested through a real `GoRouter`, not a callback.
+- AGENTS.md "never guess a business rule" — the due-day rule is mirrored in Dart only to pick the default period; the database still decides lateness. Ruling: two copies of the rule, pinned to the same four cases by pgTAP 22 and `period_due_test`. Cost if wrong: the section could open on a period one step off; lateness itself stays correct.
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +585: All tests passed!`. Not checked in the running app: that needs a real DEV sign-in.
+
+### P6 (amended plan), Task 5: CSV exports (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — row builders (3), `CsvExportButton` (3) and one export test per page (2), each RED first. One failure on the way was my own edit (a `\r\n` written into the Dart source as real line breaks), fixed in the tests.
+- `flutter-apply-architecture-best-practices` — headers and column order live in pure builders (`cumulativeTotalsCsv`, `certificatesCsv`), testable without a widget; both pages take an injected `CsvExporter`; one shared `CsvExportButton` instead of two copies; the fake exporter moved to `test/helpers/`.
+- `ui-ux-pro-max` — the outcome is always said in words (saved / cancelled / mapped failure) and never leaves a spinner; a cancel is neutral, not an error.
+- AGENTS.md "money is never a double" — every figure is exported verbatim as the text PostgreSQL produced, including the signed remaining figure.
+- Rulings: the records export writes the rows currently listed (the admin's filters are what they export), not every page; a certificate whose site the caller cannot see keeps its row with the id in place of a name. Cost if wrong: an admin wanting everything must page to the end first.
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:15 +593: All tests passed!`.
+
+### P6 (amended plan), Task 6: the site dashboard says when the site is late (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — `site_lateness_notice_test` (5) RED on the missing widget, then GREEN; the three harnesses that render the site dashboard (`site_pages_test`, `site_shell_test`, `app_router_test`) were given a `DashboardRepository` stub rather than the widget being made to tolerate a missing provider.
+- `supabase` — the notice passes no site argument: RLS on `period_lateness` returns only the user's own sites (pgTAP 22 pins it).
+- `ui-ux-pro-max` — information, not an error: a tertiary-container card with an icon and words, the site name only when the user has more than one site, and nothing at all when the read fails or the site is on time.
+- `verification-before-completion` — `dart format` 0 changed, `flutter analyze` `No issues found!`, `flutter test` `00:16 +598: All tests passed!`.
+
+### P6 — Dashboards and reports: phase report (29 November 2026)
+
+SKILLS LOADED: `using-superpowers`, `audit-context-building`, `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `dart-add-unit-test`, `dart-use-pattern-matching`, `dart-run-static-analysis`, `systematic-debugging`, `verification-before-completion`, `finishing-a-development-branch`, `flutter-apply-architecture-best-practices`, `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `ui-ux-pro-max`, `supabase`, `supabase-postgres-best-practices`. `flutter-bloc` (P2 list) not installed, as in every phase since P4.
+
+What was built in P6 (plan `docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md`, amended `ac11c7c`):
+- Task 1 (earlier, 25 Nov): period aggregates in SQL and the period index.
+- Task 4A (earlier, 28 Nov): `/admin` became the cumulative dashboard with hand-built charts.
+- Task 2 `7789570`: `period_due_date`, `period_lateness` (Q26 due days, Cairo dates), period sums in name order (Q27); the dashboard data layer.
+- Task 3 `b6dc816`: RFC 4180 CSV encoder with formula-injection guard; UTF-8-BOM exporter.
+- Task 4B `d589ef5`: the period section at the foot of the admin dashboard — status tiles, per-site period sums, "تحتاج انتباه" (late, in review, returned).
+- Task 5 `6d1b081`: CSV export of the cumulative site table and the records list.
+- Task 6 `63903f0`: the site dashboard's lateness notice.
+
+Commands and results (29 November, on `63903f0`):
+- `dart format lib test` → 221 files, 0 changed. `flutter analyze` → `No issues found!`. `flutter test` → `00:16 +598: All tests passed!` (546 before P6's remaining tasks; 52 added).
+- `bash supabase/tests/run_remote.sh` → `Files=23, Result: PASS`, 580 assertions (pgTAP 22 added, 12).
+- `flutter build web --no-web-resources-cdn` (with the DEV URL and publishable key) → `√ Built build\web`; served through the Cloudflare quick tunnel, public link answering 200.
+- `flutter build apk --debug` → not run: no Android SDK on this account (owner reminded 30 Nov 10:20).
+
+Final review: **self-review (no subagent dispatched — the session does not start sub-agents unless the owner asks)**, against the original plan's eight Review Focus items, each traced to a test (money as text: `dashboard_totals_test`; isolation: pgTAP 22/13; CSV quoting and injection: `csv_test`; deleted/archived: pgTAP 13/22; empty period zeros: `period_section_test` + pgTAP 13; empty attention list: `period_section_test`; 360 px: `period_section_test`; cancel vs failure: `csv_export_button_test`). No Critical or Important finding. A self-review by the author is weaker than a fresh reviewer; the owner decides whether it is enough before merge.
+
+Deferred minors:
+- The CSV sorts site names with Dart's code-unit compare, while SQL sorts with the database collation; Arabic names could order slightly differently in the CSV than on screen.
+- The default period uses the device's date, while lateness uses Cairo time; a device far from Egypt near midnight could open one period off (lateness itself stays correct).
+- The records CSV exports the rows currently loaded (100 per page), not every page.
+
+Rulings made in P6 (in order): the amendment's C1–C5 (Cairo dates; current `submitted_at`; nothing late before its due day; default period = the latest that fell due; export set = cumulative table + records); R7 amended so a leading `-` is escaped unless the field is a plain number; exporter interface and implementation in one file; the due-day rule mirrored in Dart only to pick the default period; the period section passed as an optional `footer` by the router; lateness never filtered by site; the records export writes the listed rows.
+
+New open questions: none (Q33 from the two-forms plan stays with the owner).

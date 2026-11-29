@@ -149,6 +149,33 @@
       "half": {"type": "int"}
     }
   },
+  "periodHalfFirstLabel": "١ : ١٥ {month} {year}",
+  "@periodHalfFirstLabel": {
+    "placeholders": {
+      "month": {"type": "String"},
+      "year": {"type": "String"}
+    }
+  },
+  "periodHalfSecondLabel": "١٦ : آخر الشهر {month} {year}",
+  "@periodHalfSecondLabel": {
+    "placeholders": {
+      "month": {"type": "String"},
+      "year": {"type": "String"}
+    }
+  },
+  "certificatePeriodPicker": "فترة الشهادة",
+  "monthName1": "يناير",
+  "monthName2": "فبراير",
+  "monthName3": "مارس",
+  "monthName4": "أبريل",
+  "monthName5": "مايو",
+  "monthName6": "يونيو",
+  "monthName7": "يوليو",
+  "monthName8": "أغسطس",
+  "monthName9": "سبتمبر",
+  "monthName10": "أكتوبر",
+  "monthName11": "نوفمبر",
+  "monthName12": "ديسمبر",
   "attachmentPickCamera": "الكاميرا",
   "attachmentPickGallery": "المعرض",
   "attachmentKindInitial": "مرفق أولي",
@@ -245,6 +272,11 @@
   "totalTests": "إجمالي الاختبارات",
   "totalCollected": "إجمالي المحصل",
   "totalRemaining": "المتبقي",
+  "totalTestsInclusive": "إجمالي الاختبارات شاملًا قيد المراجعة",
+  "totalRemainingInclusive": "المتبقي شاملًا قيد المراجعة",
+  "exportCsv": "تصدير CSV",
+  "exportSaved": "تم حفظ الملف",
+  "exportCancelled": "أُلغي الحفظ",
   "pendingTests": "قيد المراجعة",
   "overpaidMarker": "محصل بالزيادة",
   "openingSettled": "مسدد سابق",
@@ -266,6 +298,33 @@
   "collectionsEmpty": "لا توجد تحصيلات مسجلة",
   "collectionDeleteReason": "سبب الحذف",
   "collectionAmountInvalid": "أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا",
+  "entryTabTests": "الاختبارات",
+  "entryTabCollections": "التحصيلات",
+  "declaredTestsTotalLabel": "إجمالي الاختبارات حتى تاريخه",
+  "declaredCollectedTotalLabel": "إجمالي ما تم تحصيله",
+  "computedBySystemLabel": "حسب النظام",
+  "declaredVarianceHint": "الرقم المكتوب يختلف عن حسب النظام بمقدار {difference}",
+  "@declaredVarianceHint": {
+    "placeholders": {
+      "difference": {"type": "String"}
+    }
+  },
+  "declaredFigureUnreadableHint": "تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط",
+  "declaredVarianceTitle": "الإجمالي المكتوب مقابل حسب النظام",
+  "declaredVarianceMatches": "مطابق لحسب النظام",
+  "declaredVarianceDiffers": "الفرق {difference}",
+  "@declaredVarianceDiffers": {
+    "placeholders": {
+      "difference": {"type": "String"}
+    }
+  },
+  "declaredVarianceMissing": "لم يكتب الموقع إجماليًا على الشهادة",
+  "declaredVarianceUnreadable": "تعذّرت مقارنة الرقمين",
+  "letterDateLabel": "تاريخ آخر جواب",
+  "letterAmountLabel": "المبلغ المدفوع في الجواب",
+  "letterAttachmentLabel": "مرفق الجواب",
+  "attachmentRequired": "المرفق مطلوب",
+  "collectionRecorded": "تم تسجيل التحصيل",
   "errorAmountZero": "المبلغ لا يمكن أن يكون صفرًا",
   "errorSettledExceedsWorks": "مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل",
   "collectionRate": "نسبة التحصيل",
@@ -296,5 +355,38 @@
       }
     }
   },
-  "dashboardTitle": "لوحة الجودة المالية"
+  "dashboardTitle": "لوحة الجودة المالية",
+  "dashboardPeriodSectionTitle": "متابعة الفترة",
+  "dashboardStatusPanelTitle": "الشهادات حسب الحالة",
+  "dashboardPeriodTotalsTitle": "مبالغ شهادات الفترة لكل موقع",
+  "dashboardCertificateCount": "عدد الشهادات",
+  "dashboardTotalAmount": "مجموع المبالغ",
+  "dashboardNeedsAttentionTitle": "تحتاج انتباه",
+  "dashboardNeedsAttentionEmpty": "لا شيء يحتاج انتباهًا في هذه الفترة",
+  "dashboardLateNotSubmitted": "لم تُرفع حتى موعد {date}",
+  "@dashboardLateNotSubmitted": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "siteLateNotSubmitted": "شهادة فترة {period} لم تُرفع وكان موعدها {date}",
+  "@siteLateNotSubmitted": {
+    "placeholders": {
+      "period": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "siteLateSubmitted": "رُفعت شهادة فترة {period} بعد موعدها {date}",
+  "@siteLateSubmitted": {
+    "placeholders": {
+      "period": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "dashboardLateSubmitted": "رُفعت متأخرة في {date}",
+  "@dashboardLateSubmitted": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  }
 }

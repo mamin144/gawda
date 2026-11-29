@@ -372,6 +372,55 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String periodHalfFirstLabel(String month, String year) {
+    return '١ : ١٥ $month $year';
+  }
+
+  @override
+  String periodHalfSecondLabel(String month, String year) {
+    return '١٦ : آخر الشهر $month $year';
+  }
+
+  @override
+  String get certificatePeriodPicker => 'فترة الشهادة';
+
+  @override
+  String get monthName1 => 'يناير';
+
+  @override
+  String get monthName2 => 'فبراير';
+
+  @override
+  String get monthName3 => 'مارس';
+
+  @override
+  String get monthName4 => 'أبريل';
+
+  @override
+  String get monthName5 => 'مايو';
+
+  @override
+  String get monthName6 => 'يونيو';
+
+  @override
+  String get monthName7 => 'يوليو';
+
+  @override
+  String get monthName8 => 'أغسطس';
+
+  @override
+  String get monthName9 => 'سبتمبر';
+
+  @override
+  String get monthName10 => 'أكتوبر';
+
+  @override
+  String get monthName11 => 'نوفمبر';
+
+  @override
+  String get monthName12 => 'ديسمبر';
+
+  @override
   String get attachmentPickCamera => 'الكاميرا';
 
   @override
@@ -653,6 +702,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalRemaining => 'المتبقي';
 
   @override
+  String get totalTestsInclusive => 'إجمالي الاختبارات شاملًا قيد المراجعة';
+
+  @override
+  String get totalRemainingInclusive => 'المتبقي شاملًا قيد المراجعة';
+
+  @override
+  String get exportCsv => 'تصدير CSV';
+
+  @override
+  String get exportSaved => 'تم حفظ الملف';
+
+  @override
+  String get exportCancelled => 'أُلغي الحفظ';
+
+  @override
   String get pendingTests => 'قيد المراجعة';
 
   @override
@@ -717,6 +781,62 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا';
 
   @override
+  String get entryTabTests => 'الاختبارات';
+
+  @override
+  String get entryTabCollections => 'التحصيلات';
+
+  @override
+  String get declaredTestsTotalLabel => 'إجمالي الاختبارات حتى تاريخه';
+
+  @override
+  String get declaredCollectedTotalLabel => 'إجمالي ما تم تحصيله';
+
+  @override
+  String get computedBySystemLabel => 'حسب النظام';
+
+  @override
+  String declaredVarianceHint(String difference) {
+    return 'الرقم المكتوب يختلف عن حسب النظام بمقدار $difference';
+  }
+
+  @override
+  String get declaredFigureUnreadableHint =>
+      'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط';
+
+  @override
+  String get declaredVarianceTitle => 'الإجمالي المكتوب مقابل حسب النظام';
+
+  @override
+  String get declaredVarianceMatches => 'مطابق لحسب النظام';
+
+  @override
+  String declaredVarianceDiffers(String difference) {
+    return 'الفرق $difference';
+  }
+
+  @override
+  String get declaredVarianceMissing => 'لم يكتب الموقع إجماليًا على الشهادة';
+
+  @override
+  String get declaredVarianceUnreadable => 'تعذّرت مقارنة الرقمين';
+
+  @override
+  String get letterDateLabel => 'تاريخ آخر جواب';
+
+  @override
+  String get letterAmountLabel => 'المبلغ المدفوع في الجواب';
+
+  @override
+  String get letterAttachmentLabel => 'مرفق الجواب';
+
+  @override
+  String get attachmentRequired => 'المرفق مطلوب';
+
+  @override
+  String get collectionRecorded => 'تم تسجيل التحصيل';
+
+  @override
   String get errorAmountZero => 'المبلغ لا يمكن أن يكون صفرًا';
 
   @override
@@ -744,4 +864,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardTitle => 'لوحة الجودة المالية';
+
+  @override
+  String get dashboardPeriodSectionTitle => 'متابعة الفترة';
+
+  @override
+  String get dashboardStatusPanelTitle => 'الشهادات حسب الحالة';
+
+  @override
+  String get dashboardPeriodTotalsTitle => 'مبالغ شهادات الفترة لكل موقع';
+
+  @override
+  String get dashboardCertificateCount => 'عدد الشهادات';
+
+  @override
+  String get dashboardTotalAmount => 'مجموع المبالغ';
+
+  @override
+  String get dashboardNeedsAttentionTitle => 'تحتاج انتباه';
+
+  @override
+  String get dashboardNeedsAttentionEmpty => 'لا شيء يحتاج انتباهًا في هذه الفترة';
+
+  @override
+  String dashboardLateNotSubmitted(String date) {
+    return 'لم تُرفع حتى موعد $date';
+  }
+
+  @override
+  String siteLateNotSubmitted(String period, String date) {
+    return 'شهادة فترة $period لم تُرفع وكان موعدها $date';
+  }
+
+  @override
+  String siteLateSubmitted(String period, String date) {
+    return 'رُفعت شهادة فترة $period بعد موعدها $date';
+  }
+
+  @override
+  String dashboardLateSubmitted(String date) {
+    return 'رُفعت متأخرة في $date';
+  }
 }

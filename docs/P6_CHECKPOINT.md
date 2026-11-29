@@ -349,3 +349,144 @@ save.**
   `printf '%s\n' 'line' 'line' … | git commit -F - -q`, with an
   apostrophe-free English body.
 - A benign `flutter gen-l10n` notice appears on every build; ignore it.
+
+## Resume point (29 November 2026, night): P6 is complete; next is the merge decision, then P7
+
+P6 Tasks 2, 3, 4B, 5, 6 and 7 are committed (7789570, b6dc816, d589ef5, 6d1b081, 63903f0 + the report). flutter test +598, analyze clean, pgTAP Files=23 PASS (580), web build passes. The phase report and deferred minors are in docs/SKILLS_LOG.md. Open: the APK build (no Android SDK; reminder 30 Nov 10:20), the owner's merge choice for p6-dashboards-reports into p4-site-user-flow (a test merge is clean), Q33, Q5, and P7.
+
+### Earlier note: the two-forms plan is done; next is the P6 plan
+
+The two-forms plan is complete except the APK build (Task 11 step 3: no Android SDK on this account; owner reminder set for 30 November 10:20). pgTAP: Files=22, PASS, 568 assertions after 76d791e. The report is in docs/SKILLS_LOG.md. Next: amend docs/superpowers/plans/2026-11-25-p6-dashboards-reports.md (step 2 of the remaining order below), get the owner to approve it, then P6 Tasks 2, 3, 5, 6, 7.
+
+### Earlier note: Task 11, with one database step open
+
+Tasks 7–10 are committed: `3c3d030` (variance), `db3fe57` (period picker), `ae0b275` (two
+forms), `6b3ebbb` (admin variance row); 55 of 59 plan boxes ticked; `flutter test` `+546`.
+Task 11 (verification) remains: the pgTAP suite and the APK build. `flutter build web` passed on 29 November; `flutter build apk --debug` fails here with `No Android SDK found` (no SDK on this Windows account — the owner installs Android Studio or the command-line SDK, or the APK is built on the old profile). **Update, 29 November 17:40:** the Supabase CLI v3.4.0 is at
+`D:\Default Project\gawda\tools\supabase-cli-3.4.0\supabase.exe` (official release,
+SHA-256 checked), the owner logged in, the repo is linked, and
+`20261129153012_record_site_collection.sql` is **applied to DEV** (`db push --remote
+--include-all --yes`, exit 0; no password needed — CLI v3 initialises a login role).
+Test 21 has **not run yet**: `supabase test db --remote` needs Docker (absent), and
+`run_remote.sh` needs the password line in `%APPDATA%\postgresql\pgpass.conf` (absent).
+CLI v3 notes: close stdin (`< /dev/null`) or `migration new` waits for SQL on it; hosted
+commands need `--yes` in agent runs.
+
+## Task 9 left one database step open (29 November 2026)
+
+Tasks 7, 8 and 9 are committed (`3c3d030`, `db3fe57`, `ae0b275`). Task 9's app side is
+complete and verified (`flutter analyze` clean, `flutter test` `+535`), but **the migration
+that creates `public.record_site_collection` is not created and not applied.** Until it
+lands, recording a letter from the collections tab fails against DEV.
+
+Why the function exists: `collection_attachments.collection_id` must name an existing
+receipt, so "upload the letter, then insert the receipt only on success" (Review Focus 5)
+cannot be done in two client calls; a letter refused after the receipt went in (a duplicate
+scan, a dropped connection) would leave a counted receipt with no letter, and a site user
+cannot delete. The owner chose one security-invoker function that inserts both rows in one
+transaction. Its pgTAP test is committed as
+`supabase/tests/database/21_record_site_collection.test.sql` (`plan(13)`; the next free
+number is now **22**).
+
+Why it is not applied: this Windows account has no Supabase CLI, `supabase/.temp` is
+missing (the project is not linked here), and the pgpass file `run_remote.sh` reads is not
+set up. `flutter` is at `/c/flutter/bin` and is not on Git Bash's PATH; prefix commands with
+`export PATH="/c/flutter/bin:$PATH"`. `psql` 17 is at `/c/Program Files/PostgreSQL/17/bin`.
+
+To finish:
+1. The owner installs the Supabase CLI for this account, runs `supabase login`, then
+   `supabase link --project-ref kbjsonvnbbhvczttvzhv`, and puts the DB password in
+   `%APPDATA%\postgresql\pgpass.conf`. Only the owner handles the password.
+2. `supabase migration new record_site_collection`, paste the SQL below into the new file.
+3. `supabase db push --remote --include-all --yes`.
+4. `bash supabase/tests/run_remote.sh supabase/tests/database/21_record_site_collection.test.sql`
+   — expected: 13 ok — then the whole suite in the background.
+5. Commit the migration on its own: `feat(db): record a site's letter and receipt together`.
+
+```sql
+-- A site records a receipt together with its letter, all or nothing.
+--
+-- collection_attachments.collection_id must name an existing receipt, so a
+-- client cannot write the letter's row before the receipt's. Written as two
+-- calls, a letter refused after the receipt went in (a byte-identical scan,
+-- which the global sha256 index rejects, or a dropped connection) would leave
+-- a receipt that counts in collected_total with no letter behind it, and a
+-- site user has no delete path to remove it. The owner ruled the letter
+-- mandatory (Q22) and deletion theirs alone (Q21).
+--
+-- So both rows are written by one function call, which is one statement and
+-- one transaction: either both stay or neither does. The file itself is
+-- uploaded to Storage by the client before this call, so a failed upload
+-- records nothing at all.
+--
+-- security invoker: every existing grant and policy still decides, exactly as
+-- if the client had inserted the two rows itself (site access, positive
+-- amount, finance_authority only, the letter path matching the receipt date).
+-- The bucket is fixed here, so the caller never names it.
+--
+-- The receipt comes back with its money cast to text, as every money figure
+-- leaves the database.
+
+create function public.record_site_collection(
+  p_site_id uuid,
+  p_collected_on date,
+  p_amount numeric,
+  p_reference text,
+  p_declared_collected_total numeric,
+  p_storage_path text,
+  p_file_name text,
+  p_mime text,
+  p_size_bytes integer,
+  p_sha256 text
+)
+returns table (
+  id uuid,
+  site_id uuid,
+  bucket text,
+  amount text,
+  collected_on date,
+  reference text,
+  notes text,
+  declared_collected_total text
+)
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_collection public.site_collections;
+begin
+  insert into public.site_collections
+    (site_id, bucket, amount, collected_on, reference, declared_collected_total)
+  values
+    (p_site_id, 'finance_authority', p_amount, p_collected_on, p_reference,
+     p_declared_collected_total)
+  returning * into v_collection;
+
+  insert into public.collection_attachments
+    (collection_id, storage_path, file_name, mime, size_bytes, sha256)
+  values
+    (v_collection.id, p_storage_path, p_file_name, p_mime, p_size_bytes, p_sha256);
+
+  return query select
+    v_collection.id,
+    v_collection.site_id,
+    v_collection.bucket,
+    v_collection.amount::text,
+    v_collection.collected_on,
+    v_collection.reference,
+    v_collection.notes,
+    v_collection.declared_collected_total::text;
+end;
+$$;
+
+revoke execute on function public.record_site_collection(
+  uuid, date, numeric, text, numeric, text, text, text, integer, text
+) from public, anon;
+
+grant execute on function public.record_site_collection(
+  uuid, date, numeric, text, numeric, text, text, text, integer, text
+) to authenticated;
+```

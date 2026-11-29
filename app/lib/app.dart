@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/error_view.dart';
+import 'features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'features/audit/domain/repositories/audit_repository.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/bloc/session_cubit.dart';
@@ -25,6 +26,7 @@ class App extends StatefulWidget {
     required this.certsRepo,
     required this.auditRepo,
     required this.cumulativeRepo,
+    required this.dashboardRepo,
   });
 
   final AuthRepository repo;
@@ -33,6 +35,7 @@ class App extends StatefulWidget {
   final CertificatesRepository certsRepo;
   final AuditRepository auditRepo;
   final CumulativeRepository cumulativeRepo;
+  final DashboardRepository dashboardRepo;
 
   @override
   State<App> createState() => _AppState();
@@ -66,6 +69,7 @@ class _AppState extends State<App> {
         RepositoryProvider<CertificatesRepository>.value(value: widget.certsRepo),
         RepositoryProvider<AuditRepository>.value(value: widget.auditRepo),
         RepositoryProvider<CumulativeRepository>.value(value: widget.cumulativeRepo),
+        RepositoryProvider<DashboardRepository>.value(value: widget.dashboardRepo),
       ],
       child: BlocProvider<SessionCubit>.value(
         value: _cubit,

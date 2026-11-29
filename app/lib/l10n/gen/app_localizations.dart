@@ -776,6 +776,96 @@ abstract class AppLocalizations {
   /// **'{year}-{month} (النصف {half})'**
   String periodLabel(int year, String month, int half);
 
+  /// No description provided for @periodHalfFirstLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'١ : ١٥ {month} {year}'**
+  String periodHalfFirstLabel(String month, String year);
+
+  /// No description provided for @periodHalfSecondLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٦ : آخر الشهر {month} {year}'**
+  String periodHalfSecondLabel(String month, String year);
+
+  /// No description provided for @certificatePeriodPicker.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة الشهادة'**
+  String get certificatePeriodPicker;
+
+  /// No description provided for @monthName1.
+  ///
+  /// In ar, this message translates to:
+  /// **'يناير'**
+  String get monthName1;
+
+  /// No description provided for @monthName2.
+  ///
+  /// In ar, this message translates to:
+  /// **'فبراير'**
+  String get monthName2;
+
+  /// No description provided for @monthName3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مارس'**
+  String get monthName3;
+
+  /// No description provided for @monthName4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبريل'**
+  String get monthName4;
+
+  /// No description provided for @monthName5.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايو'**
+  String get monthName5;
+
+  /// No description provided for @monthName6.
+  ///
+  /// In ar, this message translates to:
+  /// **'يونيو'**
+  String get monthName6;
+
+  /// No description provided for @monthName7.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوليو'**
+  String get monthName7;
+
+  /// No description provided for @monthName8.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغسطس'**
+  String get monthName8;
+
+  /// No description provided for @monthName9.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبتمبر'**
+  String get monthName9;
+
+  /// No description provided for @monthName10.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتوبر'**
+  String get monthName10;
+
+  /// No description provided for @monthName11.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوفمبر'**
+  String get monthName11;
+
+  /// No description provided for @monthName12.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديسمبر'**
+  String get monthName12;
+
   /// No description provided for @attachmentPickCamera.
   ///
   /// In ar, this message translates to:
@@ -1334,6 +1424,36 @@ abstract class AppLocalizations {
   /// **'المتبقي'**
   String get totalRemaining;
 
+  /// No description provided for @totalTestsInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الاختبارات شاملًا قيد المراجعة'**
+  String get totalTestsInclusive;
+
+  /// No description provided for @totalRemainingInclusive.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي شاملًا قيد المراجعة'**
+  String get totalRemainingInclusive;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملف'**
+  String get exportSaved;
+
+  /// No description provided for @exportCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي الحفظ'**
+  String get exportCancelled;
+
   /// No description provided for @pendingTests.
   ///
   /// In ar, this message translates to:
@@ -1460,6 +1580,108 @@ abstract class AppLocalizations {
   /// **'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين، ويجوز أن يكون سالبًا'**
   String get collectionAmountInvalid;
 
+  /// No description provided for @entryTabTests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختبارات'**
+  String get entryTabTests;
+
+  /// No description provided for @entryTabCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيلات'**
+  String get entryTabCollections;
+
+  /// No description provided for @declaredTestsTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الاختبارات حتى تاريخه'**
+  String get declaredTestsTotalLabel;
+
+  /// No description provided for @declaredCollectedTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي ما تم تحصيله'**
+  String get declaredCollectedTotalLabel;
+
+  /// No description provided for @computedBySystemLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النظام'**
+  String get computedBySystemLabel;
+
+  /// No description provided for @declaredVarianceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم المكتوب يختلف عن حسب النظام بمقدار {difference}'**
+  String declaredVarianceHint(String difference);
+
+  /// No description provided for @declaredFigureUnreadableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط'**
+  String get declaredFigureUnreadableHint;
+
+  /// No description provided for @declaredVarianceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي المكتوب مقابل حسب النظام'**
+  String get declaredVarianceTitle;
+
+  /// No description provided for @declaredVarianceMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق لحسب النظام'**
+  String get declaredVarianceMatches;
+
+  /// No description provided for @declaredVarianceDiffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق {difference}'**
+  String declaredVarianceDiffers(String difference);
+
+  /// No description provided for @declaredVarianceMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتب الموقع إجماليًا على الشهادة'**
+  String get declaredVarianceMissing;
+
+  /// No description provided for @declaredVarianceUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مقارنة الرقمين'**
+  String get declaredVarianceUnreadable;
+
+  /// No description provided for @letterDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ آخر جواب'**
+  String get letterDateLabel;
+
+  /// No description provided for @letterAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع في الجواب'**
+  String get letterAmountLabel;
+
+  /// No description provided for @letterAttachmentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفق الجواب'**
+  String get letterAttachmentLabel;
+
+  /// No description provided for @attachmentRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفق مطلوب'**
+  String get attachmentRequired;
+
+  /// No description provided for @collectionRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل التحصيل'**
+  String get collectionRecorded;
+
   /// No description provided for @errorAmountZero.
   ///
   /// In ar, this message translates to:
@@ -1507,6 +1729,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لوحة الجودة المالية'**
   String get dashboardTitle;
+
+  /// No description provided for @dashboardPeriodSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الفترة'**
+  String get dashboardPeriodSectionTitle;
+
+  /// No description provided for @dashboardStatusPanelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهادات حسب الحالة'**
+  String get dashboardStatusPanelTitle;
+
+  /// No description provided for @dashboardPeriodTotalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ شهادات الفترة لكل موقع'**
+  String get dashboardPeriodTotalsTitle;
+
+  /// No description provided for @dashboardCertificateCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الشهادات'**
+  String get dashboardCertificateCount;
+
+  /// No description provided for @dashboardTotalAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع المبالغ'**
+  String get dashboardTotalAmount;
+
+  /// No description provided for @dashboardNeedsAttentionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج انتباه'**
+  String get dashboardNeedsAttentionTitle;
+
+  /// No description provided for @dashboardNeedsAttentionEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء يحتاج انتباهًا في هذه الفترة'**
+  String get dashboardNeedsAttentionEmpty;
+
+  /// No description provided for @dashboardLateNotSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرفع حتى موعد {date}'**
+  String dashboardLateNotSubmitted(String date);
+
+  /// No description provided for @siteLateNotSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادة فترة {period} لم تُرفع وكان موعدها {date}'**
+  String siteLateNotSubmitted(String period, String date);
+
+  /// No description provided for @siteLateSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفعت شهادة فترة {period} بعد موعدها {date}'**
+  String siteLateSubmitted(String period, String date);
+
+  /// No description provided for @dashboardLateSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفعت متأخرة في {date}'**
+  String dashboardLateSubmitted(String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
