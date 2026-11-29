@@ -562,3 +562,11 @@ SKILLS APPLIED:
 - `test-driven-development` — pgTAP `22_p6_period_lateness` (12) RED on "function public.period_due_date does not exist", GREEN after the push, with the Cairo boundary pinned (23:30 UTC on the 18th is late); `13_p6_dashboard` re-run to prove the re-ordering broke nothing. Dart entities (8) and repository (6) RED on missing files, then GREEN.
 - `flutter-implement-json-serialization` / `dart-use-pattern-matching` — `fromJson` with switch expressions; money must arrive as `String` and throws on a number (the original Review Focus 1); unknown status or lateness throws.
 - `verification-before-completion` — `dart format` 2 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +560: All tests passed!`, pgTAP 22 + 13 `PASS` against DEV.
+
+### P6 (amended plan), Task 3: CSV encoder and exporter (29 November 2026)
+
+SKILLS APPLIED:
+- `test-driven-development` — `csv_test` (9) RED on the missing file, then GREEN.
+- `insecure-defaults` / `sharp-edges` thinking carried in from R7, re-ruled: G1's override puts the signed remaining figure into exports, so `-` is now escaped **unless the whole field is a plain number** — `-120.00` stays a number, `-2+3+cmd|x` becomes text. Ruling: R7 amended. Cost if wrong: a site name that is literally a negative number would be left unescaped, which is harmless.
+- `flutter-apply-architecture-best-practices` — the platform write sits behind `CsvExporter`, so pages are tested with a fake; the interface and `FilePickerCsvExporter` share one file instead of the plan's two (ruling: ten lines did not earn a file).
+- `verification-before-completion` — `dart format` 1 changed, `flutter analyze` `No issues found!`, `flutter test` `00:18 +569: All tests passed!`.
