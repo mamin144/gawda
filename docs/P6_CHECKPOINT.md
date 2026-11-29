@@ -354,9 +354,15 @@ save.**
 
 Tasks 7–10 are committed: `3c3d030` (variance), `db3fe57` (period picker), `ae0b275` (two
 forms), `6b3ebbb` (admin variance row); 55 of 59 plan boxes ticked; `flutter test` `+546`.
-Task 11 (verification) remains: the pgTAP suite and the APK build. `flutter build web` passed on 29 November; `flutter build apk --debug` fails here with `No Android SDK found` (no SDK on this Windows account — the owner installs Android Studio or the command-line SDK, or the APK is built on the old profile). **The pgTAP suite cannot
-pass until the `record_site_collection` migration below is created and applied** — test 21
-calls it.
+Task 11 (verification) remains: the pgTAP suite and the APK build. `flutter build web` passed on 29 November; `flutter build apk --debug` fails here with `No Android SDK found` (no SDK on this Windows account — the owner installs Android Studio or the command-line SDK, or the APK is built on the old profile). **Update, 29 November 17:40:** the Supabase CLI v3.4.0 is at
+`D:\Default Project\gawda\tools\supabase-cli-3.4.0\supabase.exe` (official release,
+SHA-256 checked), the owner logged in, the repo is linked, and
+`20261129153012_record_site_collection.sql` is **applied to DEV** (`db push --remote
+--include-all --yes`, exit 0; no password needed — CLI v3 initialises a login role).
+Test 21 has **not run yet**: `supabase test db --remote` needs Docker (absent), and
+`run_remote.sh` needs the password line in `%APPDATA%\postgresql\pgpass.conf` (absent).
+CLI v3 notes: close stdin (`< /dev/null`) or `migration new` waits for SQL on it; hosted
+commands need `--yes` in agent runs.
 
 ## Task 9 left one database step open (29 November 2026)
 
