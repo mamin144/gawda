@@ -73,6 +73,7 @@ void main() {
       certificateDate: any(named: 'certificateDate'),
       amount: any(named: 'amount'),
       notes: any(named: 'notes'),
+      declaredTestsTotal: any(named: 'declaredTestsTotal'),
     ),
   ).thenAnswer((_) async => Right(c ?? _cert()));
 
@@ -82,6 +83,7 @@ void main() {
       certificateDate: any(named: 'certificateDate'),
       amount: any(named: 'amount'),
       notes: any(named: 'notes'),
+      declaredTestsTotal: any(named: 'declaredTestsTotal'),
     ),
   ).thenAnswer((_) async => Right(_cert()));
 
@@ -96,6 +98,50 @@ void main() {
 
   Future<bool> save([String amount = '10']) =>
       cubit.saveDraft(siteId: 's1', date: DateTime(2026, 3, 1), amount: amount, notes: null);
+
+  test('a declared cumulative figure reaches the create and then the update', () async {
+    await cubit.loadSites();
+    stubCreate();
+    stubUpdate();
+
+    expect(
+      await cubit.saveDraft(
+        siteId: 's1',
+        date: DateTime(2026, 3, 1),
+        amount: '10',
+        declaredTestsTotal: '98000.00',
+      ),
+      isTrue,
+    );
+    expect(
+      await cubit.saveDraft(
+        siteId: 's1',
+        date: DateTime(2026, 3, 1),
+        amount: '10',
+        declaredTestsTotal: '98000.00',
+      ),
+      isTrue,
+    );
+
+    verify(
+      () => certs.createDraft(
+        siteId: 's1',
+        certificateDate: DateTime(2026, 3, 1),
+        amount: '10',
+        notes: null,
+        declaredTestsTotal: '98000.00',
+      ),
+    ).called(1);
+    verify(
+      () => certs.updateDraft(
+        'c1',
+        certificateDate: DateTime(2026, 3, 1),
+        amount: '10',
+        notes: null,
+        declaredTestsTotal: '98000.00',
+      ),
+    ).called(1);
+  });
 
   test('first save creates the draft, the second updates it', () async {
     await cubit.loadSites();

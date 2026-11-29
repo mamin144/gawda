@@ -18,6 +18,11 @@ abstract class Certificate with _$Certificate {
 
     /// Decimal amount as a string to avoid floating-point drift.
     required String amount,
+
+    /// The cumulative tests figure the site declares for itself, as a decimal
+    /// string, or null when it declared none. No total reads it: it exists so
+    /// the admin can see the gap against the figure the database computes.
+    String? declaredTestsTotal,
     String? notes,
     required CertificateStatus status,
     String? returnNote,

@@ -63,16 +63,21 @@ class CertificatesRepositoryImpl implements CertificatesRepository {
     required DateTime certificateDate,
     required String amount,
     String? notes,
-  }) => _guard(
-    () async => _toCertificate(
-      await _service.insertCertificate({
-        'site_id': siteId,
-        'certificate_date': formatDbDate(certificateDate),
-        'amount': amount,
-        'notes': notes,
-      }),
-    ),
-  );
+    String? declaredTestsTotal,
+  }) => _guard(() async {
+    final values = <String, dynamic>{
+      'site_id': siteId,
+      'certificate_date': formatDbDate(certificateDate),
+      'amount': amount,
+      'notes': notes,
+    };
+    // A site that declared nothing leaves the column untouched rather than
+    // writing an explicit null over it.
+    if (declaredTestsTotal != null) {
+      values['declared_tests_total'] = declaredTestsTotal;
+    }
+    return _toCertificate(await _service.insertCertificate(values));
+  });
 
   @override
   Future<Result<Certificate>> updateDraft(
@@ -80,6 +85,7 @@ class CertificatesRepositoryImpl implements CertificatesRepository {
     DateTime? certificateDate,
     String? amount,
     String? notes,
+    String? declaredTestsTotal,
   }) => _guard(() async {
     final values = <String, dynamic>{};
     if (certificateDate != null) {
@@ -87,6 +93,9 @@ class CertificatesRepositoryImpl implements CertificatesRepository {
     }
     if (amount != null) values['amount'] = amount;
     if (notes != null) values['notes'] = notes;
+    if (declaredTestsTotal != null) {
+      values['declared_tests_total'] = declaredTestsTotal;
+    }
     return _toCertificate(await _service.updateCertificate(id, values));
   });
 

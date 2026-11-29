@@ -14,6 +14,9 @@ _CertificateRow _$CertificateRowFromJson(Map<String, dynamic> json) => _Certific
   periodMonth: (json['period_month'] as num).toInt(),
   periodHalf: (json['period_half'] as num).toInt(),
   amount: certificateAmountFromJson(json['amount']),
+  declaredTestsTotal: nullableCertificateAmountFromJson(
+    json['declared_tests_total'],
+  ),
   notes: json['notes'] as String?,
   status: json['status'] as String,
   returnNote: json['return_note'] as String?,
@@ -33,6 +36,7 @@ Map<String, dynamic> _$CertificateRowToJson(_CertificateRow instance) => <String
   'period_month': instance.periodMonth,
   'period_half': instance.periodHalf,
   'amount': instance.amount,
+  'declared_tests_total': instance.declaredTestsTotal,
   'notes': instance.notes,
   'status': instance.status,
   'return_note': instance.returnNote,

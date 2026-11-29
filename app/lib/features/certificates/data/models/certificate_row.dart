@@ -16,6 +16,8 @@ abstract class CertificateRow with _$CertificateRow {
     @JsonKey(name: 'period_month') required int periodMonth,
     @JsonKey(name: 'period_half') required int periodHalf,
     @JsonKey(fromJson: certificateAmountFromJson) required String amount,
+    @JsonKey(name: 'declared_tests_total', fromJson: nullableCertificateAmountFromJson)
+    String? declaredTestsTotal,
     String? notes,
     required String status,
     @JsonKey(name: 'return_note') String? returnNote,
@@ -39,6 +41,7 @@ extension CertificateRowMapping on CertificateRow {
     periodMonth: periodMonth,
     periodHalf: periodHalf,
     amount: amount,
+    declaredTestsTotal: declaredTestsTotal,
     notes: notes,
     status: CertificateStatus.fromDb(status),
     returnNote: returnNote,
@@ -68,3 +71,10 @@ String certificateAmountFromJson(Object? value) => switch (value) {
   final num number => number.toStringAsFixed(2),
   _ => throw FormatException('certificates.amount: unexpected ${value.runtimeType}', value),
 };
+
+/// Reads a nullable money column the same way, for a figure a site need not
+/// declare at all. `certificates.declared_tests_total` is nullable, so `null`
+/// passes straight through and anything else goes to
+/// [certificateAmountFromJson].
+String? nullableCertificateAmountFromJson(Object? value) =>
+    value == null ? null : certificateAmountFromJson(value);

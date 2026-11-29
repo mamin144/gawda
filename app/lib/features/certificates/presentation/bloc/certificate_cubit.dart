@@ -117,10 +117,19 @@ class CertificateCubit extends Cubit<CertificateState> {
     required DateTime date,
     required String amount,
     String? notes,
+    String? declaredTestsTotal,
   }) {
     // An explicit save supersedes a pending auto-save of older input.
     _autoSaveTimer?.cancel();
-    return _enqueue(() => _saveNow(siteId: siteId, date: date, amount: amount, notes: notes));
+    return _enqueue(
+      () => _saveNow(
+        siteId: siteId,
+        date: date,
+        amount: amount,
+        notes: notes,
+        declaredTestsTotal: declaredTestsTotal,
+      ),
+    );
   }
 
   /// Runs [action] after every queued save, so writes never overlap.
@@ -135,17 +144,30 @@ class CertificateCubit extends Cubit<CertificateState> {
     required DateTime date,
     required String amount,
     String? notes,
+    String? declaredTestsTotal,
   }) async {
     if (isClosed) return false;
     final current = state is CertificateLoaded ? (state as CertificateLoaded).certificate : null;
     if (current == null) {
-      return createDraft(siteId: siteId, certificateDate: date, amount: amount, notes: notes);
+      return createDraft(
+        siteId: siteId,
+        certificateDate: date,
+        amount: amount,
+        notes: notes,
+        declaredTestsTotal: declaredTestsTotal,
+      );
     }
     if (current.status != CertificateStatus.draft && current.status != CertificateStatus.returned) {
       _setError(const BusinessRuleFailure('invalid_transition'));
       return false;
     }
-    return updateDraft(current.id, certificateDate: date, amount: amount, notes: notes);
+    return updateDraft(
+      current.id,
+      certificateDate: date,
+      amount: amount,
+      notes: notes,
+      declaredTestsTotal: declaredTestsTotal,
+    );
   }
 
   /// Debounced [saveDraft]: only the last call within [autoSaveDelay] saves,
@@ -155,12 +177,21 @@ class CertificateCubit extends Cubit<CertificateState> {
     required DateTime date,
     required String amount,
     String? notes,
+    String? declaredTestsTotal,
   }) {
     _autoSaveTimer?.cancel();
     if (siteId == null || amount.trim().isEmpty) return;
     _autoSaveTimer = Timer(autoSaveDelay, () {
       if (isClosed) return;
-      unawaited(saveDraft(siteId: siteId, date: date, amount: amount, notes: notes));
+      unawaited(
+        saveDraft(
+          siteId: siteId,
+          date: date,
+          amount: amount,
+          notes: notes,
+          declaredTestsTotal: declaredTestsTotal,
+        ),
+      );
     });
   }
 
@@ -316,12 +347,14 @@ class CertificateCubit extends Cubit<CertificateState> {
     required DateTime certificateDate,
     required String amount,
     String? notes,
+    String? declaredTestsTotal,
   }) async {
     final result = await _certsRepo.createDraft(
       siteId: siteId,
       certificateDate: certificateDate,
       amount: amount,
       notes: notes,
+      declaredTestsTotal: declaredTestsTotal,
     );
     return _applyResult(result);
   }
@@ -331,12 +364,14 @@ class CertificateCubit extends Cubit<CertificateState> {
     DateTime? certificateDate,
     String? amount,
     String? notes,
+    String? declaredTestsTotal,
   }) async {
     final result = await _certsRepo.updateDraft(
       id,
       certificateDate: certificateDate,
       amount: amount,
       notes: notes,
+      declaredTestsTotal: declaredTestsTotal,
     );
     return _applyResult(result);
   }

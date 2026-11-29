@@ -36,6 +36,7 @@ abstract interface class CertificatesRepository {
     required DateTime certificateDate,
     required String amount,
     String? notes,
+    String? declaredTestsTotal,
   });
 
   Future<Result<Certificate>> updateDraft(
@@ -43,6 +44,7 @@ abstract interface class CertificatesRepository {
     DateTime? certificateDate,
     String? amount,
     String? notes,
+    String? declaredTestsTotal,
   });
 
   /// Soft-deletes a draft/returned certificate (`delete_certificate` RPC).

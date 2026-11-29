@@ -18,6 +18,7 @@ const _certRow = <String, dynamic>{
   'period_month': 3,
   'period_half': 1,
   'amount': '1500.00',
+  'declared_tests_total': null,
   'notes': null,
   'status': 'draft',
   'return_note': null,
@@ -74,6 +75,48 @@ void main() {
     expect(sent.containsKey('status'), isFalse);
     expect(sent['certificate_date'], '2026-03-01');
     expect(sent['site_id'], 's1');
+  });
+
+  test('createDraft carries the declared cumulative tests total when the site gave one', () async {
+    when(() => service.insertCertificate(any())).thenAnswer((_) async => _certRow);
+
+    await repo.createDraft(
+      siteId: 's1',
+      certificateDate: DateTime(2026, 3, 1),
+      amount: '1500.00',
+      declaredTestsTotal: '98000.00',
+    );
+
+    final sent =
+        verify(() => service.insertCertificate(captureAny())).captured.single
+            as Map<String, dynamic>;
+    expect(sent['declared_tests_total'], '98000.00');
+  });
+
+  test('createDraft omits the declared total entirely when the site gave none', () async {
+    when(() => service.insertCertificate(any())).thenAnswer((_) async => _certRow);
+
+    await repo.createDraft(
+      siteId: 's1',
+      certificateDate: DateTime(2026, 3, 1),
+      amount: '1500.00',
+    );
+
+    final sent =
+        verify(() => service.insertCertificate(captureAny())).captured.single
+            as Map<String, dynamic>;
+    expect(sent.containsKey('declared_tests_total'), isFalse);
+  });
+
+  test('updateDraft sends only the declared total when that is all that changed', () async {
+    when(() => service.updateCertificate(any(), any())).thenAnswer((_) async => _certRow);
+
+    await repo.updateDraft('c1', declaredTestsTotal: '98000.00');
+
+    final sent =
+        verify(() => service.updateCertificate('c1', captureAny())).captured.single
+            as Map<String, dynamic>;
+    expect(sent, {'declared_tests_total': '98000.00'});
   });
 
   test('updateDraft sends the local date', () async {
