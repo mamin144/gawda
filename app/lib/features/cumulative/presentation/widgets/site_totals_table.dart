@@ -21,6 +21,10 @@ class SiteTotalsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = Theme.of(context).extension<AppSpacing>()!;
     return ListView.separated(
+      // The dashboard around this list is the scroller, so the list lays out
+      // at its natural height instead of nesting a second scroll view.
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: rows.length,
       separatorBuilder: (context, index) => SizedBox(height: spacing.sm),
       itemBuilder: (context, index) {

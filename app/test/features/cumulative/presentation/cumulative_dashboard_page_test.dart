@@ -10,6 +10,9 @@ import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_tota
 import 'package:gawda_app/features/cumulative/domain/entities/site_cumulative_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
+import 'package:gawda_app/features/cumulative/presentation/widgets/collection_rate_ring.dart';
+import 'package:gawda_app/features/cumulative/presentation/widgets/grand_total_header.dart';
+import 'package:gawda_app/features/cumulative/presentation/widgets/site_comparison_chart.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -37,6 +40,8 @@ SiteCumulativeTotal row({
   testsTotal: testsTotal,
   collectedTotal: collectedTotal,
   remaining: remaining,
+  testsTotalInclusive: testsTotal,
+  remainingInclusive: remaining,
 );
 
 void main() {
@@ -49,6 +54,8 @@ void main() {
     collectedTotal: '1000.00',
     remaining: '310.00',
     testsPending: '45.00',
+    testsTotalInclusive: '1310.00',
+    remainingInclusive: '310.00',
   );
 
   setUp(() {
@@ -99,9 +106,22 @@ void main() {
     expect(find.text(l10n.totalCollected), findsWidgets);
     expect(find.text(l10n.totalRemaining), findsWidgets);
 
-    expect(find.text('1,310.00'), findsOneWidget);
-    expect(find.text('1,000.00'), findsOneWidget);
-    expect(find.text('310.00'), findsOneWidget);
+    Finder inHeader(String amount) =>
+        find.descendant(of: find.byType(GrandTotalHeader), matching: find.text(amount));
+    expect(inHeader('1,310.00'), findsOneWidget);
+    expect(inHeader('1,000.00'), findsOneWidget);
+    expect(inHeader('310.00'), findsOneWidget);
+  });
+
+  testWidgets('draws the three totals as well as listing them', (tester) async {
+    when(() => repo.grandTotal()).thenAnswer((_) async => const Right(grandTotal));
+    when(() => repo.siteTotals()).thenAnswer((_) async => Right([row()]));
+
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CollectionRateRing), findsOneWidget);
+    expect(find.byType(SiteComparisonChart), findsOneWidget);
   });
 
   testWidgets('shows one row per site with its own figures', (tester) async {
@@ -166,19 +186,19 @@ void main() {
       () => repo.siteTotals(),
     ).thenAnswer((_) async => Right([row(siteId: 'site-7')]));
 
+    // The dashboard is the admin root, and the per-site drill-down is a
+    // sibling route rather than a child, so it cannot shadow '/admin/sites'.
     final router = GoRouter(
-      initialLocation: '/admin/cumulative',
+      initialLocation: '/admin',
       routes: [
         GoRoute(
-          path: '/admin/cumulative',
+          path: '/admin',
           builder: (context, state) => const Scaffold(body: CumulativeDashboardPage()),
-          routes: [
-            GoRoute(
-              path: ':siteId',
-              builder: (context, state) =>
-                  Scaffold(body: Text('site:${state.pathParameters['siteId']}')),
-            ),
-          ],
+        ),
+        GoRoute(
+          path: '/admin/finance/:siteId',
+          builder: (context, state) =>
+              Scaffold(body: Text('site:${state.pathParameters['siteId']}')),
         ),
       ],
     );
@@ -192,7 +212,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('cumulative-row-site-7')));
+    // The charts sit above the list, so the card may start below the fold.
+    final card = find.byKey(const ValueKey('cumulative-row-site-7'));
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
     await tester.pumpAndSettle();
 
     expect(find.text('site:site-7'), findsOneWidget);

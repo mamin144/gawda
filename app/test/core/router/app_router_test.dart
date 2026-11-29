@@ -10,7 +10,6 @@ import 'package:gawda_app/features/auth/domain/entities/app_user.dart';
 import 'package:gawda_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gawda_app/features/auth/presentation/bloc/session_cubit.dart';
 import 'package:gawda_app/features/auth/presentation/pages/login_page.dart';
-import 'package:gawda_app/features/home/presentation/pages/admin_home_page.dart';
 import 'package:gawda_app/features/admin/presentation/admin_shell.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
@@ -18,6 +17,7 @@ import 'package:gawda_app/features/sites/domain/repositories/sites_repository.da
 import 'package:gawda_app/features/certificates/presentation/pages/site_shell.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
 import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
+import 'package:gawda_app/features/cumulative/presentation/pages/cumulative_dashboard_page.dart';
 import 'package:gawda_app/features/sites/presentation/pages/sites_page.dart';
 import 'package:gawda_app/features/users/domain/entities/managed_user.dart';
 import 'package:gawda_app/features/users/domain/repositories/users_repository.dart';
@@ -64,6 +64,8 @@ void main() {
           collectedTotal: '0.00',
           remaining: '0.00',
           testsPending: '0.00',
+          testsTotalInclusive: '0.00',
+          remainingInclusive: '0.00',
         ),
       ),
     );
@@ -100,7 +102,7 @@ void main() {
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('restored admin session lands on the admin home', (tester) async {
+  testWidgets('restored admin session lands on the cumulative dashboard', (tester) async {
     when(() => repo.restoreSession()).thenAnswer((_) async => const Right(admin));
     final cubit = SessionCubit(repo);
     addTearDown(cubit.close);
@@ -108,8 +110,8 @@ void main() {
     await tester.pumpWidget(buildApp(cubit, buildRouter(cubit)));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AdminHomePage), findsOneWidget);
-    expect(find.text('مرحبًا، مدير (seed)'), findsOneWidget);
+    expect(find.byType(CumulativeDashboardPage), findsOneWidget);
+    expect(find.text('الجودة المالية التراكمية'), findsOneWidget);
   });
 
   testWidgets('site user navigating to /admin is redirected back to /site', (tester) async {
@@ -127,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SiteShell), findsOneWidget);
-    expect(find.byType(AdminHomePage), findsNothing);
+    expect(find.byType(CumulativeDashboardPage), findsNothing);
   });
 
   testWidgets('admin deep link to /admin/users renders the users page inside the shell', (
@@ -142,7 +144,7 @@ void main() {
     await tester.pumpWidget(buildApp(cubit, router));
     await tester.pumpAndSettle();
     expect(find.byType(AdminShell), findsOneWidget);
-    expect(find.byType(AdminHomePage), findsOneWidget);
+    expect(find.byType(CumulativeDashboardPage), findsOneWidget);
 
     router.go('/admin/users');
     await tester.pumpAndSettle();

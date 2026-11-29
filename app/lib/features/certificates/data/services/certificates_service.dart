@@ -67,7 +67,8 @@ class SupabaseCertificatesService implements CertificatesService {
 
   static const certColumns =
       'id, site_id, certificate_date, period_year, period_month, period_half, '
-      'amount:amount::text, notes, status, return_note, created_by, submitted_at, locked_at, '
+      'amount:amount::text, declared_tests_total:declared_tests_total::text, '
+      'notes, status, return_note, created_by, submitted_at, locked_at, '
       'deleted_at, created_at, updated_at';
   static const _attColumns =
       'id, certificate_id, kind, storage_path, file_name, mime, size_bytes, '

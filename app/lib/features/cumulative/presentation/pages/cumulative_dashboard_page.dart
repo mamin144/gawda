@@ -11,11 +11,15 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../certificates/presentation/pages/review_queue_page.dart' show kAdminListMaxWidth;
 import '../../domain/repositories/cumulative_repository.dart';
 import '../bloc/cumulative_dashboard_cubit.dart';
+import '../widgets/collection_rate_ring.dart';
 import '../widgets/grand_total_header.dart';
+import '../widgets/site_comparison_chart.dart';
 import '../widgets/site_totals_table.dart';
 
-/// The cumulative financial quality dashboard: what the workbook produces, for
-/// every site the caller may see.
+/// The cumulative financial quality dashboard, and the screen an approver
+/// lands on: the three figures the workbook produces — everything tested for,
+/// everything collected, what is still owed — across every site the caller may
+/// see, then the same three per site, drawn and listed.
 class CumulativeDashboardPage extends StatelessWidget {
   const CumulativeDashboardPage({super.key});
 
@@ -53,21 +57,40 @@ class _CumulativeDashboardView extends StatelessWidget {
                       message: failureMessage(failure, l10n),
                       onRetry: context.read<CumulativeDashboardCubit>().load,
                     ),
-                    CumulativeLoaded(:final grandTotal, :final rows) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        GrandTotalHeader(total: grandTotal),
-                        SizedBox(height: spacing.md),
-                        Expanded(
-                          child: rows.isEmpty
-                              ? EmptyView(message: l10n.emptyDefault)
-                              : SiteTotalsTable(
-                                  rows: rows,
-                                  onSiteTap: (row) => context.go('/admin/cumulative/${row.siteId}'),
-                                ),
-                        ),
-                      ],
-                    ),
+                    CumulativeLoaded(:final grandTotal, :final rows) =>
+                      rows.isEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                GrandTotalHeader(total: grandTotal),
+                                SizedBox(height: spacing.md),
+                                Expanded(child: EmptyView(message: l10n.emptyDefault)),
+                              ],
+                            )
+                          // One scroller for the whole screen: the figures, the
+                          // two charts and the per-site list scroll together, so
+                          // the page never nests a list inside a list.
+                          : SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  GrandTotalHeader(total: grandTotal),
+                                  SizedBox(height: spacing.md),
+                                  CollectionRateRing(
+                                    testsTotal: grandTotal.testsTotal,
+                                    collectedTotal: grandTotal.collectedTotal,
+                                    remaining: grandTotal.remaining,
+                                  ),
+                                  SizedBox(height: spacing.md),
+                                  SiteComparisonChart(rows: rows),
+                                  SizedBox(height: spacing.md),
+                                  SiteTotalsTable(
+                                    rows: rows,
+                                    onSiteTap: (row) => context.go('/admin/finance/${row.siteId}'),
+                                  ),
+                                ],
+                              ),
+                            ),
                   },
                 ),
               ),

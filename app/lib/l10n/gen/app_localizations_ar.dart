@@ -722,4 +722,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorSettledExceedsWorks =>
       'مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل';
+
+  @override
+  String get collectionRate => 'نسبة التحصيل';
+
+  @override
+  String collectionRatePercent(int percent) {
+    return '$percent٪';
+  }
+
+  @override
+  String get collectionRateNone => 'لا توجد نسبة تحصيل';
+
+  @override
+  String get topRemainingTitle => 'أعلى المواقع في المتبقي';
+
+  @override
+  String chartSiteSemantics(String site, String tests, String collected, String remaining) {
+    return '$site: إجمالي الاختبارات $tests، إجمالي المحصل $collected، المتبقي $remaining';
+  }
+
+  @override
+  String get dashboardTitle => 'لوحة الجودة المالية';
 }

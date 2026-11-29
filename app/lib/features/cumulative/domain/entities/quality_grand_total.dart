@@ -6,6 +6,10 @@ part 'quality_grand_total.freezed.dart';
 /// database over exactly the sites the caller may see, plus how many sites that
 /// was and what is still pending.
 ///
+/// The tests figure and the remainder each arrive twice: the official pair
+/// counts approved certificates only, and the inclusive pair adds what is
+/// still under review.
+///
 /// Money is exact decimal text, never a `double`.
 @freezed
 abstract class QualityGrandTotal with _$QualityGrandTotal {
@@ -15,6 +19,12 @@ abstract class QualityGrandTotal with _$QualityGrandTotal {
     required String collectedTotal,
     required String remaining,
     required String testsPending,
+
+    /// [testsTotal] plus [testsPending], summed by the database.
+    required String testsTotalInclusive,
+
+    /// [testsTotalInclusive] minus [collectedTotal], signed, never clamped.
+    required String remainingInclusive,
   }) = _QualityGrandTotal;
 
   const QualityGrandTotal._();

@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gawda_app/core/error/app_failure.dart';
 import 'package:gawda_app/features/cumulative/data/repositories/cumulative_repository_impl.dart';
 import 'package:gawda_app/features/cumulative/data/services/cumulative_service.dart';
+import 'package:gawda_app/features/cumulative/domain/entities/collection_attachment.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/collection_bucket.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/quality_grand_total.dart';
 import 'package:gawda_app/features/cumulative/domain/entities/site_collection.dart';
@@ -26,6 +29,8 @@ const rowA = {
   'tests_total': '1000.00',
   'collected_total': '880.00',
   'remaining': '120.00',
+  'tests_total_inclusive': '1050.00',
+  'remaining_inclusive': '170.00',
 };
 
 // A site with no opening balance row: its empty aggregates arrive as '0', and
@@ -42,11 +47,34 @@ const rowB = {
   'tests_total': '10.00',
   'collected_total': '40.00',
   'remaining': '-30.00',
+  'tests_total_inclusive': '10.00',
+  'remaining_inclusive': '-30.00',
 };
+
+// The letter scan behind a receipt, as `public.collection_attachments` returns
+// it. uploaded_by and the soft-delete columns are the owner's side of the
+// table; the entity carries only what a client may read back about its file.
+const attRow = {
+  'id': 'a1',
+  'collection_id': 'r1',
+  'storage_path': 's1/2026/11/2/a1.pdf',
+  'file_name': 'letter.pdf',
+  'mime': 'application/pdf',
+  'size_bytes': 3,
+  'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  'uploaded_at': '2026-11-21T09:00:00Z',
+};
+
+const sha = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 void main() {
   late MockCumulativeService service;
   late CumulativeRepositoryImpl repo;
+
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+    registerFallbackValue(<String, dynamic>{});
+  });
 
   setUp(() {
     service = MockCumulativeService();
@@ -76,8 +104,24 @@ void main() {
           testsTotal: '1000.00',
           collectedTotal: '880.00',
           remaining: '120.00',
+          testsTotalInclusive: '1050.00',
+          remainingInclusive: '170.00',
         ),
       );
+    });
+
+    test('the inclusive totals come from their own columns', () async {
+      when(() => service.fetchSiteTotals(siteId: null)).thenAnswer((_) async => [rowA, rowB]);
+
+      final totals = (await repo.siteTotals()).getOrElse((_) => []);
+
+      // The owner asked for the cumulative tests figure twice: once counting
+      // the certificates still under review and once without them. The
+      // inclusive pair is raised by the pending amount and nothing else.
+      expect(totals.first.testsTotalInclusive, '1050.00');
+      expect(totals.first.remainingInclusive, '170.00');
+      expect(totals[1].testsTotalInclusive, '10.00');
+      expect(totals[1].remainingInclusive, '-30.00');
     });
 
     test('a negative remainder is overpaid, a positive one is not', () async {
@@ -103,6 +147,8 @@ void main() {
         testsTotal: '300.00',
         collectedTotal: '300.00',
         remaining: '0.00',
+        testsTotalInclusive: '300.00',
+        remainingInclusive: '0.00',
       );
 
       expect(settled.isOverpaid, isFalse);
@@ -139,6 +185,8 @@ void main() {
             'collected_total': '1220.00',
             'remaining': '90.00',
             'tests_pending': '50.00',
+            'tests_total_inclusive': '1360.00',
+            'remaining_inclusive': '140.00',
           },
         ],
       );
@@ -154,6 +202,8 @@ void main() {
           collectedTotal: '1220.00',
           remaining: '90.00',
           testsPending: '50.00',
+          testsTotalInclusive: '1360.00',
+          remainingInclusive: '140.00',
         ),
       );
     });
@@ -171,6 +221,8 @@ void main() {
           collectedTotal: '0',
           remaining: '0',
           testsPending: '0',
+          testsTotalInclusive: '0',
+          remainingInclusive: '0',
         ),
       );
     });
@@ -332,6 +384,236 @@ void main() {
 
       expect(result.isRight(), isTrue);
       verify(() => service.deleteCollection('r1', 'إيصال مكرر')).called(1);
+    });
+
+    test('the figure the site declared arrives as exact text', () async {
+      when(() => service.fetchCollections('s1')).thenAnswer(
+        (_) async => [
+          {
+            'id': 'r2',
+            'site_id': 's1',
+            'bucket': 'finance_authority',
+            'amount': '500.00',
+            'collected_on': '2026-11-20',
+            'reference': 'R-9',
+            'notes': null,
+            'declared_collected_total': '98000.50',
+          },
+        ],
+      );
+
+      final receipts = (await repo.collections('s1')).getOrElse((_) => []);
+
+      expect(receipts.single.declaredCollectedTotal, '98000.50');
+    });
+
+    test('a receipt that declared nothing carries null', () async {
+      when(() => service.fetchCollections('s1')).thenAnswer(
+        (_) async => [
+          {
+            'id': 'r3',
+            'site_id': 's1',
+            'bucket': 'finance_authority',
+            'amount': '500.00',
+            'collected_on': '2026-11-20',
+            'reference': null,
+            'notes': null,
+            'declared_collected_total': null,
+          },
+        ],
+      );
+
+      final receipts = (await repo.collections('s1')).getOrElse((_) => []);
+
+      expect(receipts.single.declaredCollectedTotal, isNull);
+    });
+
+    test('addCollection posts the declared figure when the site gave one', () async {
+      when(() => service.insertCollection(any())).thenAnswer(
+        (_) async => {
+          'id': 'r4',
+          'site_id': 's1',
+          'bucket': 'finance_authority',
+          'amount': '500.00',
+          'collected_on': '2026-11-20',
+          'reference': null,
+          'notes': null,
+          'declared_collected_total': '98000.50',
+        },
+      );
+
+      await repo.addCollection(
+        SiteCollection(
+          id: '',
+          siteId: 's1',
+          bucket: 'finance_authority',
+          amount: '500.00',
+          collectedOn: DateTime.utc(2026, 11, 20),
+          declaredCollectedTotal: '98000.50',
+        ),
+      );
+
+      final values =
+          verify(() => service.insertCollection(captureAny())).captured.single
+              as Map<String, dynamic>;
+      expect(values['declared_collected_total'], '98000.50');
+    });
+
+    test('addCollection omits the key entirely when nothing was declared', () async {
+      when(() => service.insertCollection(any())).thenAnswer(
+        (_) async => {
+          'id': 'r5',
+          'site_id': 's1',
+          'bucket': 'finance_authority',
+          'amount': '500.00',
+          'collected_on': '2026-11-20',
+          'reference': null,
+          'notes': null,
+          'declared_collected_total': null,
+        },
+      );
+
+      await repo.addCollection(
+        SiteCollection(
+          id: '',
+          siteId: 's1',
+          bucket: 'finance_authority',
+          amount: '500.00',
+          collectedOn: DateTime.utc(2026, 11, 20),
+        ),
+      );
+
+      final values =
+          verify(() => service.insertCollection(captureAny())).captured.single
+              as Map<String, dynamic>;
+      expect(values.containsKey('declared_collected_total'), isFalse);
+    });
+  });
+
+  group('collection attachments', () {
+    test('the letters of a receipt map to entities', () async {
+      when(
+        () => service.fetchCollectionAttachments('r1'),
+      ).thenAnswer((_) async => [attRow]);
+
+      final letters = (await repo.collectionAttachments(
+        'r1',
+      )).getOrElse((_) => []);
+
+      expect(letters, [
+        CollectionAttachment(
+          id: 'a1',
+          collectionId: 'r1',
+          storagePath: 's1/2026/11/2/a1.pdf',
+          fileName: 'letter.pdf',
+          mime: 'application/pdf',
+          sizeBytes: 3,
+          sha256: sha,
+          uploadedAt: DateTime.utc(2026, 11, 21, 9),
+        ),
+      ]);
+    });
+
+    test('the file reaches the bucket before the row reaches the table', () async {
+      when(
+        () => service.uploadFile(any(), any(), any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => service.insertCollectionAttachment(any()),
+      ).thenAnswer((_) async => attRow);
+
+      final result = await repo.uploadCollectionAttachment(
+        collectionId: 'r1',
+        storagePath: 's1/2026/11/2/a1.pdf',
+        bytes: const [1, 2, 3],
+        fileName: 'letter.pdf',
+        mime: 'application/pdf',
+        sha256Hex: sha,
+      );
+
+      expect(result.isRight(), isTrue);
+      // One verification pass, not two: verifyInOrder marks the calls it
+      // matched as verified, so a later verify() of the same insert finds
+      // nothing left. Capturing inside the ordered pass also says the thing
+      // worth saying -- the row asserted on here is the one that followed the
+      // upload.
+      final calls = verifyInOrder([
+        () => service.uploadFile(
+          's1/2026/11/2/a1.pdf',
+          any(),
+          'application/pdf',
+        ),
+        () => service.insertCollectionAttachment(captureAny()),
+      ]);
+
+      final values = calls[1].captured.single as Map<String, dynamic>;
+      expect(values['size_bytes'], 3);
+      expect(values.containsKey('uploaded_by'), isFalse);
+    });
+
+    test('a failed upload leaves no row behind', () async {
+      when(
+        () => service.uploadFile(any(), any(), any()),
+      ).thenThrow(const StorageException('upload failed', statusCode: '500'));
+
+      final result = await repo.uploadCollectionAttachment(
+        collectionId: 'r1',
+        storagePath: 's1/2026/11/2/a1.pdf',
+        bytes: const [1, 2, 3],
+        fileName: 'letter.pdf',
+        mime: 'application/pdf',
+        sha256Hex: sha,
+      );
+
+      expect(result.isLeft(), isTrue);
+      verifyNever(() => service.insertCollectionAttachment(any()));
+    });
+
+    test('a byte-identical letter comes back as a duplicate', () async {
+      when(
+        () => service.uploadFile(any(), any(), any()),
+      ).thenAnswer((_) async {});
+      when(() => service.insertCollectionAttachment(any())).thenThrow(
+        const PostgrestException(
+          message:
+              'duplicate key value violates unique constraint '
+              '"collection_attachments_active_sha256"',
+          code: '23505',
+        ),
+      );
+
+      final result = await repo.uploadCollectionAttachment(
+        collectionId: 'r1',
+        storagePath: 's1/2026/11/2/a1.pdf',
+        bytes: const [1, 2, 3],
+        fileName: 'letter.pdf',
+        mime: 'application/pdf',
+        sha256Hex: sha,
+      );
+
+      expect(result.getLeft().toNullable(), isA<DuplicateFailure>());
+    });
+
+    test('a letter is read through a short lived signed url', () async {
+      when(
+        () => service.signedUrl('s1/2026/11/2/a1.pdf'),
+      ).thenAnswer((_) async => 'https://example.test/signed');
+
+      final result = await repo.collectionAttachmentUrl(
+        CollectionAttachment(
+          id: 'a1',
+          collectionId: 'r1',
+          storagePath: 's1/2026/11/2/a1.pdf',
+          fileName: 'letter.pdf',
+          mime: 'application/pdf',
+          sizeBytes: 3,
+          sha256: sha,
+          uploadedAt: DateTime.utc(2026, 11, 21, 9),
+        ),
+      );
+
+      expect(result.getOrElse((_) => ''), 'https://example.test/signed');
+      verify(() => service.signedUrl('s1/2026/11/2/a1.pdf')).called(1);
     });
   });
 }

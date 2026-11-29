@@ -1471,6 +1471,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مجموع المسدد من الموازنتين لا يصح أن يزيد على إجمالي الأعمال حتى تاريخ الفصل'**
   String get errorSettledExceedsWorks;
+
+  /// No description provided for @collectionRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التحصيل'**
+  String get collectionRate;
+
+  /// No description provided for @collectionRatePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}٪'**
+  String collectionRatePercent(int percent);
+
+  /// No description provided for @collectionRateNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نسبة تحصيل'**
+  String get collectionRateNone;
+
+  /// No description provided for @topRemainingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى المواقع في المتبقي'**
+  String get topRemainingTitle;
+
+  /// No description provided for @chartSiteSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{site}: إجمالي الاختبارات {tests}، إجمالي المحصل {collected}، المتبقي {remaining}'**
+  String chartSiteSemantics(String site, String tests, String collected, String remaining);
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الجودة المالية'**
+  String get dashboardTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

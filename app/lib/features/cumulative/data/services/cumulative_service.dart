@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Raw access to the cumulative layer: the three reporting functions, the
@@ -30,6 +32,19 @@ abstract interface class CumulativeService {
 
   /// Soft-deletes through the `delete_site_collection` RPC; the row is kept.
   Future<Map<String, dynamic>> deleteCollection(String id, String? reason);
+
+  /// The live letters attached to one receipt, oldest first.
+  Future<List<Map<String, dynamic>>> fetchCollectionAttachments(String collectionId);
+
+  /// Inserts one letter row. `uploaded_by` is never named: its column default
+  /// fills it, and the insert grant excludes it.
+  Future<Map<String, dynamic>> insertCollectionAttachment(Map<String, dynamic> values);
+
+  /// Uploads a letter's bytes into the private `certificates` bucket.
+  Future<void> uploadFile(String storagePath, Uint8List bytes, String mime);
+
+  /// A short lived signed URL for one stored letter.
+  Future<String> signedUrl(String storagePath);
 }
 
 class SupabaseCumulativeService implements CumulativeService {
@@ -45,7 +60,11 @@ class SupabaseCumulativeService implements CumulativeService {
       'settled_first:settled_first::text, settled_second:settled_second::text, '
       'source_note';
   static const _collectionColumns =
-      'id, site_id, bucket, amount:amount::text, collected_on, reference, notes';
+      'id, site_id, bucket, amount:amount::text, collected_on, reference, notes, '
+      'declared_collected_total:declared_collected_total::text';
+  static const _collectionAttachmentColumns =
+      'id, collection_id, storage_path, file_name, mime, size_bytes, sha256, '
+      'uploaded_at';
   static const _bucketColumns = 'code, label_ar, counts_as_collected, sort_order';
 
   @override
@@ -113,4 +132,45 @@ class SupabaseCumulativeService implements CumulativeService {
         'delete_site_collection',
         params: {'p_id': id, 'p_reason': reason},
       );
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchCollectionAttachments(
+    String collectionId,
+  ) async {
+    final rows = await _client
+        .from('collection_attachments')
+        .select(_collectionAttachmentColumns)
+        .eq('collection_id', collectionId)
+        .isFilter('deleted_at', null)
+        .order('uploaded_at', ascending: true);
+    return rows;
+  }
+
+  @override
+  Future<Map<String, dynamic>> insertCollectionAttachment(
+    Map<String, dynamic> values,
+  ) => _client
+      .from('collection_attachments')
+      .insert(values)
+      .select(_collectionAttachmentColumns)
+      .single();
+
+  /// The letter shares the certificates bucket with the certificate scans, so
+  /// this is the same call `CertificatesService.uploadFile` makes. `upsert` is
+  /// false: a path is written once, and the table's unique `storage_path`
+  /// agrees.
+  @override
+  Future<void> uploadFile(String storagePath, Uint8List bytes, String mime) async {
+    await _client.storage
+        .from('certificates')
+        .uploadBinary(
+          storagePath,
+          bytes,
+          fileOptions: FileOptions(contentType: mime, upsert: false),
+        );
+  }
+
+  @override
+  Future<String> signedUrl(String storagePath) =>
+      _client.storage.from('certificates').createSignedUrl(storagePath, 60 * 5);
 }

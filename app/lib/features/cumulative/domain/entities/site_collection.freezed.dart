@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SiteCollection {
 
- String get id; String get siteId; String get bucket; String get amount; DateTime get collectedOn; String? get reference; String? get notes;
+ String get id; String get siteId; String get bucket; String get amount; DateTime get collectedOn; String? get reference; String? get notes; String? get declaredCollectedTotal;
 /// Create a copy of SiteCollection
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SiteCollectionCopyWith<SiteCollection> get copyWith => _$SiteCollectionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SiteCollection;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteCollection&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.siteId, _this.siteId) || other.siteId == _this.siteId)&&(identical(other.bucket, _this.bucket) || other.bucket == _this.bucket)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.collectedOn, _this.collectedOn) || other.collectedOn == _this.collectedOn)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.notes, _this.notes) || other.notes == _this.notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteCollection&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.siteId, _this.siteId) || other.siteId == _this.siteId)&&(identical(other.bucket, _this.bucket) || other.bucket == _this.bucket)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.collectedOn, _this.collectedOn) || other.collectedOn == _this.collectedOn)&&(identical(other.reference, _this.reference) || other.reference == _this.reference)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.declaredCollectedTotal, _this.declaredCollectedTotal) || other.declaredCollectedTotal == _this.declaredCollectedTotal));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SiteCollection;
-  return Object.hash(runtimeType,_this.id,_this.siteId,_this.bucket,_this.amount,_this.collectedOn,_this.reference,_this.notes);
+  return Object.hash(runtimeType,_this.id,_this.siteId,_this.bucket,_this.amount,_this.collectedOn,_this.reference,_this.notes,_this.declaredCollectedTotal);
 }
 
 @override
 String toString() {
   final _this = this as SiteCollection;
-  return 'SiteCollection(id: ${_this.id}, siteId: ${_this.siteId}, bucket: ${_this.bucket}, amount: ${_this.amount}, collectedOn: ${_this.collectedOn}, reference: ${_this.reference}, notes: ${_this.notes})';
+  return 'SiteCollection(id: ${_this.id}, siteId: ${_this.siteId}, bucket: ${_this.bucket}, amount: ${_this.amount}, collectedOn: ${_this.collectedOn}, reference: ${_this.reference}, notes: ${_this.notes}, declaredCollectedTotal: ${_this.declaredCollectedTotal})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SiteCollectionCopyWith<$Res>  {
   factory $SiteCollectionCopyWith(SiteCollection value, $Res Function(SiteCollection) _then) = _$SiteCollectionCopyWithImpl;
 @useResult
 $Res call({
- String id, String siteId, String bucket, String amount, DateTime collectedOn, String? reference, String? notes
+ String id, String siteId, String bucket, String amount, DateTime collectedOn, String? reference, String? notes, String? declaredCollectedTotal
 });
 
 
@@ -68,7 +68,7 @@ class _$SiteCollectionCopyWithImpl<$Res>
 
 /// Create a copy of SiteCollection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? siteId = null,Object? bucket = null,Object? amount = null,Object? collectedOn = null,Object? reference = freezed,Object? notes = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? siteId = null,Object? bucket = null,Object? amount = null,Object? collectedOn = null,Object? reference = freezed,Object? notes = freezed,Object? declaredCollectedTotal = freezed,}) {
   return _then(SiteCollection(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,siteId: null == siteId ? _self.siteId : siteId // ignore: cast_nullable_to_non_nullable
@@ -77,6 +77,7 @@ as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullabl
 as String,collectedOn: null == collectedOn ? _self.collectedOn : collectedOn // ignore: cast_nullable_to_non_nullable
 as DateTime,reference: freezed == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as String?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,declaredCollectedTotal: freezed == declaredCollectedTotal ? _self.declaredCollectedTotal : declaredCollectedTotal // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes,  String? declaredCollectedTotal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteCollection() when $default != null:
-return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes);case _:
+return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes,_that.declaredCollectedTotal);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedO
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes,  String? declaredCollectedTotal)  $default,) {final _that = this;
 switch (_that) {
 case _SiteCollection():
-return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes);case _:
+return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes,_that.declaredCollectedTotal);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedO
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String siteId,  String bucket,  String amount,  DateTime collectedOn,  String? reference,  String? notes,  String? declaredCollectedTotal)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteCollection() when $default != null:
-return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes);case _:
+return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedOn,_that.reference,_that.notes,_that.declaredCollectedTotal);case _:
   return null;
 
 }
@@ -218,7 +219,7 @@ return $default(_that.id,_that.siteId,_that.bucket,_that.amount,_that.collectedO
 
 
 class _SiteCollection implements SiteCollection {
-  const _SiteCollection({required this.id, required this.siteId, required this.bucket, required this.amount, required this.collectedOn, this.reference, this.notes});
+  const _SiteCollection({required this.id, required this.siteId, required this.bucket, required this.amount, required this.collectedOn, this.reference, this.notes, this.declaredCollectedTotal});
   
 
 @override final  String id;
@@ -228,6 +229,7 @@ class _SiteCollection implements SiteCollection {
 @override final  DateTime collectedOn;
 @override final  String? reference;
 @override final  String? notes;
+@override final  String? declaredCollectedTotal;
 
 /// Create a copy of SiteCollection
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +241,18 @@ _$SiteCollectionCopyWith<_SiteCollection> get copyWith => __$SiteCollectionCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteCollection&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.bucket, bucket) || other.bucket == bucket)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.collectedOn, collectedOn) || other.collectedOn == collectedOn)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.notes, notes) || other.notes == notes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteCollection&&(identical(other.id, id) || other.id == id)&&(identical(other.siteId, siteId) || other.siteId == siteId)&&(identical(other.bucket, bucket) || other.bucket == bucket)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.collectedOn, collectedOn) || other.collectedOn == collectedOn)&&(identical(other.reference, reference) || other.reference == reference)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.declaredCollectedTotal, declaredCollectedTotal) || other.declaredCollectedTotal == declaredCollectedTotal));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,siteId,bucket,amount,collectedOn,reference,notes);
+    return Object.hash(runtimeType,id,siteId,bucket,amount,collectedOn,reference,notes,declaredCollectedTotal);
 }
 
 @override
 String toString() {
-    return 'SiteCollection(id: $id, siteId: $siteId, bucket: $bucket, amount: $amount, collectedOn: $collectedOn, reference: $reference, notes: $notes)';
+    return 'SiteCollection(id: $id, siteId: $siteId, bucket: $bucket, amount: $amount, collectedOn: $collectedOn, reference: $reference, notes: $notes, declaredCollectedTotal: $declaredCollectedTotal)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$SiteCollectionCopyWith<$Res> implements $SiteCollectionCo
   factory _$SiteCollectionCopyWith(_SiteCollection value, $Res Function(_SiteCollection) _then) = __$SiteCollectionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String siteId, String bucket, String amount, DateTime collectedOn, String? reference, String? notes
+ String id, String siteId, String bucket, String amount, DateTime collectedOn, String? reference, String? notes, String? declaredCollectedTotal
 });
 
 
@@ -278,7 +280,7 @@ class __$SiteCollectionCopyWithImpl<$Res>
 
 /// Create a copy of SiteCollection
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? siteId = null,Object? bucket = null,Object? amount = null,Object? collectedOn = null,Object? reference = freezed,Object? notes = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? siteId = null,Object? bucket = null,Object? amount = null,Object? collectedOn = null,Object? reference = freezed,Object? notes = freezed,Object? declaredCollectedTotal = freezed,}) {
   return _then(_SiteCollection(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,siteId: null == siteId ? _self.siteId : siteId // ignore: cast_nullable_to_non_nullable
@@ -287,6 +289,7 @@ as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullabl
 as String,collectedOn: null == collectedOn ? _self.collectedOn : collectedOn // ignore: cast_nullable_to_non_nullable
 as DateTime,reference: freezed == reference ? _self.reference : reference // ignore: cast_nullable_to_non_nullable
 as String?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,declaredCollectedTotal: freezed == declaredCollectedTotal ? _self.declaredCollectedTotal : declaredCollectedTotal // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

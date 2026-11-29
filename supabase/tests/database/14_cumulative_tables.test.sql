@@ -158,12 +158,12 @@ select set_eq(
 select throws_ok(
   format(
     $$insert into public.site_collections (site_id, bucket, amount, collected_on)
-      values (%L, 'finance_authority', 10.00, '2026-02-04')$$,
+      values (%L, 'surplus', 10.00, '2026-02-04')$$,
     t14.id('site1')
   ),
   '42501',
   null,
-  'a site user cannot record a collection: money is entered by the admin'
+  'a site user cannot record a surplus receipt: the other buckets stay the admin''s'
 );
 
 select throws_ok(

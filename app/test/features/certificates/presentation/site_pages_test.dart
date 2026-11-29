@@ -62,6 +62,8 @@ void main() {
           collectedTotal: '0.00',
           remaining: '0.00',
           testsPending: '0.00',
+          testsTotalInclusive: '0.00',
+          remainingInclusive: '0.00',
         ),
       ),
     );
