@@ -2,6 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "enabledMcpjsonServers": ["supabase", "dart", "context7"],
   "permissions": {
+    "defaultMode": "acceptEdits",
     "deny": [
       "Bash(rm -rf *)",
       "Bash(git push --force*)",
@@ -16,9 +17,48 @@
       "Read(app/env/prod.json)",
       "mcp__plugin_supabase_supabase"
     ],
-    "ask": [
-      "Bash(supabase db push*)",
-      "Bash(supabase link*)"
+    "allow": [
+      "Bash(flutter:*)",
+      "Bash(dart:*)",
+      "Bash(supabase:*)",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(python:*)",
+      "Bash(python3:*)",
+      "Bash(bash:*)",
+      "Bash(sh:*)",
+      "Bash(sed:*)",
+      "Bash(awk:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(sort:*)",
+      "Bash(uniq:*)",
+      "Bash(diff:*)",
+      "Bash(printf:*)",
+      "Bash(echo:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(touch:*)",
+      "Bash(curl:*)",
+      "Bash(psql:*)",
+      "Edit(**)",
+      "Write(**)",
+      "Read(**)",
+      "WebFetch",
+      "WebSearch",
+      "mcp__supabase",
+      "mcp__dart",
+      "mcp__context7"
     ]
   }
 }
