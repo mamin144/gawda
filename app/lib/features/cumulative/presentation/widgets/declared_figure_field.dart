@@ -4,6 +4,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../certificates/domain/certificate_files.dart' show normalizeAmount;
 import '../../domain/declared_variance.dart';
+import '../../domain/money_minor_units.dart';
 import 'money_text.dart';
 
 /// What to store for a declared figure the site typed: the canonical decimal,
@@ -96,9 +97,9 @@ class _VarianceWarning extends StatelessWidget {
         )) {
           NoDeclaredFigure() || Matches() => null,
           Differs(:final signedMinorUnits) => l10n.declaredVarianceHint(
-            groupMoneyDigits(_minorUnitsToAmount(signedMinorUnits)),
+            groupMoneyDigits(minorUnitsToAmount(signedMinorUnits)),
           ),
-          Unreadable() => l10n.declaredVarianceUnreadable,
+          Unreadable() => l10n.declaredFigureUnreadableHint,
         };
         if (warning == null) return const SizedBox.shrink();
         return Padding(
@@ -122,14 +123,4 @@ class _VarianceWarning extends StatelessWidget {
       },
     );
   }
-}
-
-/// Signed piastres back to exact decimal text: 2500 is `25.00`, -5 is
-/// `-0.05`. Integer arithmetic only.
-String _minorUnitsToAmount(int minor) {
-  final negative = minor < 0;
-  final magnitude = negative ? -minor : minor;
-  final whole = magnitude ~/ 100;
-  final fraction = (magnitude % 100).toString().padLeft(2, '0');
-  return '${negative ? '-' : ''}$whole.$fraction';
 }

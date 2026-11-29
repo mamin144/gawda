@@ -304,7 +304,17 @@
       "difference": {"type": "String"}
     }
   },
-  "declaredVarianceUnreadable": "تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط",
+  "declaredFigureUnreadableHint": "تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط",
+  "declaredVarianceTitle": "الإجمالي المكتوب مقابل حسب النظام",
+  "declaredVarianceMatches": "مطابق لحسب النظام",
+  "declaredVarianceDiffers": "الفرق {difference}",
+  "@declaredVarianceDiffers": {
+    "placeholders": {
+      "difference": {"type": "String"}
+    }
+  },
+  "declaredVarianceMissing": "لم يكتب الموقع إجماليًا على الشهادة",
+  "declaredVarianceUnreadable": "تعذّرت مقارنة الرقمين",
   "letterDateLabel": "تاريخ آخر جواب",
   "letterAmountLabel": "المبلغ المدفوع في الجواب",
   "letterAttachmentLabel": "مرفق الجواب",

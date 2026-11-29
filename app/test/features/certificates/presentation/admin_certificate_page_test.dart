@@ -10,8 +10,11 @@ import 'package:gawda_app/features/certificates/domain/entities/certificate.dart
 import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/pages/admin_certificate_page.dart';
+import 'package:gawda_app/core/error/result.dart';
 import 'package:gawda_app/features/certificates/presentation/widgets/attachment_preview.dart'
     show UrlOpener;
+import 'package:gawda_app/features/cumulative/domain/entities/site_cumulative_total.dart';
+import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:gawda_app/l10n/gen/app_localizations_ar.dart';
@@ -23,15 +26,34 @@ class MockCertificatesRepository extends Mock implements CertificatesRepository 
 
 class MockSitesRepository extends Mock implements SitesRepository {}
 
+class MockCumulativeRepository extends Mock implements CumulativeRepository {}
+
+SiteCumulativeTotal _totalsWithInclusive(String inclusive) => SiteCumulativeTotal(
+  siteId: 's1',
+  siteCode: 'A-1',
+  siteName: 'برج الشمال',
+  openingSettled: '0.00',
+  openingUnsettled: '0.00',
+  testsSinceCutoff: '0.00',
+  testsPending: '0.00',
+  collectedSinceCutoff: '0.00',
+  testsTotal: '0.00',
+  collectedTotal: '0.00',
+  remaining: '0.00',
+  testsTotalInclusive: inclusive,
+  remainingInclusive: inclusive,
+);
+
 void main() {
   late MockCertificatesRepository certs;
   late MockSitesRepository sites;
+  late MockCumulativeRepository cumulative;
   late List<Uri> opened;
   final l10n = AppLocalizationsAr();
 
   const alpha = Site(id: 's1', code: 'A-1', name: 'برج الشمال', isActive: true);
 
-  Certificate certificateWith(CertificateStatus status) => Certificate(
+  Certificate certificateWith(CertificateStatus status, {String? declared}) => Certificate(
     id: 'c1',
     siteId: 's1',
     certificateDate: DateTime.utc(2026, 11, 10),
@@ -40,6 +62,7 @@ void main() {
     periodHalf: 1,
     amount: '1250.50',
     status: status,
+    declaredTestsTotal: declared,
     createdBy: 'u1',
     submittedAt: DateTime.utc(2026, 11, 11),
     createdAt: DateTime.utc(2026, 11, 10),
@@ -62,6 +85,7 @@ void main() {
   setUp(() {
     certs = MockCertificatesRepository();
     sites = MockSitesRepository();
+    cumulative = MockCumulativeRepository();
     opened = [];
     when(() => sites.list()).thenAnswer((_) async => const Right([alpha]));
     when(() => certs.signedUrl(any())).thenAnswer(
@@ -74,8 +98,11 @@ void main() {
     required CertificateStatus status,
     List<Attachment> attachments = const [],
     UrlOpener? urlOpener,
+    String? declared,
+    Result<List<SiteCumulativeTotal>> totals = const Right([]),
   }) async {
-    final certificate = certificateWith(status);
+    final certificate = certificateWith(status, declared: declared);
+    when(() => cumulative.siteTotals(siteId: 's1')).thenAnswer((_) async => totals);
     when(() => certs.getById('c1')).thenAnswer((_) async => Right(certificate));
     when(() => certs.listAttachments('c1')).thenAnswer((_) async => Right(attachments));
     when(() => certs.returnWithNote(any(), any())).thenAnswer(
@@ -87,6 +114,7 @@ void main() {
         providers: [
           RepositoryProvider<CertificatesRepository>.value(value: certs),
           RepositoryProvider<SitesRepository>.value(value: sites),
+          RepositoryProvider<CumulativeRepository>.value(value: cumulative),
         ],
         child: wrapLocalized(
           Scaffold(
@@ -266,5 +294,76 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.actionReturn), findsOneWidget);
+  });
+
+  group('declared tests total', () {
+    testWidgets(
+      'a higher declared total shows both figures and the signed gap, above the actions',
+      (
+        tester,
+      ) async {
+        await pumpPage(
+          tester,
+          status: CertificateStatus.inReview,
+          declared: '1025.00',
+          totals: Right([_totalsWithInclusive('1000.00')]),
+        );
+
+        expect(find.text(l10n.declaredVarianceTitle), findsOneWidget);
+        expect(find.text('1,025.00'), findsOneWidget);
+        expect(find.text('1,000.00'), findsOneWidget);
+        expect(find.text(l10n.declaredVarianceDiffers('+25.00')), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text(l10n.declaredVarianceTitle)).dy,
+          lessThan(tester.getTopLeft(find.text(l10n.actionApproveForSigning)).dy),
+        );
+      },
+    );
+
+    testWidgets('a lower declared total shows a negative gap', (tester) async {
+      await pumpPage(
+        tester,
+        status: CertificateStatus.inReview,
+        declared: '975.00',
+        totals: Right([_totalsWithInclusive('1000.00')]),
+      );
+
+      expect(find.text(l10n.declaredVarianceDiffers('-25.00')), findsOneWidget);
+    });
+
+    testWidgets('equal figures show the match line', (tester) async {
+      await pumpPage(
+        tester,
+        status: CertificateStatus.inReview,
+        declared: '1000',
+        totals: Right([_totalsWithInclusive('1000.00')]),
+      );
+
+      expect(find.text(l10n.declaredVarianceMatches), findsOneWidget);
+    });
+
+    testWidgets('a certificate without a declared total says so', (tester) async {
+      await pumpPage(
+        tester,
+        status: CertificateStatus.inReview,
+        totals: Right([_totalsWithInclusive('1000.00')]),
+      );
+
+      expect(find.text(l10n.declaredVarianceMissing), findsOneWidget);
+    });
+
+    testWidgets('without site totals the page renders without the row', (tester) async {
+      await pumpPage(
+        tester,
+        status: CertificateStatus.inReview,
+        declared: '1025.00',
+        totals: const Left(ForbiddenFailure()),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.declaredVarianceTitle), findsNothing);
+      expect(find.text(l10n.actionApproveForSigning), findsOneWidget);
+      expect(find.text(l10n.actionReturn), findsOneWidget);
+    });
   });
 }

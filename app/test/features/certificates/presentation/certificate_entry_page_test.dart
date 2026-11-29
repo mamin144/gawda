@@ -439,7 +439,7 @@ void main() {
       await tester.enterText(declaredField(), '1,025');
       await tester.pumpAndSettle();
 
-      expect(find.text(l10n.declaredVarianceUnreadable), findsOneWidget);
+      expect(find.text(l10n.declaredFigureUnreadableHint), findsOneWidget);
       await saveDraft(tester);
 
       verify(

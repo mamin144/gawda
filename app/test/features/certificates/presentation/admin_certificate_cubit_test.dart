@@ -8,6 +8,8 @@ import 'package:gawda_app/features/certificates/domain/entities/certificate.dart
 import 'package:gawda_app/features/certificates/domain/entities/certificate_status.dart';
 import 'package:gawda_app/features/certificates/domain/repositories/certificates_repository.dart';
 import 'package:gawda_app/features/certificates/presentation/bloc/admin_certificate_cubit.dart';
+import 'package:gawda_app/features/cumulative/domain/entities/site_cumulative_total.dart';
+import 'package:gawda_app/features/cumulative/domain/repositories/cumulative_repository.dart';
 import 'package:gawda_app/features/sites/domain/entities/site.dart';
 import 'package:gawda_app/features/sites/domain/repositories/sites_repository.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,9 +18,28 @@ class MockCertificatesRepository extends Mock implements CertificatesRepository 
 
 class MockSitesRepository extends Mock implements SitesRepository {}
 
+class MockCumulativeRepository extends Mock implements CumulativeRepository {}
+
 void main() {
   late MockCertificatesRepository certs;
   late MockSitesRepository sites;
+  late MockCumulativeRepository cumulative;
+
+  const alphaTotals = SiteCumulativeTotal(
+    siteId: 's1',
+    siteCode: 'A-1',
+    siteName: 'برج الشمال',
+    openingSettled: '0.00',
+    openingUnsettled: '0.00',
+    testsSinceCutoff: '1000.00',
+    testsPending: '1250.50',
+    collectedSinceCutoff: '0.00',
+    testsTotal: '1000.00',
+    collectedTotal: '0.00',
+    remaining: '1000.00',
+    testsTotalInclusive: '2250.50',
+    remainingInclusive: '2250.50',
+  );
 
   const alpha = Site(id: 's1', code: 'A-1', name: 'برج الشمال', isActive: true);
   const beta = Site(id: 's2', code: 'B-2', name: 'Beta Yard', isActive: true);
@@ -60,9 +81,74 @@ void main() {
     when(() => certs.getById('c1')).thenAnswer((_) async => Right(inReview));
     when(() => certs.listAttachments('c1')).thenAnswer((_) async => Right([scan]));
     when(() => sites.list()).thenAnswer((_) async => const Right([alpha, beta]));
+    // By default the totals read finds no row, so the expectations below that
+    // predate the variance keep siteTotals null.
+    cumulative = MockCumulativeRepository();
+    when(
+      () => cumulative.siteTotals(siteId: any(named: 'siteId')),
+    ).thenAnswer((_) async => const Right([]));
   });
 
-  AdminCertificateCubit build() => AdminCertificateCubit(certs, sites);
+  AdminCertificateCubit build() => AdminCertificateCubit(certs, sites, cumulative);
+
+  group('site totals', () {
+    blocTest<AdminCertificateCubit, AdminCertificateState>(
+      'reads the certificate site totals for the variance row',
+      build: build,
+      setUp: () => when(
+        () => cumulative.siteTotals(siteId: 's1'),
+      ).thenAnswer((_) async => const Right([alphaTotals])),
+      act: (cubit) => cubit.open('c1'),
+      expect: () => [
+        const AdminCertificateLoading(),
+        AdminCertificateLoaded(
+          certificate: inReview,
+          attachments: [scan],
+          site: alpha,
+          siteTotals: alphaTotals,
+        ),
+      ],
+    );
+
+    blocTest<AdminCertificateCubit, AdminCertificateState>(
+      'a failed totals read leaves the review usable without the row',
+      build: build,
+      setUp: () => when(
+        () => cumulative.siteTotals(siteId: any(named: 'siteId')),
+      ).thenAnswer((_) async => const Left(ForbiddenFailure())),
+      act: (cubit) => cubit.open('c1'),
+      expect: () => [
+        const AdminCertificateLoading(),
+        AdminCertificateLoaded(certificate: inReview, attachments: [scan], site: alpha),
+      ],
+    );
+
+    blocTest<AdminCertificateCubit, AdminCertificateState>(
+      'an approval keeps the totals on screen',
+      build: build,
+      setUp: () {
+        when(
+          () => cumulative.siteTotals(siteId: 's1'),
+        ).thenAnswer((_) async => const Right([alphaTotals]));
+        when(
+          () => certs.approveForSigning('c1'),
+        ).thenAnswer((_) async => Right(cert(status: CertificateStatus.awaitingSignature)));
+      },
+      act: (cubit) async {
+        await cubit.open('c1');
+        await cubit.approveForSigning();
+      },
+      skip: 3,
+      expect: () => [
+        AdminCertificateLoaded(
+          certificate: cert(status: CertificateStatus.awaitingSignature),
+          attachments: [scan],
+          site: alpha,
+          siteTotals: alphaTotals,
+        ),
+      ],
+    );
+  });
 
   group('open', () {
     blocTest<AdminCertificateCubit, AdminCertificateState>(

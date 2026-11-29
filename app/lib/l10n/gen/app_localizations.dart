@@ -1586,10 +1586,40 @@ abstract class AppLocalizations {
   /// **'الرقم المكتوب يختلف عن حسب النظام بمقدار {difference}'**
   String declaredVarianceHint(String difference);
 
-  /// No description provided for @declaredVarianceUnreadable.
+  /// No description provided for @declaredFigureUnreadableHint.
   ///
   /// In ar, this message translates to:
   /// **'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط'**
+  String get declaredFigureUnreadableHint;
+
+  /// No description provided for @declaredVarianceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي المكتوب مقابل حسب النظام'**
+  String get declaredVarianceTitle;
+
+  /// No description provided for @declaredVarianceMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق لحسب النظام'**
+  String get declaredVarianceMatches;
+
+  /// No description provided for @declaredVarianceDiffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق {difference}'**
+  String declaredVarianceDiffers(String difference);
+
+  /// No description provided for @declaredVarianceMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتب الموقع إجماليًا على الشهادة'**
+  String get declaredVarianceMissing;
+
+  /// No description provided for @declaredVarianceUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مقارنة الرقمين'**
   String get declaredVarianceUnreadable;
 
   /// No description provided for @letterDateLabel.

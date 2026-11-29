@@ -786,7 +786,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get declaredVarianceUnreadable => 'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط';
+  String get declaredFigureUnreadableHint =>
+      'تعذّرت قراءة هذا الرقم، فلن يُحفظ. اكتبه بالأرقام فقط';
+
+  @override
+  String get declaredVarianceTitle => 'الإجمالي المكتوب مقابل حسب النظام';
+
+  @override
+  String get declaredVarianceMatches => 'مطابق لحسب النظام';
+
+  @override
+  String declaredVarianceDiffers(String difference) {
+    return 'الفرق $difference';
+  }
+
+  @override
+  String get declaredVarianceMissing => 'لم يكتب الموقع إجماليًا على الشهادة';
+
+  @override
+  String get declaredVarianceUnreadable => 'تعذّرت مقارنة الرقمين';
 
   @override
   String get letterDateLabel => 'تاريخ آخر جواب';

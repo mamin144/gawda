@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../cumulative/domain/entities/site_cumulative_total.dart';
+import '../../../cumulative/domain/repositories/cumulative_repository.dart';
 import '../../../sites/domain/entities/site.dart';
 import '../../../sites/domain/repositories/sites_repository.dart';
 import '../../domain/entities/attachment.dart';
@@ -29,6 +31,7 @@ final class AdminCertificateLoaded extends AdminCertificateState {
     required this.certificate,
     this.attachments = const [],
     this.site,
+    this.siteTotals,
     this.actionError,
     this.actionInFlight = false,
   });
@@ -40,6 +43,10 @@ final class AdminCertificateLoaded extends AdminCertificateState {
   /// site list (RLS); the page then shows the id-less header.
   final Site? site;
 
+  /// The certificate's site totals, for the declared-total variance row; null
+  /// when RLS hides them or the read fails, and the row is then left out.
+  final SiteCumulativeTotal? siteTotals;
+
   /// The last action's failure, kept so the page can show it once.
   final AppFailure? actionError;
 
@@ -50,6 +57,7 @@ final class AdminCertificateLoaded extends AdminCertificateState {
     Certificate? certificate,
     List<Attachment>? attachments,
     Site? site,
+    SiteCumulativeTotal? siteTotals,
     AppFailure? actionError,
     bool clearActionError = false,
     bool? actionInFlight,
@@ -57,6 +65,7 @@ final class AdminCertificateLoaded extends AdminCertificateState {
     certificate: certificate ?? this.certificate,
     attachments: attachments ?? this.attachments,
     site: site ?? this.site,
+    siteTotals: siteTotals ?? this.siteTotals,
     actionError: clearActionError ? null : (actionError ?? this.actionError),
     actionInFlight: actionInFlight ?? this.actionInFlight,
   );
@@ -67,6 +76,7 @@ final class AdminCertificateLoaded extends AdminCertificateState {
       other.certificate == certificate &&
       listEquals(other.attachments, attachments) &&
       other.site == site &&
+      other.siteTotals == siteTotals &&
       other.actionError == actionError &&
       other.actionInFlight == actionInFlight;
 
@@ -75,6 +85,7 @@ final class AdminCertificateLoaded extends AdminCertificateState {
     certificate,
     Object.hashAll(attachments),
     site,
+    siteTotals,
     actionError,
     actionInFlight,
   );
@@ -98,10 +109,12 @@ final class AdminCertificateError extends AdminCertificateState {
 /// Every transition is enforced by the database guards; a `Left` is shown to
 /// the admin and leaves the certificate on screen untouched.
 class AdminCertificateCubit extends Cubit<AdminCertificateState> {
-  AdminCertificateCubit(this._certs, this._sites) : super(const AdminCertificateLoading());
+  AdminCertificateCubit(this._certs, this._sites, this._cumulative)
+    : super(const AdminCertificateLoading());
 
   final CertificatesRepository _certs;
   final SitesRepository _sites;
+  final CumulativeRepository _cumulative;
 
   String? _id;
 
@@ -131,11 +144,19 @@ class AdminCertificateCubit extends Cubit<AdminCertificateState> {
       return;
     }
     final visible = sites.getOrElse((_) => const <Site>[]);
+    // Information for the variance row only: a failed read never blocks the
+    // review, it just leaves the row out.
+    final totals = await _cumulative.siteTotals(siteId: record.siteId);
+    if (isClosed) {
+      return;
+    }
+    final rows = totals.getOrElse((_) => const <SiteCumulativeTotal>[]);
     emit(
       AdminCertificateLoaded(
         certificate: record,
         attachments: attachments.getOrElse((_) => const <Attachment>[]),
         site: visible.where((site) => site.id == record.siteId).firstOrNull,
+        siteTotals: rows.where((row) => row.siteId == record.siteId).firstOrNull,
       ),
     );
   }
@@ -190,6 +211,7 @@ class AdminCertificateCubit extends Cubit<AdminCertificateState> {
             certificate: updated,
             attachments: loaded.attachments,
             site: loaded.site,
+            siteTotals: loaded.siteTotals,
           ),
         );
         await _refreshAttachments(id);

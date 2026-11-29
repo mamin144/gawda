@@ -57,4 +57,24 @@ void main() {
       expect(collectionPercent(collectedMinor: 100, testsMinor: -100), isNull);
     });
   });
+
+  group('minorUnitsToAmount', () {
+    test('turns piastres back into exact decimal text', () {
+      expect(minorUnitsToAmount(2500), '25.00');
+      expect(minorUnitsToAmount(5), '0.05');
+      expect(minorUnitsToAmount(0), '0.00');
+      expect(minorUnitsToAmount(123456789), '1234567.89');
+    });
+
+    test('keeps the sign of a negative amount', () {
+      expect(minorUnitsToAmount(-2500), '-25.00');
+      expect(minorUnitsToAmount(-5), '-0.05');
+    });
+
+    test('round-trips through amountToSignedMinorUnits', () {
+      for (final minor in [0, 1, -1, 99, -100, 2500, -987654]) {
+        expect(amountToSignedMinorUnits(minorUnitsToAmount(minor)), minor);
+      }
+    });
+  });
 }

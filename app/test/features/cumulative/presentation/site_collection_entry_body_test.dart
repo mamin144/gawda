@@ -198,7 +198,7 @@ void main() {
     await pumpBody(tester);
     await fillAndAttach(tester, declared: '1,000');
 
-    expect(find.text(l10n.declaredVarianceUnreadable), findsOneWidget);
+    expect(find.text(l10n.declaredFigureUnreadableHint), findsOneWidget);
 
     await tapVisible(tester, find.byKey(kLetterSubmitKey));
     verify(
